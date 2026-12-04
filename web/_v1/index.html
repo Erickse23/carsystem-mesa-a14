@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carsystem Conecta · Repuestos con precio en segundos</title>
+<meta name="description" content="Carsystem: repuestos automotrices para talleres y conductores. Cotiza en minutos, compra en línea con stock real, entregas el mismo día y garantía de hasta 12 meses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"AutoPartsStore","name":"Carsystem","description":"Distribuidora de repuestos automotrices para talleres y conductores desde 2009.","foundingDate":"2009","openingHours":["Mo-Fr 08:00-18:00","Sa 08:00-13:00"]}
+</script>
+<style>
+:root{
+  --blue:#1E73D9; --navy:#0B2A5B; --navy-2:#071D40; --orange:#F28C1E; --orange-d:#D9760A;
+  --white:#FFFFFF; --gray:#EEF2F7; --line:#D8E0EB; --text:#1A2433; --muted:#5B6B82;
+  --ok:#1C9A5B; --warn:#E0A100; --bad:#D64545;
+  --display:'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body:'Inter', system-ui, -apple-system, sans-serif;
+  --r:10px; --shadow:0 10px 30px rgba(11,42,91,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--text);background:var(--white);font-size:16px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+.display{font-family:var(--display);text-transform:uppercase;letter-spacing:.01em;line-height:.95;font-weight:800}
+.eyebrow{font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:15px;color:var(--orange)}
+.sec{padding:96px 0}
+.sec-head{max-width:760px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(40px,5.4vw,64px);color:var(--navy);margin:8px 0 14px}
+.sec-head p{color:var(--muted);font-size:18px}
+.center{text-align:center;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:6px;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-orange{background:var(--orange);color:var(--navy-2)}
+.btn-orange:hover{background:#FF9C30;box-shadow:0 8px 20px rgba(242,140,30,.35)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:#2A82EA;box-shadow:0 8px 20px rgba(30,115,217,.35)}
+.btn-ghost{border:2px solid rgba(255,255,255,.55);color:#fff}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.btn-line{border:2px solid var(--navy);color:var(--navy)}
+.btn-line:hover{background:var(--navy);color:#fff}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* ---------- TOP BAR (logos de fabricantes) ---------- */
+.topbar{background:var(--navy-2);color:#fff;font-size:13px}
+.topbar .wrap{display:flex;align-items:center;gap:20px;min-height:46px}
+.topbar .tb-link{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;white-space:nowrap;padding-right:18px;border-right:1px solid rgba(255,255,255,.18)}
+.topbar .tb-link:hover{color:var(--orange)}
+.makes{flex:1;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.makes::-webkit-scrollbar{display:none}
+.make{flex:0 0 auto;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border-radius:5px;opacity:.72;transition:opacity .15s,background .15s}
+.make:hover,.make.on{opacity:1;background:rgba(255,255,255,.08)}
+.make img{height:20px;width:auto;filter:invert(1)}
+.make span{font-family:var(--display);font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:13px}
+.topbar .ship{white-space:nowrap;color:var(--orange);font-weight:600;display:flex;gap:6px;align-items:center}
+@media (max-width:900px){.topbar .ship{display:none}.make span{display:none}}
+
+/* ---------- HEADER flotante ---------- */
+.hdr{position:sticky;top:0;z-index:60;padding:14px 0 0;transition:padding .25s}
+.hdr.compact{padding-top:6px}
+.hdr-card{background:#fff;border-radius:var(--r);box-shadow:0 14px 40px rgba(7,29,64,.28);position:relative}
+.hdr-row1{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;padding:12px 22px;background:var(--navy);border-radius:var(--r) 0 0 0;color:#fff;min-width:260px}
+.logo svg{width:44px;height:44px;flex:0 0 auto}
+.logo b{font-family:var(--display);font-size:27px;letter-spacing:.04em;line-height:1;display:block}
+.logo small{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#9CC3F2;font-weight:600}
+.search{flex:1;display:flex;align-items:center;gap:10px;padding:0 18px;position:relative}
+.search input{flex:1;border:0;outline:0;font-size:15px;min-height:52px;background:transparent}
+.search svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.suggest{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 8px 8px;box-shadow:var(--shadow);display:none;z-index:5;max-height:360px;overflow:auto}
+.suggest.on{display:block}
+.suggest a{display:flex;gap:12px;align-items:center;padding:10px 18px;border-top:1px solid var(--gray)}
+.suggest a:hover{background:var(--gray)}
+.suggest img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.suggest small{color:var(--muted)}
+.hdr-icons{display:flex;align-items:stretch}
+.hdr-icons a,.hdr-icons button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:60px;padding:0 16px;border-left:1px solid var(--line);position:relative;font-size:13px;font-weight:600}
+.hdr-icons a:hover,.hdr-icons button:hover{background:var(--gray)}
+.hdr-icons svg{width:22px;height:22px}
+.badge{position:absolute;top:9px;right:9px;background:var(--orange);color:var(--navy-2);font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 4px}
+.hdr-cta{background:var(--orange);color:var(--navy-2)!important;border-radius:0 var(--r) 0 0;font-family:var(--display);font-size:17px!important;letter-spacing:.06em;text-transform:uppercase;padding:0 22px!important}
+.hdr-cta:hover{background:#FF9C30!important}
+.hdr-row2{display:flex;align-items:stretch}
+.vehicle-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:260px;padding:0 22px;background:var(--orange);color:var(--navy-2);font-family:var(--display);font-weight:800;letter-spacing:.07em;text-transform:uppercase;font-size:17px;border-radius:0 0 0 var(--r);min-height:54px}
+.vehicle-btn .plus{font-size:24px;transition:transform .2s}
+.vehicle-btn[aria-expanded="true"] .plus{transform:rotate(45deg)}
+.nav{flex:1;display:flex;align-items:stretch}
+.nav>li{list-style:none;flex:1;display:flex}
+.nav>li>a,.nav>li>button{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);line-height:1.05;border-left:1px solid var(--line);position:relative}
+.nav>li>a::after,.nav>li>button::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--orange);transform:scaleX(0);transition:transform .2s}
+.nav>li:hover>a::after,.nav>li:hover>button::after,.nav>li.open>button::after{transform:scaleX(1)}
+.nav>li.hl>a,.nav>li.hl>button{color:var(--blue)}
+/* mega menu */
+.mega{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 var(--r) var(--r);box-shadow:0 30px 60px rgba(7,29,64,.25);display:none;padding:28px;gap:28px;grid-template-columns:1.2fr 1.4fr .9fr 1.1fr;border-top:3px solid var(--orange)}
+.nav>li:hover>.mega,.nav>li.open>.mega,.nav>li:focus-within>.mega{display:grid}
+.mega h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:14px;color:var(--muted);margin-bottom:12px}
+.mega-intro p{color:var(--muted);font-size:14px;margin:8px 0 16px}
+.mega-intro h3{font-family:var(--display);text-transform:uppercase;font-size:34px;color:var(--navy);line-height:1}
+.mega-list a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.mega-list a:hover{color:var(--blue)}
+.mega-list a b{font-weight:700;color:var(--navy);white-space:nowrap}
+.mega-tags{display:flex;flex-wrap:wrap;gap:6px}
+.mega-tags span{font-size:12px;padding:5px 9px;border-radius:20px;background:var(--gray);color:var(--navy);font-weight:600}
+.mega-help{margin-top:16px;font-size:13px;color:var(--muted)}
+.mega-help a{color:var(--blue);font-weight:600}
+.mega-feat{border-radius:8px;overflow:hidden;background:var(--navy);color:#fff;display:flex;flex-direction:column}
+.mega-feat img{height:150px;object-fit:cover}
+.mega-feat div{padding:14px}
+.mega-feat small{color:var(--orange);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.1em}
+.mega-feat b{display:block;font-family:var(--display);font-size:22px;text-transform:uppercase;line-height:1.05;margin:4px 0}
+.mega-cols{grid-template-columns:repeat(4,1fr)}
+.mega-card{display:block;border-radius:8px;overflow:hidden;background:var(--gray);transition:transform .2s,box-shadow .2s}
+.mega-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.mega-card img{height:120px;width:100%;object-fit:cover}
+.mega-card div{padding:12px 14px}
+.mega-card b{font-family:var(--display);text-transform:uppercase;font-size:20px;color:var(--navy);display:block}
+.mega-card span{font-size:13px;color:var(--muted)}
+.brand-tile{display:flex;align-items:center;justify-content:center;height:64px;border:1px solid var(--line);border-radius:8px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:var(--navy);transition:.15s}
+.brand-tile:hover{border-color:var(--orange);color:var(--orange)}
+/* selector de vehículo */
+.vpanel{display:none;position:absolute;left:0;right:0;top:100%;background:var(--navy);color:#fff;padding:22px;border-radius:0 0 var(--r) var(--r);box-shadow:0 30px 60px rgba(7,29,64,.35);border-top:3px solid var(--orange)}
+.vpanel.on{display:block}
+.vpanel h4{font-family:var(--display);text-transform:uppercase;font-size:24px;margin-bottom:12px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}
+.vgrid select{min-height:50px;border-radius:6px;border:0;padding:0 14px;color:var(--text)}
+.hdr-icons .hamb{display:none}
+@media (max-width:1080px){
+  .logo{min-width:auto}.logo small{display:none}
+  .hdr-row2 .nav{display:none}
+  .vehicle-btn{flex:1;border-radius:0 0 var(--r) var(--r)}
+  .hdr-icons .hamb{display:flex}
+  .hdr-icons .lbl{display:none}
+  .vgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .hdr{padding-top:8px}
+  .hdr-row1{flex-wrap:wrap}
+  .logo{flex:1;border-radius:var(--r) 0 0 0}
+  .search{order:5;flex-basis:100%;border-top:1px solid var(--line)}
+  .hdr-cta{display:none!important}
+  .hdr-icons a,.hdr-icons button{min-width:50px;padding:0 10px}
+  .hdr-icons .acc{display:none}
+  .vgrid{grid-template-columns:1fr}
+  .logo b{font-size:23px}
+}
+/* drawer móvil */
+.drawer{position:fixed;inset:0;z-index:90;display:none}
+.drawer.on{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(7,29,64,.6)}
+.drawer .panel{position:absolute;top:0;bottom:0;left:0;width:min(380px,90vw);background:#fff;overflow:auto;padding:18px}
+.drawer details{border-bottom:1px solid var(--line)}
+.drawer summary,.drawer .dl{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-family:var(--display);text-transform:uppercase;font-weight:700;font-size:19px;color:var(--navy);cursor:pointer;list-style:none;border-bottom:1px solid var(--line)}
+.drawer details summary{border:0}
+.drawer summary::after{content:"+";font-size:22px;color:var(--orange)}
+.drawer details[open] summary::after{content:"–"}
+.drawer details a{display:flex;justify-content:space-between;padding:9px 6px;font-size:14px;border-top:1px dashed var(--line)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;margin-top:-118px;min-height:760px;color:#fff;overflow:hidden;background:var(--navy-2)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;display:flex;align-items:center}
+.slide.on{opacity:1;z-index:1}
+.slide .hero-in{transition:opacity .5s .3s}.slide:not(.on) .hero-in{opacity:0;transition:opacity .2s}
+.slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 7s ease}
+.slide.on>img{transform:scale(1)}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,29,64,.78) 0%,rgba(7,29,64,.45) 45%,rgba(7,29,64,.9) 100%),linear-gradient(90deg,rgba(7,29,64,.65),transparent 70%);z-index:1}
+.hero-in{position:relative;z-index:2;padding-top:calc(var(--hh,130px) + 70px);padding-bottom:110px;text-align:center;width:min(1120px,100% - 32px);margin-inline:auto}
+.hero-in .eyebrow{color:#9CC3F2}
+.hero h1{font-size:clamp(50px,7.4vw,104px);margin:12px 0 18px;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero p.lead{font-size:clamp(17px,2vw,20px);color:#DCE7F5;max-width:640px;margin:0 auto 28px}
+.hero-search{display:flex;background:#fff;border-radius:8px;max-width:700px;margin:0 auto 22px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hero-search input{flex:1;border:0;outline:0;padding:0 16px;font-size:16px;color:var(--text);min-width:0}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.trust{display:flex;gap:10px 26px;justify-content:center;flex-wrap:wrap;margin-top:28px;font-size:14px;color:#DCE7F5}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust svg{width:18px;height:18px;color:var(--orange)}
+.hero-ctrl{position:absolute;z-index:3;right:max(16px,calc((100% - 1240px)/2));bottom:34px;display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.1em}
+.hero-ctrl button{width:46px;height:46px;border-radius:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center}
+.hero-ctrl button:hover{background:var(--orange);color:var(--navy-2);border-color:var(--orange)}
+.circuit{position:absolute;inset:0;z-index:1;opacity:.16;pointer-events:none}
+@media (max-width:640px){.hero{min-height:920px}.slide{align-items:flex-start}.hero-in{padding-top:calc(var(--hh,170px) + 36px);padding-bottom:40px}.hero-ctrl{display:none}}
+
+/* ---------- CIFRAS ---------- */
+.stats{background:var(--orange);color:var(--navy-2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:26px 18px;text-align:center;border-left:1px solid rgba(7,29,64,.18)}
+.stat:first-child{border-left:0}
+.stat b{font-family:var(--display);font-size:clamp(40px,5vw,58px);font-weight:800;line-height:1;display:block}
+.stat span{font-size:14px;font-weight:600}
+@media (max-width:760px){.stats .wrap{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat{border-top:1px solid rgba(7,29,64,.18)}}
+
+/* ---------- CATEGORÍAS ---------- */
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.cat{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;color:#fff;display:flex;align-items:flex-end;isolation:isolate}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.cat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(7,29,64,.92));z-index:-1}
+.cat:hover img{transform:scale(1.08)}
+.cat div{padding:16px}
+.cat b{font-family:var(--display);font-size:28px;text-transform:uppercase;display:block;line-height:1}
+.cat span{font-size:13px;color:#C9D8EC}
+.cat .pct{position:absolute;top:12px;left:12px;background:var(--orange);color:var(--navy-2);font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px}
+@media (max-width:980px){.cats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.cats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- TIENDA ---------- */
+.shop{background:var(--gray)}
+.shop-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.shop-search{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 14px}
+.shop-search input{border:0;outline:0;min-height:50px;flex:1;background:transparent}
+.shop-top select{flex:1 1 180px;min-height:52px;border:1px solid var(--line);border-radius:8px;padding:0 14px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:40px;padding:0 16px;border-radius:30px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.brand.on{background:var(--orange);border-color:var(--orange);color:var(--navy-2)}
+.shop-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:14px 0 18px;font-size:14px;color:var(--muted)}
+.shop-meta b{color:var(--navy)}
+.cutoff{display:flex;align-items:center;gap:8px;background:#fff;border-left:4px solid var(--orange);padding:10px 14px;border-radius:6px;color:var(--text);font-weight:500}
+.grid-p{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--navy)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.06)}
+.stock{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:4px;background:#fff}
+.stock.ok{color:var(--ok)}.stock.low{color:#9A6B00;background:#FFF4D6}.stock.out{color:#fff;background:var(--bad)}
+.card .brandtag{position:absolute;bottom:10px;left:10px;background:var(--navy);color:#fff;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;padding:3px 9px;border-radius:4px}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .ref{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.card h3{font-size:16px;line-height:1.25;color:var(--navy)}
+.card .fits{font-size:12.5px;color:var(--muted)}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.price{font-family:var(--display);font-size:28px;font-weight:800;color:var(--navy)}
+.warr{font-size:12px;color:var(--blue);font-weight:600}
+.add{min-height:44px;border-radius:6px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:0 14px;display:flex;align-items:center;gap:6px}
+.add:hover{background:#2A82EA}
+.add:disabled{background:#B8C4D4;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;padding:50px;background:#fff;border-radius:var(--r);color:var(--muted)}
+@media (max-width:1100px){.grid-p{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:780px){.grid-p{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:460px){.grid-p{grid-template-columns:1fr}}
+
+/* carrito */
+.cart{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);background:#fff;z-index:95;transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(7,29,64,.3)}
+.cart.on{transform:none}
+.cart-scrim{position:fixed;inset:0;background:rgba(7,29,64,.55);z-index:94;display:none}
+.cart-scrim.on{display:block}
+.cart-h{background:var(--navy);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.cart-h b{font-family:var(--display);font-size:26px;text-transform:uppercase}
+.cart-b{flex:1;overflow:auto;padding:16px 20px}
+.ci{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray)}
+.ci img{width:64px;height:64px;object-fit:cover;border-radius:6px}
+.ci small{color:var(--muted);display:block}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;margin-top:4px;width:max-content}
+.qty button{width:32px;height:32px;font-weight:700}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.cart-f{padding:18px 20px;border-top:1px solid var(--line);background:var(--gray)}
+.cart-f .tot{display:flex;justify-content:space-between;font-family:var(--display);font-size:28px;font-weight:800;color:var(--navy);margin:6px 0 12px}
+.ok-box{background:#E7F6EE;border:1px solid #BFE5CF;border-radius:8px;padding:16px;color:#155C39}
+.ok-box b{font-family:var(--display);font-size:24px;text-transform:uppercase;display:block}
+
+/* ---------- ANTES / CON ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.vs-col{border-radius:var(--r);padding:30px}
+.vs-col h3{font-family:var(--display);text-transform:uppercase;font-size:32px;margin-bottom:18px}
+.vs-col li{list-style:none;display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.07);font-weight:500}
+.vs-old{background:var(--gray);color:var(--muted)}
+.vs-old h3{color:#7A889C}
+.vs-new{background:var(--navy);color:#fff;box-shadow:var(--shadow)}
+.vs-new li{border-color:rgba(255,255,255,.1)}
+.ic-x,.ic-ok{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.ic-x{background:#D5DCE6;color:#7A889C}
+.ic-ok{background:var(--orange);color:var(--navy-2)}
+@media (max-width:820px){.vs{grid-template-columns:1fr}}
+
+/* ---------- BANNER foto ---------- */
+.banner{position:relative;min-height:380px;display:flex;align-items:center;color:#fff;overflow:hidden}
+.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,29,64,.95),rgba(7,29,64,.6) 60%,rgba(30,115,217,.35));z-index:1}
+.banner .wrap{position:relative;z-index:2}
+.banner h2{font-size:clamp(42px,6vw,80px);max-width:820px}
+.banner h2 em{color:var(--orange);font-style:normal}
+.banner p{max-width:560px;color:#DCE7F5;margin:16px 0 24px;font-size:18px}
+
+/* ---------- CRM ---------- */
+.crm{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.crm .sec-head h2{color:#fff}
+.crm .sec-head p{color:#BBD0EA}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;counter-reset:s}
+.step{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:var(--r);padding:22px;position:relative;transition:transform .2s,border-color .2s}
+.step:hover{transform:translateY(-4px);border-color:var(--orange)}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--display);font-size:46px;font-weight:800;color:var(--orange);line-height:1}
+.step h3{font-family:var(--display);text-transform:uppercase;font-size:24px;margin:8px 0 6px}
+.step p{font-size:14px;color:#BBD0EA}
+.crm-ui{display:grid;grid-template-columns:380px 1fr;gap:18px}
+.panel-ui{background:#fff;color:var(--text);border-radius:var(--r);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.ui-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--gray);border-bottom:1px solid var(--line)}
+.ui-h b{font-family:var(--display);text-transform:uppercase;font-size:20px;color:var(--navy)}
+.ui-h small{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#D5DCE6}
+.conv{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--gray)}
+.conv .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.conv b{font-size:14px}
+.conv p{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.ch{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;margin-left:6px}
+.timer{font-weight:800;font-size:13px;text-align:right}
+.timer.alert{color:var(--bad);animation:pulse 1.2s infinite}
+.timer.done{color:var(--ok)}
+.conv .mk{font-size:12px;color:var(--blue);font-weight:700;margin-top:4px;display:block;text-align:right}
+@keyframes pulse{50%{opacity:.45}}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;padding:14px;overflow-x:auto}
+.col h5{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.col h5 span{background:var(--gray);border-radius:10px;padding:0 7px;color:var(--navy)}
+.op{background:var(--gray);border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px;border-left:3px solid var(--blue)}
+.op b{display:block;font-size:13px;color:var(--navy)}
+.op .v{font-weight:800;color:var(--navy)}
+.op small{display:block;color:var(--muted);font-size:11.5px}
+.col.won .op{border-color:var(--ok)}.col.lost .op{border-color:var(--bad)}.col.fu .op{border-color:var(--orange)}
+.crm-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.cf{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#BBD0EA}
+.cf svg{flex:0 0 26px;color:var(--orange)}
+.cf b{color:#fff;display:block}
+@media (max-width:1000px){.crm-ui{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.crm-feats{grid-template-columns:1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* ---------- DASHBOARD ---------- */
+.tabs{display:flex;gap:6px;background:var(--gray);padding:6px;border-radius:10px;width:max-content;max-width:100%;margin-bottom:22px;overflow-x:auto}
+.tab{min-height:44px;padding:0 18px;border-radius:7px;font-weight:700;font-size:14px;color:var(--navy);white-space:nowrap}
+.tab.on{background:#fff;box-shadow:0 2px 8px rgba(11,42,91,.12);color:var(--blue)}
+.dash{background:var(--navy-2);border-radius:14px;padding:18px;box-shadow:0 40px 80px rgba(7,29,64,.35);position:relative}
+.dash-bar{display:flex;align-items:center;gap:12px;color:#fff;padding:2px 4px 16px}
+.dash-bar b{font-family:var(--display);text-transform:uppercase;font-size:22px}
+.dash-bar small{color:#8DA7C8;margin-left:auto;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:10px;padding:14px}
+.kpi small{font-size:12px;color:var(--muted);font-weight:600;display:block;min-height:32px}
+.kpi b{font-family:var(--display);font-size:38px;color:var(--navy);line-height:1;display:block;margin:4px 0}
+.kpi .goal{font-size:12px;font-weight:700;color:var(--ok)}
+.meter{height:6px;background:var(--gray);border-radius:4px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--orange));border-radius:4px;width:0;transition:width 1.4s ease}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart{background:#fff;border-radius:10px;padding:16px}
+.chart h5{font-size:14px;color:var(--navy);margin-bottom:12px;display:flex;justify-content:space-between}
+.chart h5 small{color:var(--muted);font-weight:500}
+.hbar{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;font-size:13px;margin-bottom:9px}
+.hbar .tr{height:14px;background:var(--gray);border-radius:4px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:4px;background:var(--blue);width:0;transition:width 1.2s ease}
+.hbar b{text-align:right;color:var(--navy)}
+.vbars{display:flex;align-items:flex-end;gap:18px;height:170px;padding:0 10px;border-bottom:1px solid var(--line)}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.vb i{width:100%;max-width:70px;background:var(--blue);border-radius:6px 6px 0 0;height:0;transition:height 1.2s ease}
+.vb b{font-family:var(--display);font-size:24px;color:var(--navy)}
+.vlabels{display:flex;gap:18px;padding:8px 10px 0;font-size:12px;color:var(--muted);text-align:center}
+.vlabels span{flex:1}
+.portal{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.ptable{width:100%;border-collapse:collapse;font-size:13.5px}
+.ptable th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+.ptable td{padding:11px 6px;border-bottom:1px solid var(--gray)}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.p-blue{background:#E2EEFC;color:var(--blue)}.p-or{background:#FFEBD3;color:#9A5300}.p-ok{background:#E2F5EA;color:var(--ok)}
+.track{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px}
+.track::before{content:"";position:absolute;top:13px;left:14px;right:14px;height:3px;background:var(--gray)}
+.track::after{content:"";position:absolute;top:13px;left:14px;width:62%;height:3px;background:var(--orange)}
+.tk{position:relative;z-index:1;text-align:center;font-size:11.5px;color:var(--muted);width:70px}
+.tk i{width:29px;height:29px;border-radius:50%;background:var(--gray);display:grid;place-items:center;margin:0 auto 6px;font-style:normal;font-weight:800;color:var(--muted)}
+.tk.done i{background:var(--orange);color:var(--navy-2)}
+.tk.done{color:var(--navy);font-weight:600}
+.dash-note{font-size:12px;color:#8DA7C8;margin-top:12px;text-align:right}
+.decide{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.decide div{border-left:3px solid var(--orange);padding:4px 0 4px 16px}
+.decide b{font-family:var(--display);text-transform:uppercase;font-size:22px;color:var(--navy);display:block}
+.decide p{font-size:14px;color:var(--muted)}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.charts,.portal{grid-template-columns:1fr}.decide{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.hbar{grid-template-columns:90px 1fr 44px}}
+
+/* ---------- ECOSISTEMA ---------- */
+.eco{background:var(--gray)}
+.eco-map{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:center}
+.eco-side{display:flex;flex-direction:column;gap:14px}
+.node{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;gap:14px;align-items:center;transition:transform .2s,box-shadow .2s}
+.node:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.node .ni{width:46px;height:46px;border-radius:10px;background:#E2EEFC;color:var(--blue);display:grid;place-items:center;flex:0 0 auto}
+.node b{font-family:var(--display);text-transform:uppercase;font-size:21px;color:var(--navy);display:block;line-height:1.05}
+.node small{color:var(--muted);font-size:13px}
+.hub{width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#2A82EA,var(--navy) 70%);color:#fff;display:grid;place-items:center;text-align:center;position:relative;box-shadow:0 30px 60px rgba(11,42,91,.35)}
+.hub::before,.hub::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:2px dashed rgba(30,115,217,.45);animation:spin 30s linear infinite}
+.hub::after{inset:-34px;border:2px solid rgba(242,140,30,.35);border-style:dotted;animation-duration:50s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hub b{font-family:var(--display);font-size:38px;text-transform:uppercase;line-height:.95;display:block}
+.hub small{color:#BBD0EA;font-size:13px}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.phase{background:#fff;border-radius:var(--r);padding:24px;border-top:4px solid var(--blue)}
+.phase:nth-child(2){border-color:var(--orange)}.phase:nth-child(3){border-color:var(--navy)}
+.phase small{font-weight:700;color:var(--orange);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.phase h4{font-family:var(--display);text-transform:uppercase;font-size:28px;color:var(--navy);margin:4px 0 8px}
+.phase p{font-size:14px;color:var(--muted)}
+.phase .hito{margin-top:12px;font-size:13px;font-weight:700;color:var(--navy)}
+@media (max-width:980px){.eco-map{grid-template-columns:1fr}.hub{margin:30px auto}.phases{grid-template-columns:1fr}}
+
+/* ---------- PARA QUIÉN ---------- */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.who-card{position:relative;border-radius:14px;overflow:hidden;min-height:480px;color:#fff;display:flex;align-items:flex-end;isolation:isolate}
+.who-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s}
+.who-card:hover img{transform:scale(1.05)}
+.who-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,29,64,.1),rgba(7,29,64,.95) 75%);z-index:-1}
+.who-card .in{padding:32px}
+.who-card h3{font-family:var(--display);text-transform:uppercase;font-size:46px;line-height:1}
+.who-card ul{margin:14px 0 22px;display:grid;gap:8px}
+.who-card li{list-style:none;display:flex;gap:10px;font-size:15px;color:#DCE7F5}
+.who-card li::before{content:"✓";color:var(--orange);font-weight:800}
+@media (max-width:820px){.who{grid-template-columns:1fr}.who-card{min-height:440px}}
+
+/* ---------- TIENDA FÍSICA ---------- */
+.store{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:start}
+.store h2{font-size:clamp(40px,5vw,60px);color:var(--navy);margin:8px 0 14px}
+.store p{color:var(--muted)}
+.info{margin:24px 0;display:grid;gap:12px}
+.info div{display:flex;gap:12px;align-items:flex-start;background:var(--gray);padding:14px 16px;border-radius:8px;font-size:15px}
+.info svg{flex:0 0 22px;width:22px;height:22px;color:var(--blue);margin-top:2px}
+.info b{display:block;color:var(--navy)}
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:150px;gap:10px}
+.mosaic button{border-radius:8px;overflow:hidden;position:relative;padding:0}
+.mosaic img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.mosaic button:hover img{transform:scale(1.07)}
+.mosaic button span{position:absolute;left:8px;bottom:8px;background:rgba(7,29,64,.85);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px}
+.mosaic .big{grid-column:span 2;grid-row:span 2}
+.mosaic .tall{grid-row:span 2}
+.values{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:56px}
+.value{text-align:center;padding:22px 12px;border-radius:var(--r);border:1px solid var(--line);transition:.2s}
+.value:hover{border-color:var(--orange);transform:translateY(-3px)}
+.value svg{width:34px;height:34px;color:var(--blue);margin:0 auto 10px}
+.value b{font-family:var(--display);text-transform:uppercase;font-size:20px;color:var(--navy);line-height:1.05;display:block}
+.mvp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.mvp div{background:var(--navy);color:#fff;border-radius:var(--r);padding:24px}
+.mvp small{color:var(--orange);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.mvp p{color:#DCE7F5;font-size:15px;margin-top:6px}
+@media (max-width:980px){.store{grid-template-columns:1fr}.values{grid-template-columns:repeat(2,1fr)}.mvp{grid-template-columns:1fr}}
+.lightbox{position:fixed;inset:0;background:rgba(7,29,64,.92);z-index:99;display:none;place-items:center;padding:20px}
+.lightbox.on{display:grid}
+.lightbox img{max-height:84vh;border-radius:8px}
+.lightbox button{position:absolute;top:16px;right:16px;color:#fff;font-size:34px;width:48px;height:48px}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:860px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;cursor:pointer;list-style:none;font-weight:700;font-size:18px;color:var(--navy)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:0 0 34px;height:34px;border-radius:50%;background:var(--gray);display:grid;place-items:center;font-size:22px;color:var(--blue);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--orange);color:var(--navy-2)}
+.faq details p{padding:0 0 20px;color:var(--muted);max-width:720px}
+
+/* ---------- CTA FINAL ---------- */
+.cta{position:relative;color:#fff;overflow:hidden}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cta::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(7,29,64,.97) 35%,rgba(11,42,91,.82));z-index:1}
+.cta .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.cta h2{font-size:clamp(46px,6vw,80px)}
+.cta h2 em{color:var(--orange);font-style:normal}
+.cta p{color:#DCE7F5;font-size:18px;margin-top:16px}
+.form{background:#fff;color:var(--text);border-radius:14px;padding:28px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.form h3{font-family:var(--display);text-transform:uppercase;font-size:30px;color:var(--navy);margin-bottom:16px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:700;color:var(--navy)}
+.fld input,.fld select,.fld textarea{min-height:48px;border:1.5px solid var(--line);border-radius:7px;padding:10px 12px;outline:0;transition:border-color .15s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--blue)}
+.fld.err input{border-color:var(--bad)}
+.fld .msg{font-size:12px;color:var(--bad);min-height:0}
+.fld.okk input{border-color:var(--ok)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin-bottom:10px}
+.chk input{width:20px;height:20px;margin-top:1px;flex:0 0 auto;accent-color:var(--blue)}
+.chk a{color:var(--blue);font-weight:600;text-decoration:underline}
+@media (max-width:900px){.cta .wrap{grid-template-columns:1fr}.f2{grid-template-columns:1fr}}
+
+/* ---------- FOOTER ---------- */
+.foot{background:var(--navy-2);color:#BBD0EA;padding:70px 0 24px;font-size:14px}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:30px}
+.foot h5{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:17px;color:#fff;margin-bottom:14px}
+.foot ul{list-style:none;display:grid;gap:9px}
+.foot a:hover{color:var(--orange)}
+.foot .logo{background:none;padding:0;min-width:0;margin-bottom:14px}
+.foot-makes{display:flex;gap:16px;flex-wrap:wrap;padding:26px 0;margin-top:40px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);justify-content:center}
+.foot-makes img{height:22px;filter:invert(1);opacity:.5}
+.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:20px;font-size:13px}
+.social{display:flex;gap:10px;margin-top:16px}
+.social a{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.social a:hover{background:var(--orange);color:var(--navy-2)}
+.social svg{width:20px;height:20px}
+@media (max-width:900px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.foot-grid{grid-template-columns:1fr}}
+.wa{position:fixed;right:20px;bottom:20px;z-index:80;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .2s}
+.wa:hover{transform:scale(1.08)}
+.wa svg{width:32px;height:32px;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(7,29,64,.7);z-index:99;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:86vh;overflow:auto;padding:30px;position:relative}
+.modal h3{font-family:var(--display);text-transform:uppercase;font-size:34px;color:var(--navy);margin-bottom:10px}
+.modal h4{color:var(--navy);margin:18px 0 6px}
+.modal p,.modal li{font-size:14px;color:var(--muted)}
+.modal ul{padding-left:18px}
+.modal .x{position:absolute;top:12px;right:12px;width:44px;height:44px;font-size:28px;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:14px 20px;border-radius:8px;z-index:100;font-weight:600;transition:transform .3s;box-shadow:var(--shadow);border-left:4px solid var(--orange);max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Conecta: flujo, seguimiento y solicitud ---------- */
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.branch{border-radius:var(--r);padding:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px}
+.branch.ok{border-color:rgba(242,140,30,.6)}
+.branch b{font-family:var(--display);text-transform:uppercase;font-size:30px;line-height:1}
+.branch p{color:#BBD0EA;font-size:15px}
+.b-tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.1)}
+.branch.ok .b-tag{background:var(--orange);color:var(--navy-2)}
+.b-time{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--orange);margin-top:auto;padding-top:6px}
+@media (max-width:820px){.branches{grid-template-columns:1fr}}
+.track-box{background:var(--gray);border-radius:14px;padding:32px;display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:end}
+.track-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.track-form .fld{margin:0;min-width:0}
+.track-box>*{min-width:0}
+.track-form input{width:100%}
+#trackOut{grid-column:1/-1}
+@media (max-width:900px){.track-box{grid-template-columns:1fr;padding:22px}.track-form{grid-template-columns:1fr 1fr}.track-form .btn{grid-column:1/-1}}
+.res{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;display:flex;gap:12px;align-items:flex-start}
+.res .ic{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.res.ok .ic{background:#E2F5EA;color:var(--ok)}.res.wait .ic{background:#FFEBD3;color:#9A5300}.res.bad .ic{background:#FDE7E7;color:var(--bad)}
+.res b{color:var(--navy)}
+.res small{display:block;color:var(--muted);margin-top:2px}
+.res .pr{font-family:var(--display);font-size:26px;font-weight:800;color:var(--navy);line-height:1.1}
+.res s{color:var(--muted);font-size:14px;margin-left:6px}
+.form-list{display:grid;gap:8px;margin-bottom:14px}
+.fl-item{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;background:var(--gray);border-radius:8px;padding:8px}
+.fl-item img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+.fl-item small{display:block;color:var(--muted);font-size:12px}
+.fl-item input{width:58px;min-height:40px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.fl-item button{width:40px;height:40px;font-size:20px;color:var(--muted)}
+.fl-empty{background:var(--gray);border-radius:8px;padding:14px;font-size:14px;color:var(--muted)}
+.fl-empty a{color:var(--blue);font-weight:700}
+.form-msg:empty{display:none}
+.form-msg{margin-top:12px}
+.code-box{background:var(--navy);color:#fff;border-radius:10px;padding:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.code-box b{font-family:var(--display);font-size:34px;letter-spacing:.12em;color:var(--orange)}
+.err-box{background:#FDECEC;color:var(--bad);border-radius:8px;padding:12px 14px;font-weight:600;font-size:14px}
+.offer-bar{display:flex;gap:10px;align-items:center;background:#FFF4E6;border:1px solid #FFD8A8;color:#7A4200;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:14px}
+.sug{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.sug h5{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sug-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;font-size:14px}
+.add.sm{min-height:36px;font-size:13px;padding:0 10px}
+.loading{padding:40px;text-align:center;color:var(--muted);grid-column:1/-1}
+</style>
+</head>
+<body>
+
+<!-- SVG sprite de íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7 12 3l9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9 5 4h14l2 5M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 6.3-6.3a4 4 0 0 0-5-5L10 5l3-3z" transform="rotate(0)"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></symbol>
+  <!-- Logo Carsystem: aro con circuito, carro y líneas de velocidad -->
+  <symbol id="logo-mark" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="27" fill="none" stroke="#1E73D9" stroke-width="5"/>
+    <circle cx="32" cy="32" r="27" fill="none" stroke="#F28C1E" stroke-width="5" stroke-dasharray="20 150" stroke-dashoffset="-6"/>
+    <g stroke="#9CC3F2" stroke-width="1.6" fill="none"><path d="M14 22h8l4-4h6"/><path d="M50 22h-6l-3 3"/></g>
+    <g fill="#9CC3F2"><circle cx="14" cy="22" r="2"/><circle cx="32" cy="18" r="2"/><circle cx="50" cy="22" r="2"/></g>
+    <path d="M15 39c1-4 3-7 7-8l4-4h12l5 4c4 1 6 3 6 6v3H15z" fill="#fff"/>
+    <circle cx="23" cy="41" r="3.6" fill="#0B2A5B" stroke="#fff" stroke-width="2"/><circle cx="42" cy="41" r="3.6" fill="#0B2A5B" stroke="#fff" stroke-width="2"/>
+    <g stroke="#F28C1E" stroke-width="2.4" stroke-linecap="round"><path d="M6 33h6M4 37h7M7 41h4"/></g>
+  </symbol>
+</svg>
+
+<!-- ===== BARRA SUPERIOR: logos de fabricantes ===== -->
+<div class="topbar">
+  <div class="wrap">
+    <a class="tb-link" href="#seguimiento">Consulta tu cotización</a>
+    <nav class="makes" id="makes" aria-label="Compra por fabricante"></nav>
+    <span class="ship"><svg width="16" height="16"><use href="#i-truck"/></svg> Envíos el mismo día · Lunes a sábado</span>
+    <a class="tb-link" href="panel.html" style="border-right:0;border-left:1px solid rgba(255,255,255,.18);padding:0 0 0 18px;color:var(--orange)">Acceso equipo</a>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <div class="hdr-card">
+      <div class="hdr-row1">
+        <a href="#inicio" class="logo" aria-label="Carsystem, inicio">
+          <svg><use href="#logo-mark"/></svg>
+          <span><b>CARSYSTEM</b><small>Conecta</small></span>
+        </a>
+        <div class="search" role="search">
+          <svg><use href="#i-search"/></svg>
+          <label class="sr" for="q">Buscar</label>
+          <input id="q" type="search" placeholder="Busca por repuesto, referencia, marca o vehículo" autocomplete="off">
+          <div class="suggest" id="suggest"></div>
+        </div>
+        <div class="hdr-icons">
+          <button class="hamb" id="hamb" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
+          <a href="#seguimiento" class="acc" aria-label="Consultar mi cotización"><svg><use href="#i-user"/></svg><span class="lbl">Mi cotización</span></a>
+          <button id="openCart" aria-label="Ver mi lista para cotizar"><svg><use href="#i-cart"/></svg><span class="badge" id="cartCount">0</span></button>
+          <a href="#tienda" class="hdr-cta">Cotizar ahora</a>
+        </div>
+      </div>
+      <div class="hdr-row2">
+        <button class="vehicle-btn" id="vehBtn" aria-expanded="false" aria-controls="vpanel">Compra por vehículo <span class="plus">+</span></button>
+        <ul class="nav" id="nav"></ul>
+      </div>
+      <div class="vpanel" id="vpanel">
+        <h4>Encuentra repuestos para tu vehículo</h4>
+        <div class="vgrid">
+          <select id="vMake" aria-label="Marca"><option value="">1 · Marca</option></select>
+          <select id="vModel" aria-label="Línea" disabled><option value="">2 · Línea</option></select>
+          <select id="vYear" aria-label="Año" disabled><option value="">3 · Año</option></select>
+          <button class="btn btn-orange" id="vGo">Ver repuestos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Drawer móvil -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-label="Menú">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="logo" style="padding:10px 14px;border-radius:8px;min-width:0"><svg><use href="#logo-mark"/></svg><b>CARSYSTEM</b></span>
+      <button data-close style="font-size:30px;width:44px;height:44px" aria-label="Cerrar">×</button>
+    </div>
+    <div id="drawerNav"></div>
+    <a href="#cotizar" class="btn btn-orange" data-close style="width:100%;margin-top:18px">Cotizar ahora</a>
+  </div>
+</div>
+
+<main id="inicio">
+<!-- ===== HERO ===== -->
+<section class="hero" aria-label="Destacado">
+  <div class="slide on">
+    <!-- FOTO PRINCIPAL DEL HERO: reemplaza img/hero.jpg con la foto oficial -->
+    <img src="img/hero.jpg" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=2000&q=75'" alt="Mecánico trabajando en el motor de un vehículo">
+    <div class="hero-in">
+      <span class="eyebrow">Repuestos automotrices · Desde 2009</span>
+      <h1 class="display">Cotiza tu repuesto<br>en <em>minutos</em>, no en días</h1>
+      <p class="lead">Precio, stock real y hora de entrega en una sola respuesta. Para talleres y conductores.</p>
+      <form class="hero-search" id="heroSearch">
+        <label class="sr" for="hq">Buscar repuesto</label>
+        <input id="hq" placeholder="Ej: pastillas Mazda 3, FR-101, batería…">
+        <button class="btn btn-orange" type="submit">Buscar</button>
+      </form>
+      <div class="hero-ctas">
+        <a class="btn btn-orange" href="#tienda">Ver catálogo</a>
+        <a class="btn btn-ghost" href="#cotizar">Pedir cotización</a>
+      </div>
+      <div class="trust">
+        <span><svg><use href="#i-bolt"/></svg>Precio en segundos si está en bodega</span>
+        <span><svg><use href="#i-truck"/></svg>Dos rutas de entrega diarias</span>
+        <span><svg><use href="#i-shield"/></svg>Garantía hasta 12 meses</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide">
+    <img src="https://images.unsplash.com/photo-1727893304219-063d142ce6f3?auto=format&fit=crop&w=2000&q=75" alt="Vehículo elevado en un taller mecánico" loading="lazy">
+    <div class="hero-in">
+      <span class="eyebrow">Para talleres</span>
+      <h1 class="display">Tu taller abastecido<br><em>el mismo día</em></h1>
+      <p class="lead">Pide antes de las 10:00 a. m. y llega en la ruta de la mañana. Antes de las 3:00 p. m., en la de la tarde.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-orange" href="#talleres">Soy taller</a>
+        <a class="btn btn-ghost" href="#tienda">Ver catálogo</a>
+      </div>
+      <div class="trust">
+        <span><svg><use href="#i-box"/></svg>Stock real, sin sorpresas</span>
+        <span><svg><use href="#i-repeat"/></svg>Seguimiento a cada cotización</span>
+      </div>
+    </div>
+  </div>
+  <svg class="circuit" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#9CC3F2" stroke-width="1.2"><path d="M0 120h220l40 40h160"/><path d="M1200 90H980l-50 50H760"/><path d="M0 560h160l60-60h200"/><path d="M1200 600h-240l-40-40H760"/></g><g fill="#F28C1E"><circle cx="420" cy="160" r="4"/><circle cx="760" cy="140" r="4"/><circle cx="420" cy="500" r="4"/><circle cx="760" cy="560" r="4"/></g></svg>
+  <div class="hero-ctrl">
+    <span id="slideNum">1 / 2</span>
+    <button id="prev" aria-label="Anterior">←</button>
+    <button id="next" aria-label="Siguiente">→</button>
+  </div>
+</section>
+
+<!-- ===== CIFRAS ===== -->
+<section class="stats" aria-label="Cifras">
+  <div class="wrap">
+    <div class="stat"><b data-count="2009" data-plain>2009</b><span>Abasteciendo talleres desde</span></div>
+    <div class="stat"><b>12</b><span>Referencias con stock real</span></div>
+    <div class="stat"><b data-count="2">2</b><span>Rutas de entrega diarias</span></div>
+    <div class="stat"><b><span data-count="12">12</span> m</b><span>De garantía gestionada por nosotros</span></div>
+  </div>
+</section>
+
+<!-- ===== CATEGORÍAS ===== -->
+<section class="sec" id="categorias">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Compra por categoría</span>
+      <h2 class="display">Todo lo que tu carro necesita</h2>
+      <p>Seis líneas de repuestos con marcas de confianza, precio visible y disponibilidad real.</p>
+    </div>
+    <div class="cats reveal" id="cats"></div>
+  </div>
+</section>
+
+<!-- ===== TIENDA EN LÍNEA (E-COMMERCE) ===== -->
+<section class="sec shop" id="tienda">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Catálogo</span>
+      <h2 class="display">Cotiza con existencias reales</h2>
+      <p>Filtra por vehículo (marca, línea y año), por marca o por categoría. Lo que dice "en bodega" es lo que hay hoy.</p>
+    </div>
+    <div class="shop-top">
+      <div class="shop-search"><svg width="20" height="20"><use href="#i-search"/></svg><label class="sr" for="sq">Buscar en la tienda</label><input id="sq" placeholder="Nombre, referencia, marca o vehículo"></div>
+      <label class="sr" for="sVeh">Vehículo</label>
+      <select id="sVeh"><option value="">Todos los vehículos</option></select>
+      <label class="sr" for="sSort">Ordenar</label>
+      <select id="sSort"><option value="">Más vendidos</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="stock">Disponibilidad</option></select>
+    </div>
+    <div class="chips" id="catChips"></div>
+    <div class="chips" id="brandChips"></div>
+    <div class="shop-meta">
+      <span><b id="count">12</b> productos coinciden</span>
+      <span class="cutoff"><svg width="18" height="18" style="color:var(--orange)"><use href="#i-truck"/></svg><span id="cutoffTxt"></span></span>
+    </div>
+    <div class="grid-p" id="grid"></div>
+  </div>
+</section>
+
+<!-- ===== ANTES vs CON CARSYSTEM ===== -->
+<section class="sec" id="porque">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Por qué Carsystem</span>
+      <h2 class="display">Comprar repuestos ya no tiene que ser una espera</h2>
+    </div>
+    <div class="vs reveal">
+      <div class="vs-col vs-old">
+        <h3>Como siempre</h3>
+        <ul>
+          <li><span class="ic-x">✕</span>Escribes y esperas horas por una respuesta</li>
+          <li><span class="ic-x">✕</span>"Déjame revisar si hay" y nadie vuelve a escribir</li>
+          <li><span class="ic-x">✕</span>No sabes cuándo llega tu pedido</li>
+          <li><span class="ic-x">✕</span>La garantía es un trámite eterno</li>
+          <li><span class="ic-x">✕</span>Cada asesor te pide los mismos datos otra vez</li>
+        </ul>
+      </div>
+      <div class="vs-col vs-new">
+        <h3>Con Carsystem</h3>
+        <ul>
+          <li><span class="ic-ok">✓</span>Respuesta en menos de 1 hora, por el canal que prefieras</li>
+          <li><span class="ic-ok">✓</span>Precio y stock reales en la misma cotización</li>
+          <li><span class="ic-ok">✓</span>Hora estimada y aviso de "tu pedido va en camino"</li>
+          <li><span class="ic-ok">✓</span>Garantía de hasta 12 meses, gestionada por nosotros</li>
+          <li><span class="ic-ok">✓</span>Tu historial y tu vehículo siempre a la mano</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BANNER ===== -->
+<section class="banner">
+  <img src="https://images.unsplash.com/photo-1552656967-7a0991a13906?auto=format&fit=crop&w=2000&q=70" alt="Detalle de piezas de un motor" loading="lazy">
+  <div class="wrap reveal">
+    <span class="eyebrow">Un solo sistema</span>
+    <h2 class="display">Tienda, atención y datos <em>conectados</em></h2>
+    <p>Carsystem Conecta une catálogo, atención y datos: el precio, las existencias y la respuesta salen del mismo lugar.</p>
+    <a href="#ecosistema" class="btn btn-orange">Ver cómo funciona</a>
+  </div>
+</section>
+
+<!-- ===== CÓMO FUNCIONA TU COTIZACIÓN ===== -->
+<section class="sec crm" id="crm">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Así funciona Carsystem Conecta</span>
+      <h2 class="display">Si está en bodega, el precio te llega en segundos</h2>
+      <p>Y si no lo tenemos, un asesor te responde con alternativa y tiempo de llegada. Sin perseguir a nadie por WhatsApp.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><h3>Busca tu repuesto</h3><p>Por vehículo (marca, línea y año), por referencia o por categoría.</p></div>
+      <div class="step"><h3>Arma tu lista</h3><p>Agrega hasta 5 repuestos y deja tus datos. Toma menos de un minuto.</p></div>
+      <div class="step"><h3>Recibe tu precio</h3><p>Con existencias: precio, vigencia y garantía al instante. Sin existencias: te escribe un asesor.</p></div>
+      <div class="step"><h3>Decide tranquilo</h3><p>Tu código te deja consultar el estado. Si lo autorizas, te recordamos máximo 2 veces.</p></div>
+    </div>
+    <div class="branches reveal">
+      <div class="branch ok">
+        <span class="b-tag">¿Hay existencias? Sí</span>
+        <b>Cotización automática</b>
+        <p>El sistema calcula el precio con las reglas vigentes, registra la hora y te envía la cotización por correo.</p>
+        <span class="b-time"><svg width="18" height="18"><use href="#i-bolt"/></svg>En segundos</span>
+      </div>
+      <div class="branch wait">
+        <span class="b-tag">¿Hay existencias? No</span>
+        <b>Asesor apoyado por IA</b>
+        <p>La IA ordena las solicitudes por urgencia y prepara un borrador. Un asesor lo revisa, lo ajusta y te lo envía. La IA nunca pone precios.</p>
+        <span class="b-time"><svg width="18" height="18"><use href="#i-clock"/></svg>Menos de 1 hora en horario de atención</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONSULTA TU COTIZACIÓN ===== -->
+<section class="sec" id="seguimiento">
+  <div class="wrap">
+    <div class="track-box reveal">
+      <div>
+        <span class="eyebrow">Consulta tu cotización</span>
+        <h2 class="display" style="font-size:clamp(36px,4.6vw,54px);color:var(--navy);margin:8px 0 10px">¿En qué va tu solicitud?</h2>
+        <p style="color:var(--muted)">Escribe el código que te dimos y los últimos 4 dígitos de tu celular.</p>
+      </div>
+      <form id="trackForm" class="track-form" novalidate>
+        <div class="fld"><label for="tCode">Código</label><input id="tCode" maxlength="8" placeholder="Ej: C5E91D" autocomplete="off" required></div>
+        <div class="fld"><label for="tTel">Últimos 4 dígitos</label><input id="tTel" maxlength="4" inputmode="numeric" placeholder="4567" required></div>
+        <button class="btn btn-blue" type="submit">Consultar</button>
+      </form>
+      <div id="trackOut" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ECOSISTEMA ===== -->
+<section class="sec eco" id="ecosistema">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Todo conectado</span>
+      <h2 class="display">Un solo sistema detrás de cada repuesto</h2>
+      <p>Cada dato tiene una sola fuente de verdad. Por eso el precio, el stock y la hora de entrega siempre coinciden.</p>
+    </div>
+    <div class="eco-map reveal">
+      <div class="eco-side">
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-store"/></svg></span><div><b>E-commerce</b><small>Catálogo, existencias y cotizaciones</small></div></div>
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-chat"/></svg></span><div><b>Canales</b><small>WhatsApp, redes, Google, teléfono y mostrador</small></div></div>
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-truck"/></svg></span><div><b>Despachos</b><small>Rutas con hora de corte y avisos</small></div></div>
+      </div>
+      <div class="hub"><div><svg width="70" height="70" style="margin:0 auto 6px"><use href="#logo-mark"/></svg><b>Carsystem</b><small>Conecta</small></div></div>
+      <div class="eco-side">
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-user"/></svg></span><div><b>CRM</b><small>Clientes, conversaciones, cotizaciones y garantías</small></div></div>
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-chart"/></svg></span><div><b>Dashboard</b><small>Indicadores gerenciales y portal del cliente</small></div></div>
+        <div class="node"><span class="ni"><svg width="24" height="24"><use href="#i-lock"/></svg></span><div><b>Seguridad</b><small>Doble verificación, permisos por rol y respaldos</small></div></div>
+      </div>
+    </div>
+    <div class="phases reveal">
+      <div class="phase"><small>Mes 1–2</small><h4>Atender rápido</h4><p>Bandeja única, respuesta 24/7, alarma de 1 hora y pipeline de cotizaciones.</p><div class="hito">→ Respuesta en menos de 1 h</div></div>
+      <div class="phase"><small>Mes 2–4</small><h4>Vender sin errores</h4><p>Catálogo e inventario sincronizados, tienda en línea y rutas con hora de corte.</p><div class="hito">→ Inventario más del 95 % exacto</div></div>
+      <div class="phase"><small>Mes 5–6</small><h4>Decidir con datos</h4><p>Tableros, recuperación de carritos y programa de fidelización.</p><div class="hito">→ 60 % de cierre</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PARA QUIÉN ===== -->
+<section class="sec" id="talleres">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Para quién es</span>
+      <h2 class="display">Talleres y conductores, cada uno a su ritmo</h2>
+    </div>
+    <div class="who reveal">
+      <article class="who-card">
+        <img src="https://images.unsplash.com/photo-1599474151975-1f978922fa02?auto=format&fit=crop&w=1200&q=70" alt="Mecánico revisando un vehículo en el taller" loading="lazy">
+        <div class="in">
+          <span class="eyebrow">Talleres mecánicos</span>
+          <h3>La pieza hoy, el carro fuera hoy</h3>
+          <ul><li>Dos rutas diarias con hora de corte clara</li><li>Precio especial por segmento para talleres</li><li>Consulta el estado de tus cotizaciones con tu código</li></ul>
+          <a href="#cotizar" class="btn btn-orange">Abrir cuenta de taller</a>
+        </div>
+      </article>
+      <article class="who-card" id="conductores">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=70" alt="Automóvil deportivo en exhibición" loading="lazy">
+        <div class="in">
+          <span class="eyebrow">Conductores particulares</span>
+          <h3>Sin saber la referencia, igual aciertas</h3>
+          <ul><li>Envía la placa o una foto y te decimos cuál es</li><li>Compatibilidad confirmada antes de pagar</li><li>Garantía y seguimiento después de la compra</li></ul>
+          <a href="#tienda" class="btn btn-orange">Buscar mi repuesto</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NUESTRA TIENDA / QUIÉNES SOMOS ===== -->
+<section class="sec" id="nosotros" style="background:var(--gray)">
+  <div class="wrap">
+    <div class="store">
+      <div class="reveal">
+        <span class="eyebrow">Nuestra tienda · Quiénes somos</span>
+        <h2 class="display">Repuestos con trato de barrio y atención digital</h2>
+        <p>Desde 2009 abastecemos a talleres mecánicos y conductores. Hoy respondemos en minutos, vendemos con inventario real y hacemos seguimiento a cada cliente.</p>
+        <div class="info">
+          <div><svg><use href="#i-pin"/></svg><span><b>Visítanos</b><span data-cfg="direccion"></span></span></div>
+          <div><svg><use href="#i-clock"/></svg><span><b>Horario</b>Lunes a viernes 8:00 a. m. – 6:00 p. m. · Sábado 8:00 a. m. – 1:00 p. m.</span></div>
+          <div><svg><use href="#i-chat"/></svg><span><b>Atención en línea 24/7</b>Respuesta automática inmediata y asesor en menos de 1 hora.</span></div>
+        </div>
+        <a href="#" class="btn btn-blue" id="comoLlegar">Cómo llegar</a>
+      </div>
+      <div class="mosaic reveal" id="mosaic"></div>
+    </div>
+    <div class="mvp reveal">
+      <div><small>Misión</small><p>Entregar el repuesto correcto, al precio justo y a tiempo, para que talleres y conductores vuelvan a rodar sin demoras.</p></div>
+      <div><small>Visión</small><p>Ser la distribuidora de repuestos de referencia de la región por rapidez, exactitud de inventario y confianza.</p></div>
+      <div><small>Promesa</small><p>Respuesta en menos de 1 hora, dos rutas de entrega diarias y garantía de hasta 12 meses gestionada por nosotros.</p></div>
+    </div>
+    <div class="values reveal">
+      <div class="value"><svg><use href="#i-bolt"/></svg><b>Rapidez</b></div>
+      <div class="value"><svg><use href="#i-eye"/></svg><b>Honestidad con el stock</b></div>
+      <div class="value"><svg><use href="#i-wrench"/></svg><b>Conocimiento técnico</b></div>
+      <div class="value"><svg><use href="#i-repeat"/></svg><b>Seguimiento</b></div>
+      <div class="value"><svg><use href="#i-lock"/></svg><b>Cuidado de tus datos</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="sec" id="ayuda">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Ayuda</span>
+      <h2 class="display">Preguntas frecuentes</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>¿En cuánto tiempo me responden una cotización?</summary><p>Si el repuesto está en bodega, ves el precio apenas envías la solicitud. Si no, un asesor te responde en menos de 1 hora en horario de atención (lunes a viernes de 8 a. m. a 6 p. m. y sábado hasta la 1 p. m.).</p></details>
+      <details><summary>¿Cuándo llega mi pedido?</summary><p>Pedidos antes de las 10:00 a. m. salen en la ruta de la mañana; antes de las 3:00 p. m., en la de la tarde. Después, en la primera ruta del siguiente día hábil. Los sábados solo hay ruta de la mañana.</p></details>
+      <details><summary>No sé la referencia de mi repuesto, ¿qué hago?</summary><p>Envíanos la placa o una foto de la pieza por WhatsApp. Te confirmamos la referencia y la compatibilidad antes de que pagues.</p></details>
+      <details><summary>¿Las existencias que veo son reales?</summary><p>Sí. Salen del conteo físico de la bodega y se descuentan cada vez que se confirma una venta.</p></details>
+      <details><summary>¿Cómo funciona la garantía?</summary><p>Tienes hasta 12 meses según el producto. Abres el caso por cualquier canal, queda ligado a tu compra con un responsable y un plazo, y nosotros lo gestionamos con el proveedor.</p></details>
+      <details><summary>¿Tienen beneficios para talleres?</summary><p>Sí: un precio especial por segmento que el sistema aplica solo al cotizar, y la consulta del estado de cada cotización con tu código.</p></details>
+      <details><summary>¿Por qué la cotización tiene fecha de vencimiento?</summary><p>Porque el precio y las existencias cambian. Mientras esté vigente, te respetamos ese precio. Y nunca te pediremos pagar a una cuenta distinta por chat.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SOLICITUD DE COTIZACIÓN ===== -->
+<section class="sec cta" id="cotizar">
+  <img src="https://images.unsplash.com/photo-1581166397057-235af2b3c6dd?auto=format&fit=crop&w=2000&q=70" alt="" loading="lazy">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Solicita tu cotización</span>
+      <h2 class="display">Tu repuesto,<br>con precio <em>en segundos</em></h2>
+      <p>Si está en bodega, ves el precio apenas envías. Si no, un asesor te responde con alternativa y tiempo de llegada.</p>
+      <div class="trust" style="justify-content:flex-start">
+        <span><svg><use href="#i-check"/></svg>Sin compromiso</span>
+        <span><svg><use href="#i-check"/></svg>Precio con vigencia</span>
+        <span><svg><use href="#i-check"/></svg>Talleres y particulares</span>
+      </div>
+    </div>
+    <form class="form reveal" id="leadForm" novalidate>
+      <h3>Solicitar cotización</h3>
+      <div id="formList" class="form-list"></div>
+      <div class="f2">
+        <div class="fld"><label for="fName">Nombre o taller</label><input id="fName" required maxlength="80" autocomplete="name"><span class="msg"></span></div>
+        <div class="fld"><label for="fWa">Celular (WhatsApp)</label><input id="fWa" required inputmode="numeric" maxlength="13" placeholder="3001234567" autocomplete="tel"><span class="msg"></span></div>
+      </div>
+      <div class="f2">
+        <div class="fld"><label for="fMail">Correo (ahí te llega la cotización)</label><input id="fMail" type="email" maxlength="120" placeholder="tu@correo.com" autocomplete="email"><span class="msg"></span></div>
+        <div class="fld"><label for="fType">Soy</label><select id="fType"><option value="Taller">Taller mecánico</option><option value="Particular">Conductor particular</option></select></div>
+      </div>
+      <div class="f2">
+        <div class="fld"><label for="fCar">Vehículo</label><input id="fCar" maxlength="80" placeholder="Ej: Renault Logan 2018"></div>
+        <div class="fld" id="fChanWrap"><label for="fChan">¿Por dónde nos conociste?</label><select id="fChan"><option value="Web">Página web</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Google</option><option value="Teléfono">Teléfono</option><option>Mostrador</option><option>Correo</option></select></div>
+      </div>
+      <div class="fld"><label for="fNeed">Algo más que debamos saber (opcional)</label><textarea id="fNeed" rows="2" maxlength="500" placeholder="Ej: lo necesito para mañana"></textarea></div>
+      <label class="chk"><input type="checkbox" id="fAuth" required><span>Autorizo el tratamiento de mis datos para responder esta cotización, según la <a href="#" data-policy>política de datos</a> (Ley 1581 de 2012). Obligatorio.</span></label>
+      <label class="chk"><input type="checkbox" id="fPromo"><span>Acepto que me envíen máximo 2 recordatorios sobre esta cotización. Puedo darme de baja cuando quiera. (Opcional)</span></label>
+      <button class="btn btn-orange" style="width:100%" type="submit" id="fSend">Enviar solicitud</button>
+      <div id="formMsg" class="form-msg" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#inicio" class="logo"><svg><use href="#logo-mark"/></svg><span><b>CARSYSTEM</b><small>Conecta</small></span></a>
+        <p>Repuestos automotrices para talleres y conductores. Respuesta en minutos, stock real y entregas el mismo día.</p>
+        <div class="social">
+          <a href="#" data-wa aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
+        </div>
+      </div>
+      <div><h5>Repuestos</h5><ul id="footCats"></ul></div>
+      <div><h5>Plataforma</h5><ul><li><a href="#tienda">Catálogo</a></li><li><a href="#cotizar">Solicitar cotización</a></li><li><a href="#seguimiento">Consultar mi cotización</a></li><li><a href="#crm">Cómo funciona</a></li><li><a href="panel.html">Acceso equipo</a></li></ul></div>
+      <div><h5>Empresa</h5><ul><li><a href="#nosotros">Quiénes somos</a></li><li><a href="#nosotros">Nuestra tienda</a></li><li><a href="#talleres">Talleres</a></li><li><a href="#ayuda">Preguntas frecuentes</a></li></ul></div>
+      <div><h5>Contacto</h5><ul><li><a href="#" data-wa>WhatsApp</a></li><li data-cfg="correo"></li><li>L–V 8 a. m.–6 p. m.<br>Sáb 8 a. m.–1 p. m.</li><li><a href="#" data-policy>Política de datos</a></li></ul></div>
+    </div>
+    <div class="foot-makes" id="footMakes"></div>
+    <div class="foot-bottom"><span>© <span id="yr"></span> Carsystem · Todos los derechos reservados</span><span>Las marcas de vehículos pertenecen a sus respectivos dueños y se usan solo para indicar compatibilidad.</span></div>
+  </div>
+</footer>
+
+<a href="#" class="wa" data-wa aria-label="Escríbenos por WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+<!-- Carrito -->
+<div class="cart-scrim" id="cartScrim"></div>
+<aside class="cart" id="cart" aria-label="Tu lista para cotizar">
+  <div class="cart-h"><b>Tu lista para cotizar</b><button id="closeCart" style="font-size:30px;width:44px;height:44px" aria-label="Cerrar">×</button></div>
+  <div class="cart-b" id="cartBody"></div>
+  <div class="cart-f" id="cartFoot"></div>
+</aside>
+
+<div class="lightbox" id="lb"><button aria-label="Cerrar">×</button><img alt=""></div>
+
+<div class="modal" id="policy" role="dialog" aria-modal="true" aria-label="Política de tratamiento de datos">
+  <div class="box">
+    <button class="x" data-close-policy aria-label="Cerrar">×</button>
+    <h3>Política de tratamiento de datos</h3>
+    <p>Ley 1581 de 2012 y Decreto 1377 de 2013 (Colombia).</p>
+    <h4>Qué datos usamos</h4>
+    <ul><li>Nombre, WhatsApp o teléfono, correo y dirección de entrega.</li><li>Tipo de cliente y datos del vehículo cuando los compartes.</li><li>Cotizaciones, pedidos, pagos, garantías y conversaciones.</li><li>Canal o campaña por la que llegaste.</li></ul>
+    <p style="margin-top:8px">No recolectamos datos sensibles. Los datos de tarjetas los procesa la pasarela de pagos.</p>
+    <h4>Para qué</h4>
+    <ul><li>Responder, cotizar y hacer seguimiento.</li><li>Gestionar pedidos, pagos, entregas y garantías.</li><li>Promociones y recordatorios, solo si lo autorizas aparte.</li><li>Estadísticas internas con datos agregados.</li></ul>
+    <h4>Tus derechos</h4>
+    <ul><li>Conocer, actualizar, rectificar y suprimir tus datos.</li><li>Revocar la autorización y saber qué uso les dimos.</li><li>Consultas: 10 días hábiles · Reclamos: 15 días hábiles.</li><li>Para dejar de recibir promociones responde "BAJA" por WhatsApp.</li></ul>
+    <h4>Seguridad</h4>
+    <p>Usuarios propios con permisos por rol, verificación en dos pasos y respaldos automáticos. <b>Nunca te pediremos pagar a una cuenta distinta por chat.</b> Nunca vendemos tus datos.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   CARSYSTEM CONECTA · sitio público
+   Todo dato sale de la API (/api/...). El navegador no calcula precios
+   ni guarda claves: solo muestra y envía la solicitud.
+   ========================================================= */
+const CFG = {
+  whatsapp: '570000000000',                 // [DATO REAL] número con indicativo, sin +
+  direccion: 'Guayabal, Medellín · dirección exacta por confirmar',
+  correo: '[DATO REAL] correo de atención',
+  mapa: 'https://maps.google.com/?q=Guayabal+Medellin'
+};
+const U = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
+const LOGO = s => `https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${s}.svg`;
+const SLUG = { Chevrolet: 'chevrolet', Renault: 'renault', Mazda: 'mazda' };
+const money = n => '$' + Number(n).toLocaleString('es-CO');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = data.detail;
+    throw new Error(Array.isArray(d) ? d.map(x => (x.msg || '').replace('Value error, ', '')).join(' · ') : (d || 'No pudimos procesar la solicitud'));
+  }
+  return data;
+}
+
+/* Imágenes y textos por categoría (las fotos son de Unsplash, licencia libre) */
+const CATS = {
+  Frenos: { img: 'photo-1588017530244-c57df911f73b', desc: 'Pastillas y discos para frenar seguro.' },
+  Motor: { img: 'photo-1584741621183-bb35de119593', desc: 'Filtros de aceite y kits de distribución.' },
+  'Suspensión': { img: 'photo-1669136048337-5daa3adef7b2', desc: 'Amortiguadores y rótulas.' },
+  'Eléctrico': { img: 'photo-1663642775693-6628f65358be', desc: 'Baterías y alternadores.' },
+  'Refrigeración': { img: 'photo-1707483413465-18ac0bca406b', desc: 'Radiadores y termostatos.' },
+  Filtros: { img: 'photo-1632928274371-878938e4d825', desc: 'Filtros de aire y de combustible.' }
+};
+const IMG = { 'FR-101': 'photo-1609682932589-5ef2bd85980d', 'FR-102': 'photo-1656232976683-7b688560e427', 'MO-201': 'photo-1635437536607-b8572f443763', 'MO-202': 'photo-1486262715619-67b85e0b08d3', 'SU-301': 'photo-1601139144860-73c4ff104270', 'SU-302': 'photo-1696494561430-de087dd0bd69', 'EL-401': 'photo-1592318348310-f31b61a931c8', 'EL-402': 'photo-1654166827605-974dd2e9bb1e', 'RE-501': 'photo-1707483413465-18ac0bca406b', 'RE-502': 'photo-1725289339928-06ee31684df5', 'FI-601': 'photo-1632928274371-878938e4d825', 'FI-602': 'photo-1527383418406-f85a3b146499' };
+const img = (sku, w) => U(IMG[sku] || 'photo-1486262715619-67b85e0b08d3', w);
+
+let ALL = [], LIST = [], VEH = {}, OFERTA = null;
+const state = { q: '', cat: '', brand: '', marca: '', linea: '', anio: '', sort: '' };
+let lista = store.get('cs-lista', []).filter(i => i && /^[A-Z]{2}-\d{3}$/.test(i.sku)).slice(0, 5);
+const byId = sku => ALL.find(p => p.sku === sku);
+
+/* Código de campaña: ?c=WA-CMP01 */
+const CAMPANA = (() => {
+  const c = new URLSearchParams(location.search).get('c');
+  if (c && /^[A-Z]{2}-[A-Z]{2,6}\d{2}$/i.test(c)) { try { sessionStorage.setItem('cs-c', c.toUpperCase()); } catch {} return c.toUpperCase(); }
+  try { return sessionStorage.getItem('cs-c'); } catch { return null; }
+})();
+
+/* ---------- datos de contacto ---------- */
+$$('[data-cfg]').forEach(el => el.textContent = CFG[el.dataset.cfg]);
+$$('[data-wa]').forEach(a => { a.href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent('Hola Carsystem, necesito cotizar un repuesto')}`; a.target = '_blank'; a.rel = 'noopener'; });
+$('#comoLlegar').href = CFG.mapa; $('#comoLlegar').target = '_blank';
+$('#yr').textContent = new Date().getFullYear();
+
+/* ---------- carga inicial ---------- */
+async function cargar() {
+  $('#grid').innerHTML = '<div class="loading">Cargando catálogo…</div>';
+  try {
+    const [cat, veh, of] = await Promise.all([api('/api/catalogo'), api('/api/vehiculos'), api('/api/oferta')]);
+    ALL = cat.productos; LIST = ALL; VEH = veh; OFERTA = of;
+  } catch (e) {
+    $('#grid').innerHTML = `<div class="empty">No pudimos cargar el catálogo. ${esc(e.message)}</div>`;
+    return;
+  }
+  pintarMarcas(); pintarMenu(); pintarCategorias(); pintarFiltros(); syncShop(); renderLista();
+}
+
+/* ---------- barra de fabricantes ---------- */
+function pintarMarcas() {
+  const marcas = Object.keys(VEH);
+  $('#makes').innerHTML = marcas.map(k => `<button class="make" data-make="${esc(k)}" title="Repuestos ${esc(k)}"><img src="${LOGO(SLUG[k] || k.toLowerCase())}" alt="${esc(k)}" loading="lazy"><span>${esc(k)}</span></button>`).join('');
+  $('#footMakes').innerHTML = marcas.map(k => `<img src="${LOGO(SLUG[k] || k.toLowerCase())}" alt="${esc(k)}" loading="lazy">`).join('');
+  $$('.make').forEach(b => b.onclick = () => setVehiculo(b.dataset.make, '', ''));
+  const vMake = $('#vMake');
+  vMake.innerHTML = '<option value="">1 · Marca</option>' + marcas.map(m => `<option>${esc(m)}</option>`).join('');
+}
+
+/* ---------- menú con mega menú ---------- */
+const catKeys = () => [...new Set(ALL.map(p => p.categoria))];
+function megaCat(c) {
+  const items = ALL.filter(p => p.categoria === c);
+  const fits = [...new Set(items.flatMap(p => p.compatibilidad.map(x => `${x.marca} ${x.linea}`)))].slice(0, 8);
+  const feat = items.find(p => p.disponible) || items[0];
+  return `<div class="mega">
+    <div class="mega-intro"><h4>Categoría</h4><h3>${esc(c)}</h3><p>${esc(CATS[c]?.desc || '')}</p><a href="#tienda" class="btn btn-blue" data-cat="${esc(c)}">Ver ${esc(c.toLowerCase())}</a></div>
+    <div class="mega-list"><h4>Productos</h4>${items.map(p => `<a href="#tienda" data-prod="${p.sku}"><span>${esc(p.producto)} <small style="color:var(--muted)">· ${esc(p.marca)}</small></span><b>${money(p.precio_cop)}</b></a>`).join('')}</div>
+    <div><h4>Vehículos compatibles</h4><div class="mega-tags">${fits.map(f => `<span>${esc(f)}</span>`).join('') || '<span>Confirmar con asesor</span>'}</div>
+      <div class="mega-help">Si tu vehículo no aparece, <a href="#cotizar">pídelo igual</a>: un asesor te confirma la referencia.</div></div>
+    ${feat ? `<a href="#tienda" class="mega-feat" data-prod="${feat.sku}"><img src="${img(feat.sku, 500)}" alt="${esc(feat.producto)}" loading="lazy"><div><small>${feat.disponible ? 'En bodega' : 'Bajo pedido'}</small><b>${esc(feat.producto)}</b><span>${money(feat.precio_cop)} · Garantía ${feat.garantia_meses} meses</span></div></a>` : ''}
+  </div>`;
+}
+function pintarMenu() {
+  const marcasRep = [...new Set(ALL.map(p => p.marca))];
+  const NAV = [
+    ...catKeys().map(c => ({ t: c, mega: megaCat(c) })),
+    { t: 'Marcas', mega: `<div class="mega" style="grid-template-columns:1fr 2fr"><div class="mega-intro"><h4>Marcas</h4><h3>Marcas que distribuimos</h3><p>Filtra la tienda por la marca que ya conoces.</p></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${marcasRep.map(b => `<a href="#tienda" class="brand-tile" data-brand="${esc(b)}">${esc(b)}</a>`).join('')}</div></div>` },
+    { t: 'Cómo funciona', href: '#crm' },
+    { t: 'Mi cotización', href: '#seguimiento' },
+    { t: 'Nosotros', href: '#nosotros' },
+    { t: 'Ayuda', href: '#ayuda' }
+  ];
+  $('#nav').innerHTML = NAV.map(n => n.href ? `<li><a href="${n.href}">${n.t}</a></li>` : `<li><button aria-haspopup="true">${esc(n.t)}</button>${n.mega}</li>`).join('');
+  $$('#nav>li>button').forEach(b => b.onclick = () => { const li = b.parentElement, open = li.classList.contains('open'); $$('#nav>li').forEach(x => x.classList.remove('open')); if (!open) li.classList.add('open'); });
+  $('#drawerNav').innerHTML = catKeys().map(c => `<details><summary>${esc(c)}</summary>${ALL.filter(p => p.categoria === c).map(p => `<a href="#tienda" data-prod="${p.sku}" data-close><span>${esc(p.producto)}</span><b>${money(p.precio_cop)}</b></a>`).join('')}<a href="#tienda" data-cat="${esc(c)}" data-close style="color:var(--blue);font-weight:700">Ver todo →</a></details>`).join('')
+    + `<details><summary>Marcas</summary>${marcasRep.map(b => `<a href="#tienda" data-brand="${esc(b)}" data-close>${esc(b)}</a>`).join('')}</details>`
+    + `<a class="dl" href="#crm" data-close>Cómo funciona</a><a class="dl" href="#seguimiento" data-close>Mi cotización</a><a class="dl" href="#nosotros" data-close>Nosotros</a><a class="dl" href="#ayuda" data-close>Ayuda</a>`;
+}
+document.addEventListener('click', e => { if (!e.target.closest('#nav')) $$('#nav>li').forEach(x => x.classList.remove('open')); });
+const drawer = $('#drawer');
+$('#hamb').onclick = () => { drawer.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); };
+drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) { drawer.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); } });
+addEventListener('scroll', () => $('#hdr').classList.toggle('compact', scrollY > 60), { passive: true });
+function fitHero() { const h = $('#hdr').offsetHeight, hero = $('.hero'); hero.style.marginTop = -h + 'px'; hero.style.setProperty('--hh', h + 'px'); }
+fitHero(); addEventListener('resize', fitHero); addEventListener('load', fitHero);
+
+/* ---------- selector de vehículo: marca → línea → año ---------- */
+const vMake = $('#vMake'), vModel = $('#vModel'), vYear = $('#vYear');
+vMake.onchange = () => {
+  const ls = VEH[vMake.value] || [];
+  vModel.disabled = !ls.length; vYear.disabled = true;
+  vModel.innerHTML = '<option value="">2 · Línea</option>' + ls.map(l => `<option>${esc(l.linea)}</option>`).join('');
+  vYear.innerHTML = '<option value="">3 · Año</option>';
+};
+vModel.onchange = () => {
+  const l = (VEH[vMake.value] || []).find(x => x.linea === vModel.value);
+  vYear.disabled = !(l && l.anios.length);
+  vYear.innerHTML = '<option value="">3 · Año</option>' + (l ? l.anios.map(a => `<option>${a}</option>`).join('') : '');
+};
+$('#vehBtn').onclick = () => { const p = $('#vpanel'), on = !p.classList.contains('on'); p.classList.toggle('on', on); $('#vehBtn').setAttribute('aria-expanded', on); };
+$('#vGo').onclick = () => {
+  if (!vMake.value) { toast('Elige la marca de tu vehículo'); vMake.focus(); return; }
+  $('#vpanel').classList.remove('on'); $('#vehBtn').setAttribute('aria-expanded', false);
+  setVehiculo(vMake.value, vModel.value, vYear.value);
+};
+async function setVehiculo(marca, linea, anio) {
+  Object.assign(state, { marca, linea, anio, cat: '', brand: '', q: '' });
+  $$('.make').forEach(b => b.classList.toggle('on', b.dataset.make === marca));
+  const txt = [marca, linea, anio].filter(Boolean).join(' ');
+  if (txt && !$('#fCar').value) $('#fCar').value = txt;
+  await filtrarVehiculo();
+  goShop(); if (txt) toast(`Mostrando repuestos para ${txt}`);
+}
+async function filtrarVehiculo() {
+  const p = new URLSearchParams();
+  if (state.marca) p.set('marca', state.marca); if (state.linea) p.set('linea', state.linea); if (state.anio) p.set('anio', state.anio);
+  try { LIST = state.marca ? (await api('/api/catalogo?' + p)).productos : ALL; } catch (e) { toast(e.message); }
+  $('#sVeh').value = state.marca ? `${state.marca}|${state.linea}` : '';
+  syncShop();
+}
+function goShop() { document.getElementById('tienda').scrollIntoView({ behavior: 'smooth' }); }
+
+/* ---------- categorías ---------- */
+function pintarCategorias() {
+  $('#cats').innerHTML = catKeys().map(c => { const ps = ALL.filter(p => p.categoria === c); return `<a href="#tienda" class="cat" data-cat="${esc(c)}"><img src="${U(CATS[c]?.img || IMG[ps[0].sku], 600)}" alt="${esc(c)}" loading="lazy"><div><b>${esc(c)}</b><span>${ps.length} referencias · desde ${money(Math.min(...ps.map(p => p.precio_cop)))}</span></div></a>`; }).join('');
+  $('#footCats').innerHTML = catKeys().map(c => `<li><a href="#tienda" data-cat="${esc(c)}">${esc(c)}</a></li>`).join('');
+}
+
+/* ---------- tienda ---------- */
+function pintarFiltros() {
+  $('#catChips').innerHTML = `<button class="chip on" data-chip-cat="">Todas</button>` + catKeys().map(c => `<button class="chip" data-chip-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#brandChips').innerHTML = [...new Set(ALL.map(p => p.marca))].map(b => `<button class="chip brand" data-chip-brand="${esc(b)}">${esc(b)}</button>`).join('');
+  $('#sVeh').innerHTML = '<option value="">Todos los vehículos</option>' + Object.entries(VEH).map(([m, ls]) => `<optgroup label="${esc(m)}"><option value="${esc(m)}|">Todos ${esc(m)}</option>${ls.map(l => `<option value="${esc(m)}|${esc(l.linea)}">${esc(l.linea)}</option>`).join('')}</optgroup>`).join('');
+  if (OFERTA && OFERTA.activa) {
+    const bar = document.createElement('div'); bar.className = 'offer-bar';
+    bar.innerHTML = `<svg width="18" height="18"><use href="#i-bolt"/></svg>${esc(OFERTA.nombre)}: ${Math.round(OFERTA.descuento * 100)} % de descuento para ${esc(OFERTA.segmentos.replace(/\|/g, ', ').toLowerCase())}s hasta el ${esc(OFERTA.hasta)}. Se aplica automáticamente al cotizar.`;
+    $('#catChips').before(bar);
+  }
+}
+function stockTag(p) {
+  if (p.estado_stock === 'agotado') return '<span class="stock out">Bajo pedido</span>';
+  if (p.estado_stock === 'ultimas') return `<span class="stock low">Últimas ${p.existencias} unidades</span>`;
+  return '<span class="stock ok">● En bodega · precio inmediato</span>';
+}
+function fitsTxt(p) {
+  if (!p.compatibilidad.length) return esc(p.compatibilidad_texto);
+  return p.compatibilidad.slice(0, 3).map(c => `${esc(c.marca)} ${esc(c.linea)}${c.anio_desde ? ` (${c.anio_desde}–${c.anio_hasta})` : ''}`).join(', ') + (p.compatibilidad.length > 3 ? ' y más' : '');
+}
+function render() {
+  const q = state.q.toLowerCase().trim();
+  let list = LIST.filter(p => (!state.cat || p.categoria === state.cat) && (!state.brand || p.marca === state.brand) &&
+    (!q || [p.producto, p.sku, p.categoria, p.marca, p.compatibilidad_texto].join(' ').toLowerCase().includes(q)));
+  if (state.sort === 'asc') list.sort((a, b) => a.precio_cop - b.precio_cop);
+  if (state.sort === 'desc') list.sort((a, b) => b.precio_cop - a.precio_cop);
+  if (state.sort === 'stock') list.sort((a, b) => b.existencias - a.existencias);
+  $('#count').textContent = list.length;
+  $('#grid').innerHTML = list.length ? list.map(p => `
+    <article class="card" id="p-${p.sku}">
+      <div class="ph"><img src="${img(p.sku, 600)}" alt="${esc(p.producto)}" loading="lazy">${stockTag(p)}<span class="brandtag">${esc(p.marca)}</span></div>
+      <div class="bd">
+        <span class="ref">${p.sku} · ${esc(p.referencia_fabricante)}</span>
+        <h3>${esc(p.producto)}</h3>
+        <span class="fits">Para: ${fitsTxt(p)}</span>
+        <span class="warr">Garantía ${p.garantia_meses} meses</span>
+        <div class="row"><span class="price">${money(p.precio_cop)}</span>
+          <button class="add" data-add="${p.sku}"><svg width="18" height="18"><use href="#i-cart"/></svg>${enLista(p.sku) ? 'En tu lista' : 'Cotizar'}</button></div>
+      </div>
+    </article>`).join('')
+    : `<div class="empty"><b style="font-family:var(--display);font-size:26px;color:var(--navy);text-transform:uppercase">No encontramos ese repuesto en el catálogo</b><p>Pídelo igual y un asesor te confirma si lo conseguimos.</p><a href="#cotizar" class="btn btn-orange" style="margin-top:14px">Pedir cotización</a></div>`;
+}
+function syncShop() {
+  $$('[data-chip-cat]').forEach(c => c.classList.toggle('on', c.dataset.chipCat === state.cat));
+  $$('[data-chip-brand]').forEach(c => c.classList.toggle('on', c.dataset.chipBrand === state.brand));
+  $('#sq').value = state.q; render();
+}
+$('#catChips').onclick = e => { const b = e.target.closest('[data-chip-cat]'); if (b) { state.cat = b.dataset.chipCat; syncShop(); } };
+$('#brandChips').onclick = e => { const b = e.target.closest('[data-chip-brand]'); if (b) { state.brand = state.brand === b.dataset.chipBrand ? '' : b.dataset.chipBrand; syncShop(); } };
+$('#sq').oninput = e => { state.q = e.target.value; render(); };
+$('#sVeh').onchange = e => { const [m, l] = e.target.value.split('|'); Object.assign(state, { marca: m || '', linea: l || '', anio: '' }); $$('.make').forEach(b => b.classList.toggle('on', b.dataset.make === state.marca)); filtrarVehiculo(); };
+$('#sSort').onchange = e => { state.sort = e.target.value; render(); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cat]'), b = e.target.closest('[data-brand]'), p = e.target.closest('[data-prod]');
+  if (c) { state.cat = c.dataset.cat; state.brand = ''; state.q = ''; syncShop(); }
+  if (b) { state.brand = b.dataset.brand; state.cat = ''; state.q = ''; syncShop(); }
+  if (p) { e.preventDefault(); Object.assign(state, { cat: '', brand: '', q: p.dataset.prod }); LIST = ALL; syncShop(); goShop(); }
+  if (c || b || p) $$('#nav>li').forEach(x => x.classList.remove('open'));
+});
+
+/* búsqueda del encabezado y del hero */
+const sug = $('#suggest');
+$('#q').oninput = e => {
+  const q = e.target.value.toLowerCase().trim();
+  if (q.length < 2) { sug.classList.remove('on'); return; }
+  const r = ALL.filter(p => [p.producto, p.sku, p.categoria, p.marca, p.compatibilidad_texto].join(' ').toLowerCase().includes(q)).slice(0, 6);
+  sug.innerHTML = r.length ? r.map(p => `<a href="#tienda" data-prod="${p.sku}"><img src="${img(p.sku, 120)}" alt=""><span><b>${esc(p.producto)}</b><br><small>${p.sku} · ${esc(p.marca)} · ${money(p.precio_cop)}</small></span></a>`).join('')
+    : `<a href="#cotizar"><span><b>No está en el catálogo</b><br><small>Pídelo por cotización →</small></span></a>`;
+  sug.classList.add('on');
+};
+$('#q').onkeydown = e => { if (e.key === 'Enter') { Object.assign(state, { q: e.target.value, cat: '', brand: '' }); LIST = ALL; syncShop(); goShop(); sug.classList.remove('on'); } };
+document.addEventListener('click', e => { if (!e.target.closest('.search')) sug.classList.remove('on'); });
+$('#heroSearch').onsubmit = e => { e.preventDefault(); Object.assign(state, { q: $('#hq').value, cat: '', brand: '' }); LIST = ALL; syncShop(); goShop(); };
+
+/* ---------- hora de corte (información de entrega) ---------- */
+function deliveryInfo(d = new Date()) {
+  const day = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
+  if (day >= 1 && day <= 5) { if (h < 10) return 'Si confirmas antes de las 10:00 a. m., sale hoy en la ruta de la mañana'; if (h < 15) return 'Si confirmas antes de las 3:00 p. m., sale hoy en la ruta de la tarde'; }
+  if (day === 6 && h < 10) return 'Si confirmas antes de las 10:00 a. m., sale hoy en la ruta de la mañana';
+  return 'Lo que confirmes hoy sale en la primera ruta del siguiente día hábil';
+}
+$('#cutoffTxt').textContent = deliveryInfo();
+
+/* ---------- lista para cotizar ---------- */
+const enLista = sku => lista.some(i => i.sku === sku);
+const cartEl = $('#cart'), scrim = $('#cartScrim');
+function openCart(on = true) { cartEl.classList.toggle('on', on); scrim.classList.toggle('on', on); }
+$('#openCart').onclick = () => { renderLista(); openCart(); };
+$('#closeCart').onclick = scrim.onclick = () => openCart(false);
+function guardarLista() { store.set('cs-lista', lista); $('#cartCount').textContent = lista.length; }
+function agregar(sku) {
+  if (enLista(sku)) { renderLista(); openCart(); return; }
+  if (lista.length >= 5) { toast('Puedes cotizar hasta 5 repuestos por solicitud'); return; }
+  lista.push({ sku, cantidad: 1 }); guardarLista(); renderLista(); render(); openCart();
+}
+function quitar(sku) { lista = lista.filter(i => i.sku !== sku); guardarLista(); renderLista(); render(); }
+function cambiarCant(sku, n) { const it = lista.find(i => i.sku === sku); if (!it) return; it.cantidad = Math.max(1, Math.min(50, n | 0)); guardarLista(); renderLista(); }
+document.addEventListener('click', e => { const a = e.target.closest('[data-add]'); if (a) agregar(a.dataset.add); });
+async function renderLista() {
+  $('#cartCount').textContent = lista.length;
+  const filas = lista.map(i => ({ ...i, p: byId(i.sku) })).filter(i => i.p);
+  const html = filas.map(({ sku, cantidad, p }) => `
+    <div class="ci"><img src="${img(sku, 140)}" alt=""><div><b style="font-size:14px">${esc(p.producto)}</b><small>${sku} · ${p.disponible ? 'En bodega' : 'Bajo pedido'}</small>
+      <div class="qty"><button data-q="${sku}" data-d="-1" aria-label="Menos">−</button><span>${cantidad}</span><button data-q="${sku}" data-d="1" aria-label="Más">+</button></div></div>
+      <button data-rm="${sku}" aria-label="Quitar" style="font-size:22px;width:40px;height:40px;color:var(--muted)">×</button></div>`).join('');
+  $('#cartBody').innerHTML = filas.length ? html + '<div class="sug" id="sugBox"></div>' : `<p style="color:var(--muted);padding:20px 0">Tu lista está vacía. Agrega repuestos desde la tienda.</p>`;
+  $('#cartFoot').innerHTML = filas.length
+    ? `<p style="font-size:13px;color:var(--muted);margin-bottom:10px">El precio final lo calcula el sistema al enviar (incluye ofertas vigentes).</p><a href="#cotizar" class="btn btn-orange" style="width:100%" id="goForm">Continuar · dejar mis datos</a>`
+    : `<a href="#tienda" class="btn btn-orange" style="width:100%" id="goShopBtn">Ir a la tienda</a>`;
+  ($('#goForm') || $('#goShopBtn')).onclick = () => openCart(false);
+  renderFormList();
+  if (filas.length) {
+    try {
+      const s = (await api('/api/sugerencias/' + filas[filas.length - 1].sku)).filter(x => !enLista(x.sku));
+      const box = $('#sugBox');
+      if (box && s.length) box.innerHTML = `<h5>También le sirve a tu vehículo</h5>` + s.map(x => `<div class="sug-it"><span>${esc(x.producto)}<br><small style="color:var(--muted)">${money(x.precio_cop)}</small></span><button class="add sm" data-add="${x.sku}">+ Agregar</button></div>`).join('');
+    } catch {}
+  }
+}
+$('#cartBody').addEventListener('click', e => {
+  const q = e.target.closest('[data-q]'), r = e.target.closest('[data-rm]');
+  if (q) { const it = lista.find(i => i.sku === q.dataset.q); cambiarCant(q.dataset.q, it.cantidad + +q.dataset.d); }
+  if (r) quitar(r.dataset.rm);
+});
+function renderFormList() {
+  const box = $('#formList');
+  const filas = lista.map(i => ({ ...i, p: byId(i.sku) })).filter(i => i.p);
+  box.innerHTML = filas.length ? filas.map(({ sku, cantidad, p }) => `<div class="fl-item"><img src="${img(sku, 100)}" alt=""><div><b style="font-size:14px">${esc(p.producto)}</b><small>${sku} · ${money(p.precio_cop)} c/u de lista</small></div>
+      <label class="sr" for="fq-${sku}">Cantidad</label><input id="fq-${sku}" type="number" min="1" max="50" value="${cantidad}" data-fq="${sku}"><button type="button" data-rm="${sku}" aria-label="Quitar">×</button></div>`).join('')
+    : `<div class="fl-empty">Aún no tienes repuestos en la lista. <a href="#tienda">Búscalos en la tienda</a> y toca "Cotizar".</div>`;
+}
+$('#formList').addEventListener('change', e => { const i = e.target.closest('[data-fq]'); if (i) cambiarCant(i.dataset.fq, +i.value); });
+$('#formList').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) quitar(r.dataset.rm); });
+
+/* ---------- solicitud ---------- */
+if (CAMPANA) { $('#fChanWrap').innerHTML = `<label>Origen</label><div style="min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--navy)">Campaña ${esc(CAMPANA)}</div>`; }
+function setErr(id, msg) { const f = $(id).closest('.fld'); f.classList.toggle('err', !!msg); f.classList.toggle('okk', !msg && !!$(id).value); f.querySelector('.msg').textContent = msg || ''; return !msg; }
+const vName = () => setErr('#fName', $('#fName').value.trim().length < 2 ? 'Escribe tu nombre' : '');
+const vWa = () => { let v = $('#fWa').value.replace(/\D/g, ''); if (v.length === 12 && v.startsWith('57')) v = v.slice(2); return setErr('#fWa', /^3\d{9}$/.test(v) ? '' : 'Debe tener 10 dígitos y empezar por 3'); };
+const vMail = () => { const v = $('#fMail').value.trim(); return setErr('#fMail', !v || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v) ? '' : 'Revisa el correo'); };
+$('#fName').oninput = vName; $('#fWa').oninput = vWa; $('#fMail').oninput = vMail;
+$('#leadForm').onsubmit = async e => {
+  e.preventDefault();
+  const msg = $('#formMsg');
+  const ok = [vName(), vWa(), vMail()].every(Boolean);
+  if (!lista.length) { msg.innerHTML = '<div class="err-box">Agrega al menos un repuesto a tu lista antes de enviar.</div>'; return; }
+  if (!ok) return;
+  if (!$('#fAuth').checked) { msg.innerHTML = '<div class="err-box">Necesitamos tu autorización de datos para poder cotizarte.</div>'; return; }
+  const body = {
+    nombre: $('#fName').value.trim(), tipo_cliente: $('#fType').value, telefono: $('#fWa').value, correo: $('#fMail').value.trim() || null,
+    canal: CAMPANA ? 'Web' : $('#fChan').value, campana: CAMPANA || null, vehiculo: $('#fCar').value.trim() || null,
+    mensaje: $('#fNeed').value.trim() || null, items: lista.map(i => ({ sku: i.sku, cantidad: i.cantidad })),
+    acepta_datos: true, acepta_seguimiento: $('#fPromo').checked
+  };
+  const btn = $('#fSend'); btn.disabled = true; btn.textContent = 'Calculando tu cotización…'; msg.innerHTML = '';
+  try {
+    const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify(body) });
+    lista = []; guardarLista(); render();
+    $('#leadForm').innerHTML = resultadoHTML(r);
+    $('#leadForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    msg.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
+    btn.disabled = false; btn.textContent = 'Enviar solicitud';
+  }
+};
+const fFecha = s => s ? new Date(s.replace(' ', 'T')).toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+function resultadoHTML(r) {
+  const items = r.cotizaciones.map(c => c.tipo === 'automatica'
+    ? `<div class="res ok"><span class="ic">✓</span><div style="flex:1"><b>${esc(c.producto)} × ${c.cantidad}</b>
+        <div class="pr">${money(c.total)}${c.precio_unitario < c.precio_lista ? `<s>${money(c.precio_lista * c.cantidad)}</s>` : ''}</div>
+        <small>${money(c.precio_unitario)} c/u · ${esc(c.regla)} · Garantía ${c.garantia_meses} meses</small>
+        <small>Vigente hasta ${fFecha(c.vigencia_hasta)} · ${c.cotizacion_id}</small></div></div>`
+    : `<div class="res wait"><span class="ic">⏳</span><div><b>${esc(c.producto)} × ${c.cantidad}</b>
+        <small>No hay suficientes unidades en bodega. Un asesor te escribe con alternativa y tiempo de llegada. ${c.cotizacion_id}</small></div></div>`).join('');
+  return `<h3>¡Listo! Tu solicitud quedó registrada</h3>
+    <div class="code-box"><span>Tu código de consulta<br><small style="color:#BBD0EA">con los últimos 4 dígitos de tu celular (${esc(r.telefono_final)})</small></span><b>${esc(r.codigo)}</b></div>
+    ${items}
+    <p style="font-size:13px;color:var(--muted);margin-top:12px">Te enviamos el detalle a tu correo. Guarda tu código para consultar el estado en "Mi cotización".</p>
+    <a href="#tienda" class="btn btn-blue" style="width:100%;margin-top:12px" onclick="location.reload()">Hacer otra cotización</a>`;
+}
+
+/* ---------- consulta de estado ---------- */
+const ESTADO = { 'Enviada': ['ok', 'Cotización enviada'], 'Pendiente asesor': ['wait', 'Un asesor la está revisando'], 'Ganada': ['ok', 'Compra confirmada'], 'Perdida': ['bad', 'Cerrada'] };
+$('#trackForm').onsubmit = async e => {
+  e.preventDefault();
+  const code = $('#tCode').value.trim().toUpperCase(), tel = $('#tTel').value.trim(), out = $('#trackOut');
+  if (!/^[A-Z0-9]{4,8}$/.test(code) || !/^\d{4}$/.test(tel)) { out.innerHTML = '<div class="err-box">Revisa el código y los 4 dígitos.</div>'; return; }
+  try {
+    const rows = await api(`/api/seguimiento/${encodeURIComponent(code)}?tel4=${tel}`);
+    out.innerHTML = rows.map(c => { const [k, t] = ESTADO[c.estado] || ['wait', c.estado]; return `<div class="res ${k}"><span class="ic">${k === 'ok' ? '✓' : k === 'bad' ? '×' : '⏳'}</span><div style="flex:1"><b>${esc(c.producto)} × ${c.cantidad}</b> · ${esc(t)}
+      ${c.total ? `<div class="pr">${money(c.total)}</div><small>Vigente hasta ${fFecha(c.vigencia_hasta)}</small>` : ''}
+      ${c.respuesta_enviada ? `<small style="white-space:pre-line;margin-top:6px">${esc(c.respuesta_enviada)}</small>` : ''}<small>${c.cotizacion_id}</small></div></div>`; }).join('')
+      + `<button class="btn btn-line" id="bajaBtn" style="margin-top:12px">No quiero más recordatorios</button>`;
+    $('#bajaBtn').onclick = async () => { try { const r = await api('/api/baja', { method: 'POST', body: JSON.stringify({ codigo: code, tel4: tel }) }); toast(r.mensaje); } catch (err) { toast(err.message); } };
+  } catch (err) { out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`; }
+};
+
+/* ---------- galería, política, slider y animaciones ---------- */
+const GAL = [['photo-1601598704991-eef6114775e0', 'Estanterías de repuestos', 'big'], ['photo-1615906655593-ad0386982a0f', 'Asesoría técnica', 'tall'], ['photo-1644079446600-219068676743', 'Bodega e inventario', ''], ['photo-1617347454431-f49d7ff5c3b1', 'Mensajería', ''], ['photo-1676018366904-c083ed678e60', 'Talleres aliados', '']];
+$('#mosaic').innerHTML = GAL.map(([id, l, c]) => `<button class="${c}" data-lb="${id}"><img src="${U(id, c === 'big' ? 900 : 500)}" alt="${l}" loading="lazy"><span>${l}</span></button>`).join('');
+const lb = $('#lb');
+$('#mosaic').onclick = e => { const b = e.target.closest('[data-lb]'); if (b) { lb.querySelector('img').src = U(b.dataset.lb, 1600); lb.querySelector('img').alt = b.textContent; lb.classList.add('on'); } };
+lb.onclick = () => lb.classList.remove('on');
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-policy]')) { e.preventDefault(); $('#policy').classList.add('on'); }
+  if (e.target.closest('[data-close-policy]') || e.target.id === 'policy') $('#policy').classList.remove('on');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#policy').classList.remove('on'); lb.classList.remove('on'); openCart(false); drawer.classList.remove('on'); $('#vpanel').classList.remove('on'); } });
+let si = 0; const slides = $$('.slide');
+function go(n) { slides[si].classList.remove('on'); si = (n + slides.length) % slides.length; slides[si].classList.add('on'); $('#slideNum').textContent = `${si + 1} / ${slides.length}`; }
+let auto = setInterval(() => go(si + 1), 7000); function restart() { clearInterval(auto); auto = setInterval(() => go(si + 1), 7000); }
+$('#next').onclick = () => { go(si + 1); restart(); }; $('#prev').onclick = () => { go(si - 1); restart(); };
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
+$$('.reveal').forEach(el => io.observe(el));
+const cio = new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  const el = en.target, end = +el.dataset.count, from = el.dataset.plain !== undefined ? end - 17 : 0, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(from + (end - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); cio.unobserve(el);
+}), { threshold: .6 });
+$$('[data-count]').forEach(el => cio.observe(el));
+
+cargar();
+</script>
+</body>
+</html>

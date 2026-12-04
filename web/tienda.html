@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienda de repuestos Chevrolet, Renault y Mazda · Carsystem Medellín</title>
+<meta name="description" content="Compra repuestos para Chevrolet, Renault y Mazda con precio y existencias reales. Filtra por carro, categoría y precio. Domicilio el mismo día en Medellín.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+.tienda{display:grid;grid-template-columns:270px 1fr;gap:28px;padding:28px 0 64px;align-items:start}
+.filtros{position:sticky;top:calc(var(--hd-y) + 16px);transition:top .4s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;gap:6px}
+.fg{border-bottom:1px solid var(--linea);padding:14px 0}
+.fg h2.fh,.fg h3{font-size:14px;font-weight:700;letter-spacing:0;margin-bottom:10px}
+.fg .inp{min-height:44px;font-size:15px;margin-bottom:8px}
+.op{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;cursor:pointer}
+.op input{width:20px;height:20px;accent-color:var(--petroleo)}
+.op span.n{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--acero)}
+.op.off{opacity:.4;cursor:not-allowed}
+.rango{padding:4px 2px 0}
+.histo{display:flex;align-items:flex-end;gap:2px;height:38px;margin-bottom:-2px}
+.histo i{flex:1;background:#E4DFD8;border-radius:2px 2px 0 0;min-height:3px;transition:background .25s}
+.histo i.on{background:var(--petroleo);opacity:.55}
+.slid{position:relative;height:28px}
+.slid .trk{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:#E4DFD8}
+.slid .fill{position:absolute;top:12px;height:4px;border-radius:2px;background:var(--petroleo)}
+.slid input{position:absolute;left:0;right:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.slid input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--blanco);border:2px solid var(--noche);box-shadow:0 2px 8px rgba(13,26,34,.25);cursor:grab;transition:transform .15s,background .15s}
+.slid input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--blanco);border:2px solid var(--noche);box-shadow:0 2px 8px rgba(13,26,34,.25);cursor:grab}
+.slid input:active::-webkit-slider-thumb{transform:scale(1.15);background:var(--azafran);cursor:grabbing}
+.slid input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--azafran);outline-offset:2px}
+.slid input::-webkit-slider-runnable-track{background:none}
+.slid input::-moz-range-track{background:none}
+.r-val{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:13px;color:var(--noche)}
+.r-val span{background:#F5F3EF;border-radius:6px;padding:4px 8px}
+.barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.busq{display:flex;align-items:center;gap:10px;flex:1 1 320px;border:1.5px solid var(--linea);border-radius:10px;padding:0 14px;background:var(--blanco);min-height:50px;transition:border-color .2s}
+.busq:focus-within{border-color:var(--petroleo)}
+.busq svg{width:20px;height:20px;color:var(--acero);flex:0 0 auto}
+.busq input{flex:1;border:0;outline:0;font-size:16px;min-height:46px;min-width:0}
+.busq button{font-size:22px;color:var(--acero);width:32px;height:32px}
+.busq .cargando{width:16px;height:16px;border:2px solid var(--linea);border-top-color:var(--petroleo);border-radius:50%;animation:gir .7s linear infinite;display:none}
+.busq.load .cargando{display:block}
+@keyframes gir{to{transform:rotate(360deg)}}
+mark{background:#FFF1DC;color:inherit;border-radius:2px;padding:0 1px}
+.barra .res{flex-basis:100%;order:3}
+.barra .res{font-weight:700;margin-right:auto}
+.barra select{min-height:44px;width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 6px 0 12px;border-radius:20px;background:var(--niebla);font-size:14px;font-weight:600}
+.chip button{width:26px;height:26px;border-radius:50%;font-size:16px}
+.chip button:hover{background:var(--linea)}
+.fbtn{display:none}
+.hoja-h{display:none}
+@media (max-width:900px){
+  .tienda{grid-template-columns:1fr;padding-top:16px}
+  .filtros{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:86vh;overflow:auto;background:var(--blanco);z-index:96;padding:0 16px 90px;border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .28s;box-shadow:0 -20px 60px rgba(13,26,34,.3)}
+  .filtros.on{transform:none}
+  .hoja-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--blanco);padding:14px 0;z-index:1;border-bottom:1px solid var(--linea)}
+  .hoja-h b{font-size:20px;font-weight:800}
+  .hoja-f{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:var(--blanco);border-top:1px solid var(--linea)}
+  .fbtn{display:inline-flex}
+  .barra .res{width:100%}
+}
+@media (min-width:901px){.hoja-f{display:none}}
+/* ===== tienda v3 ===== */
+.t-head{padding:26px 0 6px}
+.t-head .crumbs{font-size:13px}
+.t-tit{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:10px}
+.t-tit h1{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1}
+.t-tit .res{font-family:var(--mono);font-size:13px;color:var(--acero);padding-bottom:6px}
+.t-cats{display:flex;gap:0;margin-top:22px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);overflow-x:auto;scrollbar-width:none}
+.t-cats::-webkit-scrollbar{display:none}
+.t-cats button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 18px;font-weight:600;font-size:15px;color:var(--pizarra);position:relative;white-space:nowrap;transition:color .25s}
+.t-cats button+button::before{content:"";position:absolute;left:0;top:28%;bottom:28%;width:1px;background:var(--linea)}
+.t-cats button::after{content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:3px;background:var(--azafran);transform:scaleX(0);transition:transform .35s var(--ease)}
+.t-cats button:hover{color:var(--noche)}
+.t-cats button:hover svg{transform:rotate(-12deg)}
+.t-cats button[aria-pressed=true]{color:var(--noche)}
+.t-cats button[aria-pressed=true]::after{transform:scaleX(1)}
+.t-cats svg{width:22px;height:22px;color:var(--petroleo);transition:transform .4s var(--ease)}
+.t-cats .n{font-family:var(--mono);font-size:11px;color:var(--acero)}
+@media (min-width:901px){.tienda{grid-template-columns:250px 1fr;gap:36px;padding-top:24px}}
+.fg{padding:18px 0}
+.fg h2.fh,.fg h3{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--acero);margin-bottom:12px}
+.fg h2.fh svg,.fg h3 svg{width:16px;height:16px;color:var(--petroleo)}
+.op{min-height:34px;font-size:15px;transition:color .2s}
+.op:hover{color:var(--petroleo)}
+.op input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid #B9C5CC;border-radius:5px;display:grid;place-items:center;flex:0 0 auto;transition:all .2s;margin:0}
+.op input::after{content:"";width:9px;height:5px;border:2px solid var(--noche);border-top:0;border-right:0;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .2s var(--ease)}
+.op input:checked{background:var(--azafran);border-color:var(--azafran)}
+.op input:checked::after{transform:rotate(-45deg) scale(1)}
+.op input:focus-visible{outline:3px solid var(--azafran);outline-offset:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:15px;font-weight:600}
+.sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:#C9D3D9;position:relative;flex:0 0 auto;transition:background .25s;cursor:pointer;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .3s var(--ease)}
+.sw input:checked{background:var(--petroleo)}
+.sw input:checked::after{transform:translateX(18px)}
+.sw small{display:block;font-weight:400;font-size:13px;color:var(--acero)}
+.barra{gap:12px;margin-bottom:18px}
+.busq{border-radius:12px;min-height:54px;background:var(--niebla);border-color:transparent}
+.busq:focus-within{background:var(--blanco);border-color:var(--petroleo)}
+.barra select{border-radius:12px;min-height:54px;background-color:var(--blanco)}
+.vista{display:flex;border:1.5px solid var(--linea);border-radius:12px;overflow:hidden}
+.vista button{width:50px;height:51px;display:grid;place-items:center;color:var(--acero);transition:background .2s,color .2s}
+.vista button+button{border-left:1px solid var(--linea)}
+.vista button[aria-pressed=true]{background:var(--noche);color:var(--azafran)}
+.vista svg{width:18px;height:18px}
+.chips .chip{background:var(--noche);color:var(--blanco)}
+.chips .chip button{color:var(--blanco)}.chips .chip button:hover{background:rgba(255,255,255,.15)}
+#grid{grid-template-columns:repeat(3,1fr);gap:20px}
+#grid.c4{grid-template-columns:repeat(4,1fr);gap:14px}
+#grid.c4 .card-h .ha span{display:none}#grid.c4 .card-h .ha{flex:0 0 44px;padding:0}#grid.c4 .card-h .hov{justify-content:center}
+#grid .card{animation:sube .6s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes sube{from{opacity:0;transform:translateY(22px)}}
+@media (prefers-reduced-motion:reduce){#grid .card{animation:none}}
+.t-ayuda{margin-top:40px;display:flex;align-items:center;gap:22px;padding:26px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);flex-wrap:wrap}
+.t-ayuda svg.big{width:40px;height:40px;color:var(--petroleo)}
+.t-ayuda div{flex:1;min-width:220px}
+.t-ayuda b{font-size:20px;font-weight:800;display:block}
+.t-ayuda p{color:var(--acero);font-size:15px}
+@media (max-width:1100px){#grid,#grid.c4{grid-template-columns:repeat(2,1fr)}.vista{display:none}}
+@media (max-width:900px) and (min-width:600px){#grid,#grid.c4{grid-template-columns:repeat(3,1fr);gap:14px}}
+@media (max-width:900px){.t-cats button{flex:0 0 auto}.barra select{min-height:44px}}
+@media (max-width:560px){#grid,#grid.c4{gap:10px}#grid .card .btn svg{display:none}}
+
+/* fondo gris sutil y sidebar en caja */
+body{background:#F5F3EF}
+.busq{background:var(--blanco);border-color:var(--linea)}
+.t-cats{border-color:#E4DFD8}
+@media (min-width:901px){
+  .filtros{background:var(--blanco);border:0;border-radius:14px;padding:4px 20px 8px;box-shadow:0 1px 2px rgba(13,26,34,.03),0 8px 24px rgba(13,26,34,.04);max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+  .filtros .fg:last-of-type{border:0}
+}
+.t-ayuda{border-color:#E4DFD8}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol></svg>
+<div data-header></div>
+<header class="wrap t-head"><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span id="migaCat">Tienda</span></nav>
+  <div class="t-tit"><h1 id="titulo" data-split>Tienda</h1><span class="res" id="res" aria-live="polite">Cargando…</span></div>
+  <nav class="t-cats" id="tCats" aria-label="Categorías"></nav></header>
+<main class="wrap tienda">
+  <aside class="filtros" id="filtros" aria-label="Filtros">
+    <div class="hoja-h"><b>Filtros</b><button id="cerrarF" aria-label="Cerrar filtros" style="font-size:28px;width:44px;height:44px">×</button></div>
+    <div class="fg"><h2 class="fh"><svg><use href="#i-car"/></svg>Tu vehículo</h2>
+      <label class="sr" for="fMarca">Marca</label><select class="inp" id="fMarca"><option value="">Todas las marcas</option></select>
+      <label class="sr" for="fLinea">Línea</label><select class="inp" id="fLinea" disabled><option value="">Todas las líneas</option></select>
+      <label class="sr" for="fAnio">Año</label><select class="inp" id="fAnio" disabled><option value="">Todos los años</option></select></div>
+    <div class="fg"><h2 class="fh"><svg><use href="#i-box"/></svg>Categoría</h2><div id="fCat"></div></div>
+    <div class="fg"><h2 class="fh"><svg><use href="#i-shield"/></svg>Marca del repuesto</h2><div id="fRep"></div></div>
+    <div class="fg"><h2 class="fh"><svg><use href="#i-card"/></svg>Precio</h2><div class="rango"><div class="histo" id="histo" aria-hidden="true"></div><div class="slid"><span class="trk"></span><span class="fill" id="rFill"></span><label class="sr" for="pMin">Precio desde</label><input type="range" id="pMin"><label class="sr" for="pMax">Precio hasta</label><input type="range" id="pMax"></div><div class="r-val"><span id="rMin">—</span><span id="rMax">—</span></div></div></div>
+    <div class="fg" style="border:0"><label class="sw"><span>Solo en bodega<small>Compra y entrega inmediata</small></span><input type="checkbox" id="fStock"></label></div>
+    <div class="hoja-f"><button class="btn btn-pri btn-full" id="verRes">Ver resultados</button></div>
+  </aside>
+  <section aria-label="Resultados">
+    <div class="barra">
+      <label class="busq" for="tq"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Buscar en la tienda</span><input id="tq" type="search" placeholder="Busca por nombre, referencia, marca o vehículo" autocomplete="off"><span class="cargando" aria-hidden="true"></span><button type="button" id="tqX" aria-label="Borrar búsqueda" hidden>×</button></label>
+      <button class="btn btn-sec btn-sm fbtn" id="abrirF">Filtros <span id="nf"></span></button>
+      <label class="sr" for="orden">Ordenar por</label>
+      <select class="inp" id="orden"><option value="vendidos">Más vendidos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="stock">Disponibilidad</option></select>
+      <div class="vista" role="group" aria-label="Tamaño de las fotos"><button id="v3" aria-pressed="true" aria-label="Fotos grandes"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button id="v4" aria-pressed="false" aria-label="Fotos pequeñas"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="17" y="10" width="4" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/><rect x="10" y="17" width="5" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg></button></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid-p" id="grid"></div>
+    <div class="t-ayuda"><svg class="big" aria-hidden="true"><use href="#i-camera"/></svg><div><b>¿No encuentras tu repuesto?</b><p>Mándanos foto de la pieza o la placa del carro y te lo conseguimos.</p></div><a class="btn btn-amar" href="/cotizar"><svg><use href="#i-camera"/></svg>Cotizar con foto</a><a class="btn btn-sec" id="tWa" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a></div>
+  </section>
+</main>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+const qs = new URLSearchParams(location.search);
+const F = { q: qs.get('q') || '', marca: qs.get('marca') || '', linea: qs.get('linea') || '', anio: qs.get('anio') || '',
+  cats: qs.getAll('categoria'), reps: qs.getAll('marca_rep'), min: qs.get('min') || '', max: qs.get('max') || '', stock: qs.get('stock') === '1', orden: qs.get('orden') || 'vendidos' };
+iniciar({ activo: F.cats.length === 1 ? F.cats[0] : 'tienda' });
+let CAT = [], VEH = {};
+$('#grid').innerHTML = Array(6).fill('<div class="skel" style="height:460px"></div>').join('');
+$('#tWa').href = waLink('Hola, busco un repuesto que no encuentro en la tienda');
+let VISTA = 3; try { VISTA = +localStorage.getItem('cs-vista') || 3; } catch {}
+function vista(n) { VISTA = n; $('#grid').classList.toggle('c4', n === 4); $('#v3').setAttribute('aria-pressed', n === 3); $('#v4').setAttribute('aria-pressed', n === 4); try { localStorage.setItem('cs-vista', n); } catch {} }
+$('#v3').onclick = () => vista(3); $('#v4').onclick = () => vista(4); vista(VISTA);
+
+function compatible(p) {
+  if (!F.marca) return true;
+  if (!p.compatibilidad.length) return false;
+  return p.compatibilidad.some(c => c.marca === F.marca && (!F.linea || c.linea === F.linea) && (!F.anio || !c.anio_desde || (c.anio_desde <= +F.anio && +F.anio <= c.anio_hasta)));
+}
+function pasa(p, omitir) {
+  const q = F.q.toLowerCase().trim();
+  return (omitir === 'veh' || compatible(p)) && (omitir === 'cat' || !F.cats.length || F.cats.includes(p.categoria)) &&
+    (omitir === 'rep' || !F.reps.length || F.reps.includes(p.marca)) && (!F.stock || p.existencias > 0) &&
+    (!F.min || precioVigente(p) >= +F.min) && (!F.max || precioVigente(p) <= +F.max) &&
+    (!q || coincide(p, q));
+}
+function opciones(id, valores, sel, clave) {
+  $(id).innerHTML = valores.map(v => {
+    const n = CAT.filter(p => pasa(p, clave) && (clave === 'cat' ? p.categoria === v : p.marca === v)).length;
+    const on = sel.includes(v);
+    return `<label class="op ${!n && !on ? 'off' : ''}"><input type="checkbox" value="${esc(v)}" ${on ? 'checked' : ''} ${!n && !on ? 'disabled' : ''}> ${esc(v)}<span class="n">${n}</span></label>`;
+  }).join('');
+}
+function syncURL() {
+  const u = new URLSearchParams();
+  for (const k of ['q', 'marca', 'linea', 'anio', 'min', 'max']) if (F[k]) u.set(k, F[k]);
+  F.cats.forEach(c => u.append('categoria', c)); F.reps.forEach(r => u.append('marca_rep', r));
+  if (F.stock) u.set('stock', '1'); if (F.orden !== 'vendidos') u.set('orden', F.orden);
+  history.replaceState(null, '', '/tienda' + (u.toString() ? '?' + u : ''));
+}
+function pintar() {
+  const lista = CAT.filter(p => pasa(p));
+  const o = { menor: (a, b) => precioVigente(a) - precioVigente(b), mayor: (a, b) => precioVigente(b) - precioVigente(a), stock: (a, b) => b.existencias - a.existencias, vendidos: (a, b) => b.vendidos - a.vendidos }[F.orden];
+  lista.sort(o);
+  const veh = [F.marca, F.linea, F.anio].filter(Boolean).join(' ');
+  $('#res').textContent = `${lista.length} ${lista.length === 1 ? 'repuesto' : 'repuestos'}${veh ? ' para ' + veh : ''}`;
+  const tt = F.cats.length === 1 ? F.cats[0] : (veh ? `Repuestos para ${veh}` : 'Todos los repuestos');
+  if ($('#titulo').dataset.t !== tt) { $('#titulo').dataset.t = tt; $('#titulo').textContent = tt; $('#titulo').classList.remove('in'); partirPalabras($('#titulo')); requestAnimationFrame(() => $('#titulo').classList.add('in')); }
+  $('#migaCat').innerHTML = F.cats.length === 1 ? `<a href="/tienda">Tienda</a> › ${esc(F.cats[0])}` : 'Tienda';
+  document.title = `${tt} · Carsystem`;
+  const qh = F.q.trim(); const resalta = h => qh.length > 1 ? h.replace(/(<h3><a[^>]*>)([^<]*)(<\/a>)/, (m, a, t, b) => a + t.replace(new RegExp('(' + qh.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') + b) : h;
+  $('#grid').innerHTML = lista.length ? lista.map(p => resalta(tarjetaH(p))).join('')
+    : `<div class="vacio"><b>No hay repuestos con esos filtros</b><p>Prueba quitando alguno. ¿Lo necesitas igual? Te lo cotizamos.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-sec" id="limpiar2">Limpiar filtros</button><a class="btn btn-pri" href="/cotizar">Pedir cotización</a></div></div>`;
+  $$('#grid .card').forEach((c, i) => c.style.setProperty('--i', Math.min(i, 12)));
+  const cats = ordenCats(CAT.map(p => p.categoria));
+  $('#tCats').innerHTML = `<button data-tc="" aria-pressed="${!F.cats.length}"><svg><use href="#p-all"/></svg>Todo <span class="n">${CAT.length}</span></button>` + cats.map(c => `<button data-tc="${esc(c)}" aria-pressed="${F.cats.length === 1 && F.cats[0] === c}"><svg><use href="#${ICO_CAT[c] || 'i-box'}"/></svg>${esc(c)} <span class="n">${CAT.filter(p => p.categoria === c).length}</span></button>`).join('');
+  $('#limpiar2')?.addEventListener('click', limpiar);
+  const ch = [];
+  if (F.q) ch.push(['q', `“${F.q}”`]);
+  if (veh) ch.push(['veh', veh]);
+  F.cats.forEach(c => ch.push(['cat:' + c, c])); F.reps.forEach(r => ch.push(['rep:' + r, r]));
+  if (F.min || F.max) ch.push(['precio', F.min && F.max ? `${money(F.min)} – ${money(F.max)}` : F.max ? `Hasta ${money(F.max)}` : `Desde ${money(F.min)}`]);
+  if (F.stock) ch.push(['stock', 'Solo en bodega']);
+  $('#chips').innerHTML = ch.map(([k, t]) => `<span class="chip">${esc(t)}<button data-quita="${esc(k)}" aria-label="Quitar filtro ${esc(t)}">×</button></span>`).join('') + (ch.length > 1 ? `<button class="link" id="limpiar" style="font-size:14px">Limpiar filtros</button>` : '');
+  $('#limpiar')?.addEventListener('click', limpiar);
+  $('#nf').textContent = ch.length ? `(${ch.length})` : '';
+  opciones('#fCat', ordenCats(CAT.map(p => p.categoria)), F.cats, 'cat');
+  opciones('#fRep', [...new Set(CAT.map(p => p.marca))].sort(), F.reps, 'rep');
+  syncURL();
+}
+function limpiar() { Object.assign(F, { q: '', marca: '', linea: '', anio: '', cats: [], reps: [], min: '', max: '', stock: false }); pintarVeh(); rangoUI(); $('#fStock').checked = false; pintar(); }
+function pintarVeh() {
+  const m = $('#fMarca'), l = $('#fLinea'), a = $('#fAnio');
+  m.innerHTML = '<option value="">Todas las marcas</option>' + Object.keys(VEH).map(x => `<option ${x === F.marca ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const ls = VEH[F.marca] || [];
+  l.disabled = !ls.length; l.innerHTML = '<option value="">Todas las líneas</option>' + ls.map(x => `<option ${x.linea === F.linea ? 'selected' : ''}>${esc(x.linea)}</option>`).join('');
+  const li = ls.find(x => x.linea === F.linea);
+  a.disabled = !(li && li.anios.length); a.innerHTML = '<option value="">Todos los años</option>' + (li ? li.anios.map(y => `<option ${String(y) === F.anio ? 'selected' : ''}>${y}</option>`).join('') : '');
+}
+let tqT;
+$('#tq').addEventListener('input', e => { $('.busq').classList.add('load'); $('#tqX').hidden = !e.target.value; clearTimeout(tqT); tqT = setTimeout(() => { F.q = e.target.value; pintar(); $('.busq').classList.remove('load'); }, 150); });
+$('#tqX').onclick = () => { $('#tq').value = ''; $('#tqX').hidden = true; F.q = ''; pintar(); $('#tq').focus(); };
+$('#fMarca').onchange = e => { F.marca = e.target.value; F.linea = F.anio = ''; pintarVeh(); pintar(); };
+$('#fLinea').onchange = e => { F.linea = e.target.value; F.anio = ''; pintarVeh(); pintar(); };
+$('#fAnio').onchange = e => { F.anio = e.target.value; pintar(); };
+$('#fCat').onchange = e => { F.cats = $$('#fCat input:checked').map(i => i.value); pintar(); };
+$('#fRep').onchange = e => { F.reps = $$('#fRep input:checked').map(i => i.value); pintar(); };
+const soloNum = v => v.replace(/\D/g, '');
+/* deslizador doble de precio */
+let LO = 0, HI = 0, rT;
+function rangoInit() {
+  const ps = CAT.map(precioVigente); LO = Math.floor(Math.min(...ps) / 10000) * 10000; HI = Math.ceil(Math.max(...ps) / 10000) * 10000;
+  ['#pMin', '#pMax'].forEach(id => Object.assign($(id), { min: LO, max: HI, step: 1000 }));
+  const n = 18, w = (HI - LO) / n, cub = Array(n).fill(0); ps.forEach(v => cub[Math.min(n - 1, Math.floor((v - LO) / w))]++);
+  const mx = Math.max(...cub); $('#histo').innerHTML = cub.map((c, i) => `<i data-a="${LO + i * w}" data-b="${LO + (i + 1) * w}" style="height:${c ? 12 + (c / mx) * 88 : 6}%"></i>`).join('');
+  rangoUI();
+}
+function rangoUI() {
+  const a = F.min ? +F.min : LO, b = F.max ? +F.max : HI;
+  $('#pMin').value = a; $('#pMax').value = b;
+  const pa = (a - LO) / (HI - LO) * 100, pb = (b - LO) / (HI - LO) * 100;
+  $('#rFill').style.left = pa + '%'; $('#rFill').style.width = (pb - pa) + '%';
+  $('#rMin').textContent = money(a); $('#rMax').textContent = money(b);
+  $$('#histo i').forEach(i => i.classList.toggle('on', +i.dataset.b > a && +i.dataset.a < b));
+}
+function rangoMov(e) {
+  let a = +$('#pMin').value, b = +$('#pMax').value;
+  if (a > b - 5000) { if (e.target.id === 'pMin') a = b - 5000; else b = a + 5000; }
+  F.min = a <= LO ? '' : String(a); F.max = b >= HI ? '' : String(b); rangoUI();
+  clearTimeout(rT); rT = setTimeout(pintar, 60);
+}
+$('#pMin').oninput = $('#pMax').oninput = rangoMov;
+$('#fStock').onchange = e => { F.stock = e.target.checked; pintar(); };
+$('#orden').onchange = e => { F.orden = e.target.value; pintar(); };
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-quita]'); if (!b) return; const k = b.dataset.quita;
+  if (k === 'q') { F.q = ''; $('#tq').value = ''; $('#tqX').hidden = true; } else if (k === 'veh') { F.marca = F.linea = F.anio = ''; pintarVeh(); }
+  else if (k.startsWith('cat:')) F.cats = F.cats.filter(c => c !== k.slice(4)); else if (k.startsWith('rep:')) F.reps = F.reps.filter(c => c !== k.slice(4));
+  else if (k === 'precio') { F.min = F.max = ''; rangoUI(); } else if (k === 'stock') { F.stock = false; $('#fStock').checked = false; }
+  pintar();
+});
+$('#tCats').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; F.cats = b.dataset.tc ? [b.dataset.tc] : []; pintar(); });
+$('#abrirF').onclick = () => $('#filtros').classList.add('on');
+$('#cerrarF').onclick = $('#verRes').onclick = () => $('#filtros').classList.remove('on');
+Promise.all([catalogo(), vehiculos()]).then(([c, v]) => {
+  CAT = c; VEH = v; pintarVeh(); $('#orden').value = F.orden; rangoInit(); $('#fStock').checked = F.stock;
+  if (F.q) { $('#hq').value = F.q; $('#tq').value = F.q; $('#tqX').hidden = false; } pintar();
+}).catch(e => { $('#grid').innerHTML = `<div class="vacio"><b>No pudimos cargar la tienda</b><p>${esc(e.message)}</p><button class="btn btn-pri" onclick="location.reload()">Reintentar</button></div>`; });
+</script>
+</body>
+</html>

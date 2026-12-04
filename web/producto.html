@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repuesto · Carsystem Medellín</title>
+<meta name="description" content="Ficha del repuesto en Carsystem: precio, existencias en bodega, compatibilidad por marca, línea y año, garantía y entrega el mismo día en Medellín.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.pdp{padding:22px 0 0}
+.chips{border-color:#E4DFD8!important}.chip+.chip::before{background:#E4DFD8!important}
+.buy .qty{background:var(--blanco)}.spec,.veh div,.faq details{background:var(--blanco)}
+.pdp-g{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;margin-top:18px}
+/* galería con zoom */
+.gal{display:grid;grid-template-columns:76px 1fr;gap:12px;align-self:start;position:sticky;top:calc(var(--hd-y) + 16px);transition:top .4s cubic-bezier(.23,1,.32,1)}
+.gal .th{display:flex;flex-direction:column;gap:8px}
+.gal .th button{border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;aspect-ratio:4/5;background:var(--niebla);position:relative;transition:border-color .2s,transform .3s var(--ease)}
+.gal .th button:hover{transform:translateY(-2px)}
+.gal .th button[aria-current=true]{border-color:var(--azafran)}
+.gal .th img{width:100%;height:100%;object-fit:cover}
+.gal .th .play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(13,26,34,.55);color:#fff;font-size:20px}
+.gal .main{aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--niebla);position:relative;cursor:zoom-in}
+.gal .main img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease),opacity .35s;will-change:transform}
+.gal .main.zoom img{transform:scale(1.6)}
+.gal .main iframe{width:100%;height:100%;border:0}
+.gal .main .etqs{position:absolute;top:14px;left:14px;display:flex;gap:6px;z-index:2}
+.gal .main .lupa{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--noche);transition:opacity .3s;box-shadow:0 6px 16px rgba(13,26,34,.15)}
+.gal .main .lupa svg{width:18px;height:18px}
+.gal .main.zoom .lupa{opacity:0}
+.gal .main img.fade{opacity:0}
+/* anterior / siguiente */
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.pnav{display:flex;align-items:center;gap:8px}
+.pnav .cnt{font-family:var(--mono);font-size:12px;color:var(--acero);margin-right:4px}
+.pnav a{position:relative;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--linea);display:grid;place-items:center;color:var(--noche);transition:background .25s,border-color .25s,transform .3s var(--ease)}
+.pnav a:hover{background:var(--azafran);border-color:var(--azafran);transform:scale(1.06)}
+.pnav a>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pnav .pv{position:absolute;top:calc(100% + 10px);right:0;width:250px;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;box-shadow:0 16px 34px rgba(13,26,34,.14);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .3s var(--ease);z-index:20}
+.pnav a:hover .pv,.pnav a:focus-visible .pv{opacity:1;transform:none}
+.pnav .pv img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.pnav .pv small{display:block;font-size:11px;color:var(--acero);text-transform:uppercase;letter-spacing:.06em}
+.pnav .pv b{font-size:14px;line-height:1.2;display:block}
+@media (hover:none){.pnav .pv{display:none}}
+/* info */
+.pinfo{display:flex;flex-direction:column;gap:16px}
+.pinfo .marca{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pinfo .marca b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--petroleo)}
+.pinfo .marca .sello{color:var(--pizarra)}
+.pinfo h1{font-size:clamp(34px,4.2vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.pr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr .price{font-size:40px;letter-spacing:-.02em}
+.pr s{font-family:var(--mono);color:var(--acero)}
+.pr .ahorro{font-family:var(--mono);font-size:12px;background:#E6F4EC;color:var(--ok);padding:4px 10px;border-radius:20px}
+/* chips de datos rápidos */
+.chips{display:flex;align-items:center;padding:14px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.chip{flex:1;display:flex;gap:10px;align-items:center;padding:0 18px;position:relative}
+.chip:first-child{padding-left:0}
+.chip+.chip::before{content:"";position:absolute;left:0;top:15%;bottom:15%;width:1px;background:var(--linea)}
+.chip .ci2{color:var(--petroleo);flex:0 0 auto;display:grid;transition:transform .4s var(--ease)}
+.chip:hover .ci2{transform:rotate(-10deg) scale(1.1)}
+.chip .ci2 svg{width:24px;height:24px;stroke-width:1.6}
+.chip small{display:block;font-size:11px;color:var(--acero);text-transform:uppercase;letter-spacing:.06em}
+.chip b{font-size:15px;line-height:1.2;display:block}
+.chip.ok .ci2{color:var(--ok)}.chip.warn .ci2{color:#A8730F}.chip.out .ci2{color:var(--error)}
+.chip .pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;box-shadow:0 0 0 0 rgba(30,150,80,.5);animation:pul 1.8s infinite}
+@keyframes pul{70%{box-shadow:0 0 0 8px rgba(30,150,80,0)}100%{box-shadow:0 0 0 0 rgba(30,150,80,0)}}
+.fits{display:flex;gap:10px;align-items:center;font-size:15px;padding:12px 14px;border-radius:12px;background:var(--blanco);box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05)}
+.fits svg{width:22px;height:22px;color:var(--petroleo);flex:0 0 auto}
+/* compra */
+.buy{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.buy .qty{margin:0;height:56px;border-radius:12px}
+.buy .qty button{height:52px}
+.buy .comprar{min-height:56px;font-size:17px;border-radius:12px;padding:0 30px}
+.buy .add{min-height:56px;border-radius:12px;padding:0 22px;background:transparent}
+.alt{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px}
+.alt a,.alt button{min-height:40px}
+.alt a,.alt button{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--petroleo)}
+.alt svg{width:18px;height:18px}
+/* diferenciales arriba */
+.difs{list-style:none;display:flex;flex-direction:column;gap:9px;padding:2px 0 0}
+.difs li{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.difs .ck{color:#A8730F;display:grid;place-items:center;flex:0 0 auto}
+.difs .ck svg{width:18px;height:18px;stroke-width:2.6}
+.cotiza{border:1.5px solid var(--petroleo);border-radius:14px;padding:18px;display:none}
+.cotiza.on{display:block;animation:ent .5s var(--ease)}
+@keyframes ent{from{opacity:0;transform:translateY(10px)}}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+/* pestañas */
+.ptabs{margin-top:56px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px;background:#ECE8E2;border-radius:14px;width:max-content;max-width:100%}
+.ptabs button{padding:0 18px;font-weight:600;color:var(--acero);white-space:nowrap;min-height:46px;border-radius:10px;display:flex;align-items:center;gap:8px;transition:background .3s,color .3s,box-shadow .3s}
+.ptabs button svg{width:18px;height:18px}
+.ptabs button[aria-selected=true]{background:var(--blanco);color:var(--noche);box-shadow:0 4px 14px rgba(13,26,34,.08)}
+.ptabs button[aria-selected=true] svg{color:var(--petroleo)}
+.pane{padding:26px 0 8px;display:none}
+.pane.on{display:block;animation:ent .5s var(--ease)}
+.pane p.desc{font-size:17px;color:var(--pizarra);max-width:70ch}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.spec{border:1px solid var(--linea);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:flex-start;transition:transform .3s var(--ease),box-shadow .3s}
+.spec:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(13,26,34,.08)}
+.spec svg{width:22px;height:22px;color:var(--petroleo);flex:0 0 auto;margin-top:2px}
+.spec small{display:block;font-size:11px;color:var(--acero);text-transform:uppercase;letter-spacing:.06em}
+.spec b{font-size:15px;word-break:break-word}
+.veh{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.veh div{border:1px solid var(--linea);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.veh svg{width:30px;height:30px;color:var(--noche);flex:0 0 auto}
+.veh b{display:block}.veh .mono{font-size:13px;color:var(--petroleo)}.veh small{display:block;color:var(--acero);font-size:12px}
+.faq details{border:1px solid var(--linea);border-radius:12px;margin-bottom:10px;padding:0 16px;transition:border-color .3s}
+.faq details[open]{border-color:var(--petroleo)}
+.faq summary{min-height:56px;display:flex;align-items:center;gap:12px;font-weight:600;cursor:pointer;list-style:none}
+.faq summary svg{width:20px;height:20px;color:var(--petroleo)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--petroleo);font-size:22px;margin-left:auto;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding-bottom:16px;color:var(--pizarra)}
+/* por qué Carsystem (siempre antes de relacionados) */
+.porque{margin:72px 0 0;padding:64px 0;position:relative;color:var(--blanco);isolation:isolate}
+.pq-hz{position:absolute;top:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:1}
+.porque::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:var(--noche);z-index:-1}
+.pq-g{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
+.pq-h .eyebrow{color:var(--azafran)}
+.pq-h h2{font-size:clamp(32px,3.6vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:12px 0 18px}
+.nums{display:grid;grid-template-columns:1fr 1fr;margin-top:34px;border-top:1px solid rgba(255,255,255,.14)}
+.nums div{padding:18px 0}
+.nums div:nth-child(odd){padding-right:16px;border-right:1px solid rgba(255,255,255,.14)}
+.nums div:nth-child(even){padding-left:20px}
+.nums div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}
+.nums b{display:block;font-family:var(--mono);font-size:34px;font-weight:500;color:var(--cian);letter-spacing:-.02em;line-height:1}
+.nums span{font-size:13px;color:#A9B8C1}
+.pq-l{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.16)}
+.pq-c{padding:28px 24px 28px 0;border-bottom:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:8px}
+.pq-c:nth-child(even){padding:28px 0 28px 28px;border-left:1px solid rgba(255,255,255,.16)}
+.pq-c>svg{width:34px;height:34px;color:var(--azafran);stroke-width:1.5;margin-bottom:6px;transition:transform .5s var(--ease)}
+.pq-c:hover>svg{transform:rotate(-10deg) scale(1.1)}
+.pq-c b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.pq-c span{font-size:15px;color:#A9B8C1}
+.pq-c .mono{color:#E3EAEE}
+.pq-c .ex{background:rgba(255,255,255,.1);color:#A9B8C1}
+.pq-c a{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--cian)}
+.pq-c a svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.pq-c a:hover svg{transform:translateX(4px)}
+@media (max-width:900px){.pq-g{grid-template-columns:1fr;gap:36px}}
+@media (max-width:900px){.gal .main{max-height:68vh}}
+@media (max-width:560px){.buy .comprar{flex:1;padding:0 16px}.buy .add{flex:1 1 100%}}
+@media (max-width:560px){.pq-l{grid-template-columns:1fr}.pq-c,.pq-c:nth-child(even){padding:22px 0;border-left:0}}
+.rel{padding-bottom:56px}
+/* barra fija de compra */
+.sticky-buy{position:fixed;left:0;right:0;bottom:0;background:var(--blanco);border-top:1px solid var(--linea);z-index:70;box-shadow:0 -10px 30px rgba(13,26,34,.12);transform:translateY(110%);transition:transform .45s var(--ease)}
+.sticky-buy.on{transform:none}
+.sticky-buy .wrap{display:flex;gap:14px;align-items:center;min-height:76px}
+.sticky-buy img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--niebla)}
+.sticky-buy .nm{flex:1;min-width:0}
+.sticky-buy .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.sticky-buy .nm small{font-family:var(--mono);font-size:12px;color:var(--acero)}
+.sticky-buy .price{font-size:22px}
+.sticky-buy .btn{min-height:50px;border-radius:12px}
+body.sb-on .wa-f{bottom:96px}
+@media (max-width:900px){
+  .pdp-g{grid-template-columns:1fr;gap:20px}.gal{position:static;grid-template-columns:1fr}.gal .th{flex-direction:row;order:2;overflow-x:auto}.gal .th button{width:64px;flex:0 0 auto}
+  .chips{flex-wrap:wrap;row-gap:12px}.chip{flex:1 1 40%}.chip:nth-child(3){padding-left:0}.chip:nth-child(3)::before{display:none}.f2{grid-template-columns:1fr}.difs{grid-template-columns:1fr}
+  .sticky-buy .nm,.sticky-buy img,.sticky-buy .add2{display:none}.sticky-buy .btn{flex:1}
+  .sticky-buy{transform:none}body{padding-bottom:76px}body .wa-f{bottom:96px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="p-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+<symbol id="p-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="p-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/></symbol>
+<symbol id="p-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="p-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/></symbol>
+<symbol id="p-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l6 4V10l6 4V5h6v16z"/></symbol>
+<symbol id="p-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="p-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></symbol>
+<symbol id="p-head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+<symbol id="p-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="p-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+<div data-header></div>
+<main class="wrap pdp" id="pdp"><div class="skel" style="height:520px;margin-top:20px"></div></main>
+<div class="sticky-buy" id="sticky" hidden></div>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+const SKU = decodeURIComponent(location.pathname.split('/').pop()).toUpperCase();
+iniciar();
+let P = null, CFG = null;
+const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/) || [])[1];
+const vimeoId = u => (u.match(/vimeo\.com\/(\d+)/) || [])[1];
+function embed(u) { const y = ytId(u), v = vimeoId(u); return y ? `https://www.youtube-nocookie.com/embed/${y}` : v ? `https://player.vimeo.com/video/${v}` : null; }
+const ic = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+Promise.all([api('/api/producto/' + encodeURIComponent(SKU)), api('/api/pago/config')]).then(([p, cfg]) => { P = p; CFG = cfg; pintar(); })
+  .catch(e => { $('#pdp').innerHTML = `<div class="vacio" style="margin-top:24px"><b>No encontramos ese repuesto</b><p>${esc(e.message)}</p><a class="btn btn-pri" href="/tienda">Ir a la tienda</a></div>`; });
+
+function porque(p) {
+  const ir = (href, txt, ext) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${txt}${ic('i-arrow')}</a>`;
+  return `<section class="porque" aria-label="Por qué Carsystem"><div class="hz pq-hz" aria-hidden="true"></div><div class="pq-g">
+    <div class="pq-h rv">
+      <span class="eyebrow">Por qué Carsystem</span>
+      <h2>Compras el repuesto. Nosotros respondemos por él.</h2>
+      <div class="nums"><div><b>2009</b><span>abasteciendo talleres</span></div><div><b>2</b><span>rutas al día</span></div><div><b>${p.garantia_meses}</b><span>meses de garantía</span></div><div><b>1 h</b><span>listo en tienda</span></div></div>
+    </div>
+    <div class="pq-l stagger">
+      <div class="pq-c">${ic('i-shield')}<b>Garantía ${p.garantia_meses} meses</b><span>La gestionamos nosotros.</span>${ir('/politicas#garantias', 'Condiciones')}</div>
+      <div class="pq-c">${ic('i-truck')}<b>Domicilio</b><span>Rutas 10:00 y 15:00 · <span class="mono">${money(CFG.domicilio_valor)}</span> <span class="ex">EJEMPLO</span></span>${ir('/politicas#entregas', 'Envíos')}</div>
+      <div class="pq-c">${ic('i-store')}<b>Recoge gratis</b><span>Listo en ${esc(CFG.recogida_tiempo)} · Guayabal</span>${ir(waLink(`Hola, quiero recoger el ${p.producto} (${p.sku}) en la tienda`), 'Avisar', 1)}</div>
+      <div class="pq-c">${ic('p-head')}<b>¿Le sirve?</b><span>Mándanos la placa antes de pagar.</span>${ir(waLink(`Hola, ¿el ${p.producto} (${p.sku}) le sirve a mi carro? Mi placa es: `), 'WhatsApp', 1)}</div>
+    </div>
+  </div></section>`;
+}
+
+function pintar() {
+  const p = P, agot = !p.existencias, [cls, txt] = stockInfo(p), pv = precioVigente(p);
+  const fotos = p.fotos.length ? p.fotos : [fotoP(p, 1200)];
+  document.title = `${p.producto} ${p.marca} (${p.sku}) · Carsystem`;
+  $('meta[name=description]').content = `${p.producto} ${p.marca} ${p.referencia_fabricante}. ${p.compatibilidad_texto}. Garantía ${p.garantia_meses} meses. Precio ${money(pv)}.`;
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.producto, sku: p.sku, mpn: p.referencia_fabricante, brand: { '@type': 'Brand', name: p.marca }, image: fotos, description: p.descripcion,
+    offers: { '@type': 'Offer', priceCurrency: 'COP', price: pv, availability: agot ? 'https://schema.org/BackOrder' : 'https://schema.org/InStock' } };
+  if (!document.getElementById('ld-srv')) document.head.insertAdjacentHTML('beforeend', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>`);
+  const thumbs = fotos.map((f, i) => `<button data-foto="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${f.replace(/w=\d+/, 'w=160')}" alt=""></button>`).join('')
+;
+  const vehs = p.compatibilidad.length ? `<div class="veh stagger">${p.compatibilidad.map(c => `<div>${ic('i-car')}<span><b>${esc(vehTxt(c))}</b><span class="mono">${c.anio_desde ? `${c.anio_desde}–${c.anio_hasta}` : 'Años por confirmar'}</span>${c.nota ? `<small>${esc(c.nota)}</small>` : ''}</span></div>`).join('')}</div>`
+    : `<p class="desc">${esc(p.compatibilidad_texto)}.</p>`;
+  const ahorro = p.precio_oferta ? Math.round((1 - p.precio_oferta / p.precio_cop) * 100) : 0;
+  const stockChip = agot ? ['out', 'Bajo pedido', `${p.tiempo_reposicion_dias || '—'} días hábiles`] : p.estado_stock === 'ultimas' ? ['warn', 'Disponibilidad', `Últimas ${p.existencias}`] : ['ok', 'Disponibilidad', `<span class="pulse"></span>${p.existencias} en bodega`];
+  $('#pdp').innerHTML = `
+  <div class="top-row"><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><a href="/tienda">Tienda</a><span>›</span><a href="/tienda?categoria=${encodeURIComponent(p.categoria)}">${esc(p.categoria)}</a><span>›</span><span aria-current="page">${esc(p.producto)}</span></nav><div class="pnav" id="pnav"></div></div>
+  <div class="pdp-g">
+    <div class="gal rv"><div class="th">${thumbs}</div>
+      <div class="main" id="main"><span class="etqs">${p.precio_oferta ? `<span class="ofe">${ic('i-star')}Oferta</span>` : ''}${p.nuevo ? '<span class="promo">NUEVO</span>' : ''}</span><img src="${fotos[0]}" alt="${esc(p.producto)} ${esc(p.marca)}"><span class="lupa">${ic('p-zoom')}</span></div></div>
+    <div class="pinfo stagger">
+      <div class="marca"><b>${esc(p.marca)}</b><span class="sello">REF ${p.sku}</span><span class="sello">${esc(p.referencia_fabricante)}</span></div>
+      <h1>${esc(p.producto)}</h1>
+      <div class="pr"><span class="price">${money(pv)}</span>${p.precio_oferta ? `<s>${money(p.precio_cop)}</s><span class="ahorro">−${ahorro}%</span>` : ''}</div>
+      <div class="chips">
+        <div class="chip ${stockChip[0]}"><span class="ci2">${ic('i-box')}</span><span><small>${stockChip[1]}</small><b>${stockChip[2]}</b></span></div>
+        <div class="chip"><span class="ci2">${ic('i-shield')}</span><span><small>Garantía</small><b>${p.garantia_meses} meses</b></span></div>
+        <div class="chip"><span class="ci2">${ic('i-truck')}</span><span><small>Entrega</small><b>${agot ? 'Al llegar' : '2 rutas al día'}</b></span></div>
+      </div>
+      <div class="fits">${ic('i-car')}<span><b>Le sirve a:</b> ${fitsTxt(p)}</span></div>
+      ${agot ? `<button class="btn btn-amar" id="abrirCot" style="min-height:56px">${ic('i-doc')}Pedir cotización</button>` : `
+      <div class="buy" id="buy">
+        <span class="qty"><button id="menos" aria-label="Quitar uno">−</button><label class="sr" for="cantidad">Cantidad</label><input id="cantidad" type="number" min="1" max="${p.existencias}" value="1" inputmode="numeric"><button id="mas" aria-label="Agregar uno">+</button></span>
+        <a class="btn btn-amar comprar" id="comprar" href="/pagar?sku=${p.sku}&cant=1">${ic('i-bolt')}Comprar ahora</a>
+        <button class="btn btn-sec add" data-add="${p.sku}">${ic('i-cart')}Agregar al carrito</button>
+      </div>`}
+      <div class="alt">${agot ? '' : `<button id="abrirCot">${ic('i-doc')}Prefiero que me coticen</button>`}<a href="${waLink(`Hola, ¿el ${p.producto} (${p.sku}) le sirve a mi carro?`)}" target="_blank" rel="noopener">${ic('i-wa')}¿Le sirve a mi carro?</a><a href="/ficha/${p.sku}" target="_blank" rel="noopener">${ic('i-down')}Ficha PDF</a></div>
+      <form class="cotiza" id="cotiza" novalidate>
+        <b style="display:block;font-size:18px;margin-bottom:4px">Cotiza este repuesto</b><p style="color:var(--acero);font-size:14px;margin-bottom:14px">Si hay en bodega, ves el precio al instante.</p>
+        <div class="f2"><div class="fld"><label for="cCant">Cantidad</label><input class="inp" id="cCant" type="number" min="1" max="50" value="1" inputmode="numeric"></div>
+          <div class="fld"><label for="cVeh">Tu vehículo</label><input class="inp" id="cVeh" maxlength="80" placeholder="Ej: Mazda 3 2017"></div>
+          <div class="fld"><label for="cNom">Nombre</label><input class="inp" id="cNom" maxlength="80" autocomplete="name"><span class="msg"></span></div>
+          <div class="fld"><label for="cTel">Celular</label><input class="inp" id="cTel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="300 123 4567"><span class="msg"></span></div></div>
+        <label class="chk"><input type="checkbox" id="cAut"> <span>Autorizo el uso de mis datos para responder esta cotización (<a class="link" href="/politicas#datos" target="_blank">política de datos</a>).</span></label>
+        <button class="btn btn-pri btn-full" type="submit">Enviar solicitud</button><div class="alerta" id="cMsg" style="margin-top:10px"></div>
+      </form>
+      <ul class="difs">
+        <li><span class="ck">${ic('i-check')}</span>Referencia exacta del fabricante</li>
+        <li><span class="ck">${ic('i-check')}</span>Garantía de ${p.garantia_meses} meses</li>
+        <li><span class="ck">${ic('i-check')}</span>Asesoría técnica gratis</li>
+        <li><span class="ck">${ic('i-check')}</span>Recogida en tienda sin costo</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ptabs rv" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="desc">${ic('p-info')}Descripción</button><button role="tab" aria-selected="false" data-tab="ficha">${ic('p-grid')}Ficha técnica</button>
+    <button role="tab" aria-selected="false" data-tab="compat">${ic('i-car')}Compatibilidad</button><button role="tab" aria-selected="false" data-tab="preg">${ic('p-help')}Preguntas</button>
+  </div>
+  <div class="pane on" data-pane="desc"><p class="desc">${esc(p.descripcion || '')}</p></div>
+  <div class="pane" data-pane="ficha"><div class="specs">
+    <div class="spec">${ic('p-hash')}<span><small>Ref. Carsystem</small><b class="mono">${p.sku}</b></span></div>
+    <div class="spec">${ic('p-tag')}<span><small>Ref. fabricante</small><b class="mono">${esc(p.referencia_fabricante)}</b></span></div>
+    <div class="spec">${ic('p-factory')}<span><small>Marca</small><b>${esc(p.marca)}</b></span></div>
+    <div class="spec">${ic('p-grid')}<span><small>Categoría</small><b>${esc(p.categoria)}</b></span></div>
+    <div class="spec">${ic('p-gauge')}<span><small>Especificación</small><b>${esc(p.especificacion)}</b></span></div>
+    <div class="spec">${ic('i-shield')}<span><small>Garantía</small><b>${p.garantia_meses} meses</b></span></div>
+  </div>
+    <a class="btn btn-sec" style="margin-top:18px" href="/ficha/${p.sku}" target="_blank" rel="noopener">${ic('i-down')}Descargar ficha técnica (PDF)</a></div>
+  <div class="pane" data-pane="compat">${vehs}<p style="margin-top:14px;font-size:14px"><a class="link" href="${waLink(`Hola, ¿el ${p.producto} (${p.sku}) le sirve a mi carro? Mi placa es: `)}" target="_blank" rel="noopener">¿No ves tu carro? Confírmalo con la placa</a></p></div>
+  <div class="pane faq" data-pane="preg">
+    <details><summary>${ic('i-car')}¿Cómo sé que le sirve a mi carro?</summary><p>Mira la pestaña Compatibilidad. Si dudas, envíanos la placa por WhatsApp.</p></details>
+    <details><summary>${ic('p-clock')}¿Cuándo me llega?</summary><p>Antes de las 10:00 → ruta de la mañana. Antes de las 15:00 → ruta de la tarde.</p></details>
+    <details><summary>${ic('i-shield')}¿Cómo funciona la garantía?</summary><p>${p.garantia_meses} meses. Nos escribes con tu pedido y gestionamos el caso con el proveedor.</p></details>
+  </div>
+  ${porque(p)}
+  <div class="rel">
+  ${p.similares.length ? `<div class="sec-h" style="margin-top:56px"><h2 class="h2" style="font-size:28px" data-split>También le sirve a tu vehículo</h2></div><div class="grid-p stagger">${p.similares.map(x => tarjetaH(x)).join('')}</div>` : ''}
+  ${p.misma_categoria.length ? `<div class="sec-h" style="margin-top:48px"><h2 class="h2" style="font-size:28px" data-split>Otros de ${esc(p.categoria.toLowerCase())}</h2></div><div class="grid-p stagger">${p.misma_categoria.map(x => tarjetaH(x)).join('')}</div>` : ''}
+  </div>`;
+  revelar($('#pdp'));
+  // anterior / siguiente producto
+  catalogo().then(cat => {
+    const i = cat.findIndex(x => x.sku === p.sku); if (i < 0 || cat.length < 2) return;
+    const ant = cat[(i - 1 + cat.length) % cat.length], sig = cat[(i + 1) % cat.length];
+    const lnk = (x, dir, lbl) => `<a href="/producto/${x.sku}" aria-label="${lbl}: ${esc(x.producto)}"><svg viewBox="0 0 24 24"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg><span class="pv"><img src="${fotoP(x, 120)}" alt=""><span><small>${lbl}</small><b>${esc(x.producto)}</b></span></span></a>`;
+    $('#pnav').innerHTML = `<span class="cnt">${i + 1} / ${cat.length}</span>${lnk(ant, -1, 'Anterior')}${lnk(sig, 1, 'Siguiente')}`;
+    addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === 'ArrowLeft') location.href = '/producto/' + ant.sku; if (e.key === 'ArrowRight') location.href = '/producto/' + sig.sku; });
+  }).catch(() => {});
+  // galería: cambiar foto con transición
+  $('.gal .th').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('.gal .th button').forEach(x => x.setAttribute('aria-current', x === b));
+    const m = $('#main');
+    if (b.dataset.video !== undefined) { m.classList.remove('zoom'); m.querySelector('img')?.remove(); m.querySelector('iframe')?.remove(); m.insertAdjacentHTML('beforeend', `<iframe src="${embed(p.video_url)}" title="Video de ${esc(p.producto)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`); return; }
+    m.querySelector('iframe')?.remove();
+    let img = m.querySelector('img'); if (!img) { m.insertAdjacentHTML('afterbegin', `<img alt="${esc(p.producto)}">`); img = m.querySelector('img'); }
+    img.classList.add('fade'); setTimeout(() => { img.src = fotos[+b.dataset.foto]; img.onload = () => img.classList.remove('fade'); }, 180);
+  });
+  // zoom al pasar el mouse
+  const m = $('#main');
+  if (matchMedia('(hover: hover)').matches) {
+    m.addEventListener('mousemove', e => { const img = m.querySelector('img'); if (!img) return; const r = m.getBoundingClientRect(); img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; m.classList.add('zoom'); });
+    m.addEventListener('mouseleave', () => m.classList.remove('zoom'));
+  }
+  // pestañas
+  $$('[data-tab]').forEach(t => t.onclick = () => { $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === t)); $$('[data-pane]').forEach(x => x.classList.toggle('on', x.dataset.pane === t.dataset.tab)); revelar($('.pane.on')); });
+  // cantidad y compra directa
+  if (!agot) {
+    const c = $('#cantidad'), set = n => { c.value = Math.max(1, Math.min(p.existencias, n || 1)); $('#comprar').href = `/pagar?sku=${p.sku}&cant=${c.value}`; actualizarSticky(); };
+    $('#menos').onclick = () => set(+c.value - 1); $('#mas').onclick = () => { if (+c.value >= p.existencias) toast(`Solo hay ${p.existencias} en bodega. Para más, pide cotización.`); set(+c.value + 1); }; c.oninput = () => set(+c.value);
+  }
+  $('#abrirCot').onclick = () => { $('#cotiza').classList.add('on'); $('#cCant').value = $('#cantidad')?.value || 1; $('#cNom').focus(); };
+  $('#cotiza').onsubmit = enviarCot;
+  // barra fija: aparece cuando el bloque de compra sale de la pantalla
+  $('#sticky').hidden = false; actualizarSticky();
+  const ancla = $('#buy') || $('#abrirCot');
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { const on = !en.isIntersecting && en.boundingClientRect.top < 0; $('#sticky').classList.toggle('on', on); document.body.classList.toggle('sb-on', on); }).observe(ancla);
+}
+function actualizarSticky() {
+  const p = P, n = +($('#cantidad')?.value || 1), foto = (p.fotos[0] || fotoP(p, 160)).replace(/w=\d+/, 'w=120');
+  $('#sticky').innerHTML = `<div class="wrap"><img src="${foto}" alt=""><div class="nm"><b>${esc(p.producto)} · ${esc(p.marca)}</b><small>${p.sku}${p.existencias ? ` · ${n} ${n === 1 ? 'unidad' : 'unidades'}` : ' · bajo pedido'}</small></div>`
+    + (p.existencias ? `<span class="price">${money(precioVigente(p) * n)}</span><button class="btn btn-sec add2" data-add="${p.sku}" data-cant="${n}">${ic('i-cart')}Agregar</button><a class="btn btn-amar" href="/pagar?sku=${p.sku}&cant=${n}">${ic('i-bolt')}Comprar ahora</a>`
+    : `<span class="price">${money(p.precio_cop)}</span><button class="btn btn-amar" onclick="document.getElementById('abrirCot').click();document.getElementById('cotiza').scrollIntoView({behavior:'smooth',block:'center'})">${ic('i-doc')}Pedir cotización</button>`) + '</div>';
+}
+function marcar(id, msg) { const f = $(id).closest('.fld'); f.classList.toggle('err', !!msg); f.querySelector('.msg').textContent = msg || ''; return !msg; }
+async function enviarCot(e) {
+  e.preventDefault();
+  const tel = $('#cTel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+  const ok = [marcar('#cNom', $('#cNom').value.trim().length < 2 ? 'Escribe tu nombre' : ''), marcar('#cTel', /^3\d{9}$/.test(tel) ? '' : 'Debe tener 10 dígitos y empezar por 3')].every(Boolean);
+  if (!ok) return;
+  if (!$('#cAut').checked) { $('#cMsg').className = 'alerta a-err'; $('#cMsg').textContent = 'Necesitamos tu autorización para responderte.'; return; }
+  const btn = $('#cotiza button[type=submit]'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify({ nombre: $('#cNom').value.trim(), tipo_cliente: 'Particular', telefono: tel, canal: 'Web', campana: CAMPANA, vehiculo: $('#cVeh').value.trim() || null, items: [{ sku: P.sku, cantidad: Math.max(1, +$('#cCant').value || 1) }], acepta_datos: true }) });
+    const c = r.cotizaciones[0];
+    try { sessionStorage.setItem('cs-cot', JSON.stringify({ codigo: r.codigo, tel4: r.telefono_final })); } catch {}
+    $('#cotiza').innerHTML = c.tipo === 'automatica'
+      ? `<b style="font-size:18px">Tu precio: <span class="price">${money(c.total)}</span></b><p style="color:var(--acero);margin:6px 0 14px">${c.cantidad} × ${money(c.precio_unitario)} · ${esc(c.regla)} · vigente hasta ${esc(c.vigencia_hasta.slice(0, 16))}. Código <b class="mono">${r.codigo}</b>.</p><a class="btn btn-amar btn-full" href="/pagar?cotizacion=${r.codigo}">Pagar esta cotización</a>`
+      : `<b style="font-size:18px">¡Recibido!</b><p style="color:var(--acero);margin-top:6px">Un asesor te escribe en menos de 1 hora (horario de atención). Tu código es <b class="mono">${r.codigo}</b>. Consulta el estado en <a class="link" href="/seguimiento">Mi pedido</a>.</p>`;
+  } catch (err) { $('#cMsg').className = 'alerta a-err'; $('#cMsg').textContent = err.message; btn.disabled = false; btn.textContent = 'Enviar solicitud'; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra de títulos · Carsystem</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.w{max-width:1100px;margin:0 auto;padding:30px 16px 60px}
+h1.t{font-size:28px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--acero);margin-bottom:26px}
+.fila{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.op{border-radius:16px;padding:26px 22px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between}
+.op small{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.os{background:var(--noche);color:#fff}
+.cl{background:#fff;color:var(--noche)}
+.g{font-size:clamp(34px,3.6vw,50px);font-stretch:70%;font-weight:900;text-transform:uppercase;line-height:.95}
+.a em{font-style:normal;color:var(--azafran)}
+.cl.a em{color:#A8730F}
+.b em{font-style:normal;background:linear-gradient(95deg,#F5B94E 0%,#F0A830 40%,#E8782A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cl.b em{background:linear-gradient(95deg,#C98A12 0%,#B8650F 100%);-webkit-background-clip:text;background-clip:text}
+.c{background:linear-gradient(95deg,#FFE2A8 0%,#F0A830 45%,#E8782A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cl .c{background:linear-gradient(95deg,#2A3B47 0%,#A8730F 60%,#B8650F 100%);-webkit-background-clip:text;background-clip:text}
+.rec{background:#fff;border-radius:16px;padding:20px;border-left:4px solid var(--azafran);margin-top:20px}
+@media (max-width:860px){.fila{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1 class="t">Títulos: ¿naranja con degradado?</h1>
+  <p class="sub">Tres opciones, en fondo oscuro y en fondo claro. Compara cuál se lee mejor.</p>
+  <div class="fila">
+    <div class="op os a"><small>A · Actual (amarillo plano)</small><h2 class="g">El repuesto exacto para tu <em>Mazda</em></h2></div>
+    <div class="op os b"><small>B · Solo la palabra destacada con degradado</small><h2 class="g">El repuesto exacto para tu <em>Mazda</em></h2></div>
+    <div class="op os"><small>C · Todo el título con degradado</small><h2 class="g c">El repuesto exacto para tu Mazda</h2></div>
+  </div>
+  <div class="fila">
+    <div class="op cl a"><small>A · Actual</small><h2 class="g">Cotiza en <em>3 pasos</em></h2></div>
+    <div class="op cl b"><small>B · Palabra destacada con degradado</small><h2 class="g">Cotiza en <em>3 pasos</em></h2></div>
+    <div class="op cl"><small>C · Todo el título</small><h2 class="g c">Cotiza en 3 pasos</h2></div>
+  </div>
+  <div class="rec"><b>Recomendación: opción B.</b> El degradado amarillo → naranja solo en la palabra destacada da calidez y movimiento sin perder lectura. Con el título completo en degradado (C) se lee peor, sobre todo en fondo claro y en celular.</div>
+</div>
+</body>
+</html>

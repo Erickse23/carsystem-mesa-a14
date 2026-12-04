@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nosotros y contacto · Carsystem</title>
+<meta name="description" content="Carsystem: repuestos para talleres y conductores del Valle de Aburrá desde 2009. Precio en segundos, dos rutas diarias y garantía gestionada por nosotros.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.sombra{box-shadow:0 1px 2px rgba(40,30,20,.04),0 6px 18px rgba(40,30,20,.06)}
+.grueso2{font-stretch:68%;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+.ey{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#A8730F}
+/* hero */
+.ns-h{position:relative;color:var(--blanco);overflow:hidden;isolation:isolate;min-height:560px;display:flex;align-items:flex-end;padding:60px 0 70px}
+.ns-h>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;filter:grayscale(.35) contrast(1.1) brightness(.8);transform:scale(1.08);animation:zoom 14s ease-out forwards}
+@keyframes zoom{to{transform:scale(1)}}
+.ns-h::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(10,16,20,.96) 25%,rgba(10,16,20,.55)),linear-gradient(0deg,rgba(10,16,20,.9),transparent 50%)}
+.ns-h .crumbs{color:#9FB3BD}.ns-h .crumbs a{color:var(--cian)}
+.ns-h .ey{color:var(--azafran);display:block;margin-top:18px}
+.ns-h h1{font-size:clamp(46px,7vw,104px);margin:10px 0 18px;max-width:14ch}
+.ns-h h1 em{font-style:normal;color:var(--azafran)}
+.ns-h p{color:#C9D6DD;font-size:19px;max-width:50ch}
+.ns-h .acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+/* cifras */
+.cif{background:var(--azafran);color:var(--noche)}
+.cif .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.cif div{padding:26px 14px;position:relative;text-align:center}
+.cif div+div::before{content:"";position:absolute;left:0;top:28%;bottom:28%;width:1px;background:rgba(13,26,34,.25)}
+.cif b{display:block;font-size:clamp(34px,4vw,52px);font-stretch:68%;font-weight:900;line-height:1}
+.cif span{font-size:13px;font-weight:600}
+/* antes / ahora */
+.sec{padding:70px 0}
+.sec-h2{font-size:clamp(34px,4.4vw,58px);margin:10px 0 14px}
+.sec-h2 em{font-style:normal;color:#A8730F}
+.lead2{color:var(--pizarra);font-size:17px;max-width:60ch}
+.aa{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch;margin-top:30px}
+.aa .c{border-radius:18px;padding:28px}
+.aa .antes{background:#ECE8E2}
+.aa .ahora{background:var(--noche);color:var(--blanco)}
+.aa .flecha{display:grid;place-items:center;color:#A8730F}
+.aa .flecha svg{width:40px;height:40px;animation:empuja 1.8s ease-in-out infinite}
+@keyframes empuja{50%{transform:translateX(6px)}}
+.aa .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;border:1.5px dashed currentColor;padding:2px 8px;display:inline-block}
+.aa .antes .tag{color:var(--acero)}.aa .ahora .tag{color:var(--azafran)}
+.aa ul{list-style:none;display:grid;gap:14px;margin-top:18px}
+.aa li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.aa li svg{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.aa .antes li svg{color:var(--acero)}.aa .ahora li svg{color:var(--azafran)}
+.aa li b{display:block;font-size:22px;font-stretch:75%;font-weight:900;text-transform:uppercase;line-height:1.05}
+.aa .antes li b{color:var(--pizarra)}
+.aa li small{font-size:14px;opacity:.8}
+.fuente{font-size:12px;color:var(--acero);margin-top:12px}
+/* valores */
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.vl{background:var(--blanco);border-radius:18px;padding:24px;position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s}
+.vl:hover{transform:translateY(-5px);box-shadow:0 18px 36px rgba(40,30,20,.12)}
+.vl .n{position:absolute;right:-4px;top:-18px;font-size:110px;font-stretch:62%;font-weight:900;color:#F5F3EF;line-height:1;z-index:0}
+.vl .vi{position:relative;z-index:1;width:52px;height:52px;border-radius:14px;background:var(--noche);color:var(--azafran);display:grid;place-items:center;margin-bottom:16px;transition:transform .45s var(--ease)}
+.vl:hover .vi{transform:rotate(-10deg) scale(1.06)}
+.vl .vi svg{width:26px;height:26px}
+.vl b{position:relative;z-index:1;display:block;font-size:20px;font-weight:800;margin-bottom:6px}
+.vl p{position:relative;z-index:1;color:var(--pizarra);font-size:15px}
+/* a quién atendemos */
+.quien{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.qn{position:relative;border-radius:20px;overflow:hidden;min-height:360px;color:var(--blanco);display:flex;flex-direction:column;justify-content:flex-end;padding:30px;isolation:isolate}
+.qn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
+.qn:hover img{transform:scale(1.06)}
+.qn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,16,20,.95),rgba(10,16,20,.25) 70%)}
+.qn .qi{width:52px;height:52px;border-radius:14px;background:var(--azafran);color:var(--noche);display:grid;place-items:center;margin-bottom:14px}
+.qn .qi svg{width:26px;height:26px}
+.qn h3{font-size:clamp(30px,3.2vw,44px)}
+.qn ul{list-style:none;display:grid;gap:6px;margin:12px 0 18px;color:#D5E0E6;font-size:15px}
+.qn li{display:flex;gap:8px}.qn li svg{width:16px;height:16px;color:var(--azafran);flex:0 0 auto;margin-top:3px}
+/* marcas */
+.mq-n{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.mq-n a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:26px;background:var(--blanco);font-weight:800;font-size:16px;transition:background .25s,color .25s,transform .25s}
+.mq-n a:hover{background:var(--noche);color:var(--blanco);transform:translateY(-2px)}
+.mq-n a.v{background:var(--noche);color:var(--blanco)}.mq-n a.v:hover{background:var(--azafran);color:var(--noche)}
+.mq-n svg{width:18px;height:18px;color:var(--petroleo)}.mq-n a.v svg{color:var(--azafran)}
+/* visítanos */
+.vis{position:relative;background:var(--noche);color:var(--blanco);overflow:hidden;isolation:isolate}
+.vis .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:70px 0}
+.vis h2{font-size:clamp(36px,4.6vw,60px);margin:10px 0 18px}
+.vis .ey{color:var(--azafran)}
+.dato{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.dato .di{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.07);color:var(--azafran);display:grid;place-items:center;flex:0 0 auto}
+.dato .di svg{width:22px;height:22px}
+.dato b{display:block;font-size:16px}.dato span{color:#C9D6DD;font-size:15px}
+.abierto{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;margin-top:6px;color:#3FCB7E}
+.abierto i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pul 1.8s infinite}
+.abierto.off{color:#E2A13A}.abierto.off i{animation:none}
+@keyframes pul{50%{opacity:.35}}
+.foto-v{border-radius:20px;overflow:hidden;aspect-ratio:4/5;position:relative}
+.foto-v img{width:100%;height:100%;object-fit:cover}
+.foto-v .pin{position:absolute;left:20px;bottom:20px;right:20px;background:rgba(13,26,34,.88);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.foto-v .pin svg{width:26px;height:26px;color:var(--azafran);animation:salta 2s ease-in-out infinite}
+@keyframes salta{50%{transform:translateY(-4px)}}
+.nota{font-size:12px;color:#7F929D;margin-top:14px}
+.cta-n{background:var(--blanco);border-radius:20px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta-n h3{font-size:clamp(28px,3vw,40px)}
+@media (max-width:1000px){.vals{grid-template-columns:1fr 1fr}.cif .wrap{grid-template-columns:repeat(3,1fr)}.cif div:nth-child(4)::before{display:none}}
+@media (max-width:860px){.aa{grid-template-columns:1fr}.aa .flecha{transform:rotate(90deg)}.quien,.vis .wrap{grid-template-columns:1fr}.ns-h{min-height:480px}}
+@media (max-width:560px){.vals{grid-template-columns:1fr}.cif .wrap{grid-template-columns:1fr 1fr}.cif div::before{display:none}.cif div:last-child{grid-column:1/-1}.sec{padding:50px 0}}
+@media (prefers-reduced-motion:reduce){.ns-h>img,.aa .flecha svg,.foto-v .pin svg{animation:none}}
+</style>
+</head>
+<body>
+<div data-header></div>
+<section class="ns-h"><img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=70" alt=""><div class="grano-l" aria-hidden="true"></div>
+  <div class="wrap"><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Nosotros</span></nav>
+    <span class="ey">Nosotros · desde 2009</span>
+    <h1 class="grueso2">Trato de barrio, <em>atención digital</em></h1>
+    <p>Abastecemos a talleres mecánicos y conductores del Valle de Aburrá. Hoy respondemos en segundos cuando el repuesto está en bodega y en menos de 1 hora cuando hay que conseguirlo.</p>
+    <div class="acc"><a class="btn btn-amar" href="/tienda"><svg><use href="#i-cart"/></svg>Ver la tienda</a><a class="btn btn-ghost" href="#visitanos"><svg><use href="#i-pin"/></svg>Visítanos</a></div></div>
+</section>
+
+<section class="cif" aria-label="Carsystem en cifras"><div class="wrap stagger">
+  <div><b data-count="2009" data-from="1990" data-plain>2009</b><span>Abasteciendo talleres</span></div>
+  <div><b><span data-count="2">2</span></b><span>Rutas de entrega al día</span></div>
+  <div><b><span data-count="12">12</span> m</b><span>De garantía máxima</span></div>
+  <div><b><span id="nRef">12</span></b><span>Referencias en catálogo</span></div>
+  <div><b>&lt;1 h</b><span>Para cotizar sin existencias</span></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="ey rv">Por qué cambiamos</span>
+  <h2 class="grueso2 sec-h2" data-split>De esperar horas a <em>precio en segundos</em></h2>
+  <p class="lead2 rv">Escuchamos a nuestros clientes: el precio llegaba tarde y muchas cotizaciones se perdían. Por eso creamos Carsystem Conecta.</p>
+  <div class="aa">
+    <div class="c antes rv"><span class="tag">ANTES</span><ul>
+      <li><svg><use href="#p-reloj"/></svg><span><b>~4 horas</b><small>para dar un precio (mediana)</small></span></li>
+      <li><svg><use href="#i-doc"/></svg><span><b>Hoja de cálculo</b><small>inventario que no coincidía con la bodega</small></span></li>
+      <li><svg><use href="#i-wa"/></svg><span><b>Todo por mensaje</b><small>sin saber de dónde venía cada venta</small></span></li></ul></div>
+    <div class="flecha" aria-hidden="true"><svg><use href="#i-arrow"/></svg></div>
+    <div class="c ahora rv"><span class="tag">AHORA</span><ul>
+      <li><svg><use href="#i-bolt"/></svg><span><b>Segundos</b><small>precio y vigencia si está en bodega</small></span></li>
+      <li><svg><use href="#i-box"/></svg><span><b>Existencias reales</b><small>lo que dice "en bodega" es lo que hay hoy</small></span></li>
+      <li><svg><use href="#i-truck"/></svg><span><b>Compra en línea</b><small>paga, elige entrega y sigue tu pedido</small></span></li></ul></div>
+  </div>
+  <p class="fuente">Fuente: expediente de Carsystem (cotizaciones COT-01 e inventario INV-01).</p>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <span class="ey rv">Cómo trabajamos</span>
+  <h2 class="grueso2 sec-h2" data-split>Cuatro cosas que <em>no negociamos</em></h2>
+  <div class="vals stagger">
+    <div class="vl sombra"><span class="n">01</span><span class="vi"><svg><use href="#i-check"/></svg></span><b>El repuesto correcto</b><p>Por marca, línea y año. Si dudas, te confirmamos con la placa antes de pagar.</p></div>
+    <div class="vl sombra"><span class="n">02</span><span class="vi"><svg><use href="#i-card"/></svg></span><b>Precio claro</b><p>Lo calcula el sistema con reglas fijas y te dice hasta cuándo es válido.</p></div>
+    <div class="vl sombra"><span class="n">03</span><span class="vi"><svg><use href="#i-truck"/></svg></span><b>A tiempo</b><p>Dos rutas al día en Medellín y Bello, o recógelo gratis en la tienda.</p></div>
+    <div class="vl sombra"><span class="n">04</span><span class="vi"><svg><use href="#i-shield"/></svg></span><b>Garantía que respondemos</b><p>Hasta 12 meses. Tú nos escribes; nosotros hablamos con el proveedor.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <span class="ey rv">A quién atendemos</span>
+  <h2 class="grueso2 sec-h2" data-split>Talleres y <em>conductores</em></h2>
+  <div class="quien">
+    <a class="qn rv" href="/cotizar"><img src="https://images.unsplash.com/photo-1637640125496-31852f042a60?auto=format&fit=crop&w=1200&q=70" alt="" loading="lazy">
+      <span class="qi"><svg><use href="#i-tool"/></svg></span><h3 class="grueso2">Para talleres</h3>
+      <ul><li><svg><use href="#i-check"/></svg>Precio especial para talleres</li><li><svg><use href="#i-check"/></svg>Varios repuestos en una sola cotización</li><li><svg><use href="#i-check"/></svg>Rutas de la mañana y de la tarde</li></ul>
+      <span class="btn btn-amar" style="align-self:flex-start">Cotizar para mi taller<svg class="fl"><use href="#i-arrow"/></svg></span></a>
+    <a class="qn rv" href="/tienda"><img src="https://images.unsplash.com/photo-1613214150384-14921ff659b2?auto=format&fit=crop&w=1200&q=70" alt="" loading="lazy">
+      <span class="qi"><svg><use href="#i-car"/></svg></span><h3 class="grueso2">Para conductores</h3>
+      <ul><li><svg><use href="#i-check"/></svg>Busca por tu carro: marca, línea y año</li><li><svg><use href="#i-check"/></svg>Compra sin crear cuenta</li><li><svg><use href="#i-check"/></svg>Te asesoramos por WhatsApp</li></ul>
+      <span class="btn btn-amar" style="align-self:flex-start">Buscar mi repuesto<svg class="fl"><use href="#i-arrow"/></svg></span></a>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <span class="ey rv">Marcas</span>
+  <h2 class="grueso2 sec-h2" data-split>Lo que <em>manejamos</em></h2>
+  <div class="mq-n" id="marcas"></div>
+</div></section>
+
+<section class="vis" id="visitanos"><div class="grano-l" aria-hidden="true"></div><div class="hz hz-abs" aria-hidden="true"></div><div class="wrap">
+  <div>
+    <span class="ey">Visítanos o escríbenos</span>
+    <h2 class="grueso2" data-split>Estamos en <em style="font-style:normal;color:var(--azafran)">Guayabal</em></h2>
+    <div class="dato"><span class="di"><svg><use href="#i-pin"/></svg></span><div><b>Dirección</b><span id="dir"></span></div></div>
+    <div class="dato"><span class="di"><svg><use href="#p-reloj"/></svg></span><div><b>Horario</b><span id="hor"></span><br><span class="abierto" id="abierto"><i></i><em style="font-style:normal"></em></span></div></div>
+    <div class="dato"><span class="di"><svg><use href="#i-wa"/></svg></span><div><b>WhatsApp</b><span id="tel"></span></div></div>
+    <div class="dato" style="border:0"><span class="di"><svg><use href="#i-mail"/></svg></span><div><b>Correo</b><span id="mail1"></span></div></div>
+    <div class="acc" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn btn-amar" id="wa1" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Escribir por WhatsApp</a><a class="btn btn-ghost" href="/ayuda">Centro de ayuda</a></div>
+    <p class="nota">[DATO REAL] Dirección exacta, teléfono y correo pendientes de confirmar con Carsystem.</p>
+  </div>
+  <div class="foto-v rv"><img src="https://images.unsplash.com/photo-1727893294198-e85137574f5b?auto=format&fit=crop&w=1000&q=70" alt="Taller y bodega" loading="lazy"><div class="pin"><svg><use href="#i-pin"/></svg><div><b>Carsystem</b><br><small style="color:#A9B8C1">Guayabal, Medellín</small></div></div></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="cta-n sombra rv"><div><span class="ey">Trabaja con nosotros</span><h3 class="grueso2" style="margin-top:8px">¿Te gustan los carros?</h3><p class="lead2" style="margin-top:6px">Envíanos tu hoja de vida y te tenemos en cuenta.</p></div><a class="btn btn-amar" href="/empleo"><svg><use href="#i-brief"/></svg>Ver vacantes</a></div></div></section>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+iniciar({ activo: 'nosotros' });
+$('#dir').textContent = CS.direccion; $('#hor').textContent = CS.horario; $('#tel').textContent = CS.telefono; $('#mail1').textContent = CS.correo; $('#wa1').href = waLink();
+(() => { const d = new Date(), dia = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
+  const ab = (dia >= 1 && dia <= 5 && h >= 8 && h < 18) || (dia === 6 && h >= 8 && h < 13);
+  $('#abierto').classList.toggle('off', !ab); $('#abierto em').textContent = ab ? 'ABIERTO AHORA' : 'CERRADO AHORA'; })();
+Promise.all([catalogo(), vehiculos()]).then(([cat, veh]) => {
+  $('#nRef').textContent = cat.length;
+  $('#marcas').innerHTML = Object.keys(veh).map(m => `<a class="v" href="/tienda?marca=${encodeURIComponent(m)}"><svg><use href="#i-car"/></svg>${esc(m)}</a>`).join('')
+    + [...new Set(cat.map(p => p.marca))].sort().map(m => `<a href="/tienda?marca_rep=${encodeURIComponent(m)}"><svg><use href="#i-shield"/></svg>${esc(m)}</a>`).join('');
+}).catch(() => {});
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol></svg>
+</body>
+</html>

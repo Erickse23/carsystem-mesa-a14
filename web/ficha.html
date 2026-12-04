@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha técnica · Carsystem</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:var(--niebla)}
+.hoja{background:#fff;width:min(820px,100% - 32px);margin:24px auto;padding:36px;border-radius:var(--r);box-shadow:0 10px 30px rgba(13,26,34,.12)}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--noche);padding-bottom:16px;flex-wrap:wrap}
+.cab svg{height:54px;width:auto}
+.cab .id{font-family:var(--mono);font-size:12px;color:var(--acero);text-align:right;line-height:1.6}
+.cuerpo{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-top:22px}
+.cuerpo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:var(--niebla)}
+h1{font-size:30px;font-weight:800;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{color:var(--acero);font-weight:500;width:40%}
+thead th{background:var(--niebla);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;width:auto}
+.pie{margin-top:22px;font-size:12px;color:var(--acero);border-top:1px solid var(--linea);padding-top:12px}
+.acc{width:min(820px,100% - 32px);margin:16px auto 0;display:flex;gap:10px;justify-content:flex-end}
+@media (max-width:640px){.cuerpo{grid-template-columns:1fr}.hoja{padding:20px}}
+@media print{body{background:#fff}.acc{display:none}.hoja{box-shadow:none;margin:0;width:100%;padding:0}@page{margin:16mm}}
+</style>
+</head>
+<body data-nowa>
+<div class="acc"><a class="btn btn-sec btn-sm" href="javascript:history.back()">Volver</a><button class="btn btn-pri btn-sm" onclick="print()"><svg><use href="#i-down"/></svg>Guardar como PDF</button></div>
+<article class="hoja" id="hoja"><div class="skel" style="height:420px"></div></article>
+<script src="/assets/comun.js"></script>
+<script>
+const SKU = decodeURIComponent(location.pathname.split('/').pop()).toUpperCase();
+api('/api/producto/' + encodeURIComponent(SKU)).then(p => {
+  document.title = `Ficha técnica ${p.sku} · ${p.producto} · Carsystem`;
+  $('#hoja').innerHTML = `<div class="cab"><div>${LOGO.abierto('light')}</div><div class="id"><b style="color:var(--noche);font-size:13px">FICHA TÉCNICA · ${p.sku}</b><br>Generada el ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+  <div class="cuerpo"><img src="${fotoP(p, 500)}" alt=""><div><span class="eyebrow">${esc(p.marca)} · ${esc(p.referencia_fabricante)}</span><h1>${esc(p.producto)}</h1><p style="color:var(--pizarra)">${esc(p.descripcion || '')}</p>
+    <table><tr><th>Referencia Carsystem</th><td class="mono">${p.sku}</td></tr><tr><th>Referencia del fabricante</th><td class="mono">${esc(p.referencia_fabricante)}</td></tr><tr><th>Categoría</th><td>${esc(p.categoria)}</td></tr><tr><th>Especificación</th><td>${esc(p.especificacion)}</td></tr><tr><th>Garantía</th><td>${p.garantia_meses} meses</td></tr><tr><th>Precio de lista</th><td class="mono">${money(p.precio_cop)} (IVA incluido)</td></tr></table></div></div>
+  <h2 style="font-size:18px;font-weight:800;margin-top:24px">Compatibilidad</h2>
+  <table><thead><tr><th>Marca</th><th>Línea</th><th>Años</th><th>Nota</th></tr></thead><tbody>${p.compatibilidad.length ? p.compatibilidad.map(c => `<tr><td>${esc(c.marca)}</td><td>${esc(c.linea)}</td><td class="mono">${c.anio_desde ? c.anio_desde + '–' + c.anio_hasta : 'Confirmar'}</td><td>${esc(c.nota || '')}</td></tr>`).join('') : `<tr><td colspan="4">${esc(p.compatibilidad_texto)}</td></tr>`}</tbody></table>
+  <p class="pie">Carsystem · Repuestos desde 2009 · ${esc(CS.direccion)}. Precios y existencias sujetos a cambio; confirma en carsystem.erickse.com/producto/${p.sku}</p>`;
+}).catch(e => { $('#hoja').innerHTML = `<p class="alerta a-err">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

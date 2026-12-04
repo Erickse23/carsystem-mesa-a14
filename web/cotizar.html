@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedir cotización · Carsystem</title>
+<meta name="description" content="Cotiza tu repuesto en 3 pasos. Si está en bodega ves el precio al instante; si no, un asesor te responde en menos de 1 hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.cz{padding:28px 0 120px}
+/* encabezado + pasos */
+.cz-h{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.cz-h h1{font-size:clamp(36px,4.6vw,60px);font-stretch:70%;font-weight:900;text-transform:uppercase;line-height:.94;letter-spacing:-.005em}
+.cz-h h1 em{font-style:normal;color:#A8730F}
+.cz-h p{color:var(--acero);font-size:16px;margin-top:8px;max-width:52ch}
+.pasos{display:flex;align-items:center;gap:0;list-style:none;min-width:min(420px,100%)}
+.pasos li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--acero);flex:0 0 auto;width:74px;text-align:center}
+.pasos .bola{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--blanco);color:var(--acero);box-shadow:0 1px 2px rgba(40,30,20,.06),0 4px 12px rgba(40,30,20,.06);transition:all .45s var(--ease)}
+.pasos .bola svg{width:20px;height:20px}
+.pasos .ln{flex:1;height:3px;border-radius:2px;background:#E4DFD8;margin-bottom:22px;position:relative;overflow:hidden}
+.pasos .ln i{position:absolute;inset:0;background:var(--petroleo);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.pasos li.on{color:var(--noche)}.pasos li.on .bola{background:var(--noche);color:var(--azafran);transform:scale(1.08)}
+.pasos li.ok .bola{background:var(--petroleo);color:var(--blanco)}
+.pasos .ln.ok i{transform:scaleX(1)}
+/* contenedor de pasos con transición */
+.paso{display:none}
+.paso.on{display:block;animation:entra .5s var(--ease)}
+.paso.on.atras{animation:entra-a .5s var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateX(40px)}}
+@keyframes entra-a{from{opacity:0;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.paso.on{animation:none}}
+.pt{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.pt .n{font-family:var(--mono);font-size:12px;color:#A8730F;border:1.5px dashed currentColor;padding:2px 8px;letter-spacing:.14em;white-space:nowrap;flex:0 0 auto}
+.pt h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em}
+/* paso 1: buscador + categorías + productos */
+.bus{display:flex;align-items:center;gap:10px;background:var(--blanco);border-radius:14px;padding:0 16px;min-height:60px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 6px 18px rgba(40,30,20,.06);transition:box-shadow .25s}
+.bus:focus-within{box-shadow:0 0 0 3px rgba(240,168,48,.45)}
+.bus svg{width:22px;height:22px;color:var(--acero);flex:0 0 auto}
+.bus input{flex:1;border:0;outline:0;font-size:17px;min-height:56px;background:transparent;min-width:0}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 6px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:24px;background:var(--blanco);font-weight:600;font-size:14px;color:var(--pizarra);box-shadow:0 1px 2px rgba(40,30,20,.05);transition:background .25s,color .25s,transform .25s}
+.cats button svg{width:19px;height:19px;color:var(--petroleo);transition:color .25s}
+.cats button:hover{transform:translateY(-2px)}
+.cats button[aria-pressed=true]{background:var(--noche);color:var(--blanco)}
+.cats button[aria-pressed=true] svg{color:var(--azafran)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px;margin-top:12px}
+.pc{position:relative;background:var(--blanco);border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:transform .3s var(--ease),box-shadow .3s;display:flex;flex-direction:column;animation:sube .5s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}}
+.pc:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(40,30,20,.1)}
+.pc .ph{aspect-ratio:4/5;overflow:hidden;background:var(--niebla);position:relative}
+.pc img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.pc:hover img{transform:scale(1.05)}
+.pc .ck{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:all .3s var(--ease)}
+.pc .ck svg{width:16px;height:16px}
+.pc .st{position:absolute;left:10px;bottom:10px;font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:3px;background:rgba(13,26,34,.85);color:var(--blanco);display:inline-flex;gap:6px;align-items:center}
+.pc .st i{width:7px;height:7px;border-radius:50%;background:#3FCB7E}
+.pc .st.no i{background:var(--azafran)}
+.pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pc small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--acero);text-transform:uppercase}
+.pc b{font-size:15px;line-height:1.25}
+.pc .pr{font-family:var(--mono);font-size:16px;margin-top:auto;padding-top:6px}
+.pc.sel{box-shadow:0 0 0 3px var(--azafran),0 12px 26px rgba(240,168,48,.25)}
+.pc.sel .ck{background:var(--azafran);color:var(--noche);transform:scale(1.1)}
+.pc .qty{display:none;margin:8px 0 0;align-self:flex-start;background:var(--blanco)}
+.pc.sel .qty{display:inline-flex}
+.av-st{display:block;font-size:12px;color:#A8730F;font-weight:600;margin-top:6px;line-height:1.3;text-transform:none;letter-spacing:0;font-family:inherit}
+.pc:not(.sel) .av-st{display:none}
+.vacio-b{grid-column:1/-1;background:var(--blanco);border-radius:14px;padding:26px;text-align:center}
+.nose{margin-top:18px;display:flex;align-items:center;gap:14px;background:var(--noche);color:var(--blanco);border-radius:14px;padding:18px 20px;flex-wrap:wrap}
+.nose svg.big{width:34px;height:34px;color:var(--azafran);flex:0 0 auto}
+.nose div{flex:1;min-width:200px}.nose b{font-size:17px;display:block}.nose span{color:#A9B8C1;font-size:14px}
+/* paso 2: vehículo */
+.marcas-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mv{background:var(--blanco);border-radius:14px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:17px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:all .3s var(--ease)}
+.mv svg{width:38px;height:38px;color:var(--petroleo);transition:transform .4s var(--ease),color .3s}
+.mv:hover{transform:translateY(-3px)}.mv:hover svg{transform:translateX(4px)}
+.mv[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.mv[aria-pressed=true] svg{color:var(--azafran)}
+.sub-t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acero);margin:22px 0 10px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:24px;background:var(--blanco);font-weight:600;font-size:15px;box-shadow:0 1px 2px rgba(40,30,20,.05);transition:all .25s;animation:sube .4s var(--ease) both;animation-delay:calc(var(--i,0) * 25ms)}
+.chips button:hover{background:#FFF3DE}
+.chips button[aria-pressed=true]{background:var(--azafran);color:var(--noche)}
+.compat{margin-top:22px;display:grid;gap:8px}
+.cp{display:flex;align-items:center;gap:12px;background:var(--blanco);border-radius:12px;padding:10px 14px;animation:sube .4s var(--ease) both}
+.cp img{width:40px;height:50px;object-fit:cover;border-radius:8px}
+.cp span{flex:1;font-size:14px}
+.cp .ok,.cp .duda{font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.cp .ok{color:var(--ok)}.cp .duda{color:#A8730F}
+.cp svg{width:16px;height:16px}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.foto{position:relative;background:var(--blanco);border:2px dashed #D9D2C7;border-radius:14px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;cursor:pointer;transition:border-color .25s,background .25s;overflow:hidden}
+.foto:hover,.foto.drag{border-color:var(--azafran);background:#FFFBF3}
+.foto svg{width:34px;height:34px;color:var(--petroleo)}
+.foto b{font-size:15px}.foto small{color:var(--acero);font-size:13px}
+.foto input{position:absolute;opacity:0;width:1px;height:1px}
+.foto:focus-within{outline:3px solid var(--azafran);outline-offset:2px}
+.foto img.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto .quitar{position:absolute;top:8px;right:8px;z-index:2;background:rgba(13,26,34,.85);color:#fff;border-radius:20px;padding:4px 10px;font-size:12px}
+.extra textarea{min-height:140px;border-radius:14px;border:0;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05)}
+/* paso 3: datos */
+.p3{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.tp{background:var(--blanco);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;text-align:left;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:all .3s var(--ease)}
+.tp .ti{width:48px;height:48px;border-radius:12px;background:var(--niebla);display:grid;place-items:center;color:var(--noche);flex:0 0 auto;transition:all .3s}
+.tp .ti svg{width:24px;height:24px}
+.tp b{display:block;font-size:17px}.tp small{color:var(--acero);font-size:13px}
+.tp[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.tp[aria-pressed=true] .ti{background:var(--azafran)}.tp[aria-pressed=true] small{color:#A9B8C1}
+.datos{background:var(--blanco);border-radius:14px;padding:22px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ii{position:relative}.ii>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--acero);pointer-events:none}
+.ii .inp{padding-left:44px}
+.mas{font-size:14px;font-weight:600;color:var(--petroleo);margin:2px 0 14px;display:inline-flex;gap:6px;align-items:center}
+.legal{margin-top:8px;padding:14px 16px;border-radius:12px;background:#F5F3EF;display:grid;gap:8px}
+.legal .chk{margin:0}
+.res{background:var(--noche);color:var(--blanco);border-radius:16px;overflow:hidden;position:sticky;top:calc(var(--hd-y) + 20px);transition:top .4s cubic-bezier(.23,1,.32,1)}
+.res h3{padding:18px 20px;display:flex;align-items:center;gap:10px;font-size:18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.res h3 svg{width:20px;height:20px;color:var(--azafran)}
+.res ul{list-style:none;padding:8px 20px}
+.res li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.res li img{width:44px;height:55px;object-fit:cover;border-radius:8px}
+.res li div{flex:1;font-size:14px}.res li small{display:block;color:#A9B8C1;font-size:12px}
+.res li .m{font-family:var(--mono);font-size:14px}
+.res .veh{padding:12px 20px;font-size:14px;color:#C9D6DD;display:flex;gap:8px;align-items:center}
+.res .veh svg{width:18px;height:18px;color:var(--cian)}
+.res .tot{padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.res .tot b{font-family:var(--mono);font-size:26px;color:var(--azafran);display:block}
+.res .tot small{color:#A9B8C1;font-size:12px}
+/* barra inferior */
+.barra-n{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--blanco);box-shadow:0 -10px 30px rgba(40,30,20,.12);transform:translateY(110%);transition:transform .45s var(--ease)}
+.barra-n.on{transform:none}
+.barra-n .wrap{display:flex;align-items:center;gap:12px;min-height:76px}
+.barra-n .info{flex:1;min-width:0}
+.barra-n .info b{display:block;font-size:16px}.barra-n .info small{color:var(--acero);font-size:13px}
+.barra-n .atras{min-height:50px;padding:0 16px;border-radius:12px;font-weight:600;color:var(--pizarra)}
+.barra-n .atras:hover{background:#F5F3EF}
+.barra-n .btn{min-height:54px;padding:0 26px}
+body.bn .wa-f{bottom:96px}
+/* resultado */
+.fin{max-width:760px;margin:0 auto;text-align:center}
+.fin .chk-a{width:96px;height:96px;margin:0 auto 18px}
+.fin .chk-a circle{fill:none;stroke:var(--ok);stroke-width:4;stroke-dasharray:283;stroke-dashoffset:283;animation:traza .7s var(--ease) forwards}
+.fin .chk-a path{fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:traza .45s .55s var(--ease) forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.fin h2{font-size:clamp(34px,4.4vw,56px);font-stretch:70%;font-weight:900;text-transform:uppercase;line-height:.95}
+.codigo{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:18px 0 8px;padding:14px 26px;border:2px dashed var(--noche);background:var(--blanco)}
+.codigo small{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--acero)}
+.codigo b{font-family:var(--mono);font-size:32px;letter-spacing:.14em}
+.items-r{display:grid;gap:10px;margin:22px 0;text-align:left}
+.ir{display:flex;gap:14px;align-items:center;background:var(--blanco);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);animation:sube .5s var(--ease) both;animation-delay:calc(.6s + var(--i,0) * 120ms)}
+.ir img{width:60px;height:75px;object-fit:cover;border-radius:10px}
+.ir div{flex:1}.ir b{display:block}.ir small{display:block;color:var(--acero);font-size:13px}
+.ir .eq{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.ir .eq.si{background:#E6F4EC;color:var(--ok)}.ir .eq.no{background:#FFF3DE;color:#A8730F}
+.ir .pr{font-family:var(--mono);font-size:20px;display:block;margin-top:2px}
+.acc-f{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:900px){.p3{grid-template-columns:1fr}.res{position:static}.extra{grid-template-columns:1fr}.pasos{min-width:0;width:100%}}
+@media (max-width:560px){.prods{grid-template-columns:1fr 1fr;gap:10px}.tipos,.f2{grid-template-columns:1fr}.marcas-v{grid-template-columns:repeat(3,1fr);gap:8px}.mv{padding:16px 8px;font-size:15px}.barra-n .info small{display:none}.barra-n .btn{padding:0 18px}.pasos li{width:64px}}
+</style>
+</head>
+<body>
+<div data-header></div>
+<main class="wrap cz">
+  <div class="cz-h">
+    <div><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Pedir cotización</span></nav>
+      <h1 style="margin-top:10px">Cotiza en <em>3 pasos</em></h1><p>Si está en bodega ves el precio al instante. Si no, un asesor te responde en menos de 1 hora.</p></div>
+    <ol class="pasos" id="pasos" aria-label="Pasos">
+      <li data-p="1"><span class="bola"><svg><use href="#i-box"/></svg></span>Repuesto</li><li class="ln" aria-hidden="true"><i></i></li>
+      <li data-p="2"><span class="bola"><svg><use href="#i-car"/></svg></span>Tu carro</li><li class="ln" aria-hidden="true"><i></i></li>
+      <li data-p="3"><span class="bola"><svg><use href="#i-user"/></svg></span>Tus datos</li>
+    </ol>
+  </div>
+
+  <!-- PASO 1 -->
+  <section class="paso" data-paso="1" aria-label="Paso 1: repuesto">
+    <div class="pt"><span class="n">PASO 1</span><h2>¿Qué repuesto necesitas?</h2></div>
+    <label class="bus"><svg><use href="#i-search"/></svg><span class="sr">Buscar repuesto</span><input id="q" type="search" placeholder="Escribe: pastillas, batería, filtro, FR-101…" autocomplete="off"></label>
+    <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+    <div class="prods" id="prods"></div>
+    <div class="nose"><svg class="big"><use href="#i-camera"/></svg><div><b>¿No sabes cuál es?</b><span>Elige el más parecido por la foto y en el paso 2 nos mandas una foto de tu pieza. Un asesor lo confirma.</span></div><a class="btn btn-sec" id="waNo" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)"><svg><use href="#i-wa"/></svg>Preguntar por WhatsApp</a></div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="paso" data-paso="2" aria-label="Paso 2: tu carro">
+    <div class="pt"><span class="n">PASO 2</span><h2>¿Para qué carro es?</h2></div>
+    <div class="marcas-v" id="vm" role="group" aria-label="Marca"></div>
+    <div id="vl"></div><div id="va"></div>
+    <div class="compat" id="compat"></div>
+    <div class="extra">
+      <label class="foto" id="fotoBox"><svg><use href="#i-camera"/></svg><b>Sube una foto de la pieza o de la placa</b><small>Opcional · JPG o PNG, máximo 4 MB</small><input type="file" id="foto" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="fld" style="margin:0"><label class="sr" for="msg">¿Algo más?</label><textarea class="inp" id="msg" maxlength="500" placeholder="¿Algo más? Ej: lo necesito para mañana, suena al frenar…"></textarea></div>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="paso" data-paso="3" aria-label="Paso 3: tus datos">
+    <div class="pt"><span class="n">PASO 3</span><h2>¿A dónde te respondemos?</h2></div>
+    <div class="p3">
+      <div>
+        <div class="tipos" role="radiogroup" aria-label="Eres">
+          <button type="button" class="tp" data-tipo="Particular" aria-pressed="true"><span class="ti"><svg><use href="#i-car"/></svg></span><span><b>Soy particular</b><small>Es para mi carro</small></span></button>
+          <button type="button" class="tp" data-tipo="Taller" aria-pressed="false"><span class="ti"><svg><use href="#i-tool"/></svg></span><span><b>Soy taller</b><small>Precio especial para talleres</small></span></button>
+        </div>
+        <form class="datos" id="f" novalidate>
+          <div class="f2">
+            <div class="fld"><label for="nom">Tu nombre o el del taller</label><div class="ii"><svg><use href="#i-user"/></svg><input class="inp" id="nom" autocomplete="name" maxlength="80"></div><span class="msg"></span></div>
+            <div class="fld"><label for="tel">Celular (WhatsApp)</label><div class="ii"><svg><use href="#i-phone"/></svg><input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="300 123 4567"></div><span class="msg"></span></div>
+          </div>
+          <button type="button" class="mas" id="masMail"><svg width="16" height="16"><use href="#i-mail"/></svg>Agregar correo para recibir la cotización (opcional)</button>
+          <div class="fld" id="mailBox" hidden><label for="mail">Correo</label><div class="ii"><svg><use href="#i-mail"/></svg><input class="inp" id="mail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="tu@correo.com"></div><span class="msg"></span></div>
+          <div class="legal">
+            <label class="chk"><input type="checkbox" id="aut"> <span>Autorizo el uso de mis datos para responder esta cotización, según la <a class="link" href="/politicas#datos" target="_blank">política de datos</a> (Ley 1581 de 2012).</span></label>
+            <label class="chk"><input type="checkbox" id="rec"> <span>Pueden enviarme máximo 2 recordatorios sobre esta cotización. Opcional.</span></label>
+          </div>
+          <div class="alerta" id="m" style="margin-top:12px"></div>
+        </form>
+      </div>
+      <aside class="res" id="resumen" aria-label="Resumen"></aside>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="paso" data-paso="4" aria-live="polite"><div class="fin" id="fin"></div></section>
+</main>
+
+<div class="barra-n" id="barra"><div class="wrap">
+  <button type="button" class="atras" id="atras" hidden>← Atrás</button>
+  <div class="info" id="info"></div>
+  <button type="button" class="btn btn-amar" id="sig">Siguiente<svg class="fl"><use href="#i-arrow"/></svg></button>
+</div></div>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+iniciar({ activo: 'cotizar' });
+$('#waNo').href = waLink('Hola, necesito cotizar un repuesto y no sé cuál es. Te envío foto.');
+const qs = new URLSearchParams(location.search);
+let CAT = [], VEH = {}, paso = 1, cat = '', SEL = [], tipo = 'Particular', veh = { marca: '', linea: '', anio: '' }, fotoFile = null;
+const P = sku => CAT.find(p => p.sku === sku);
+const ic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+
+/* ---------- navegación entre pasos ---------- */
+function ir(n, atras = false) {
+  if (n === 2 && !SEL.length) { toast('Elige al menos un repuesto'); return; }
+  paso = n;
+  $$('.paso').forEach(s => { const on = +s.dataset.paso === n; s.classList.toggle('on', on); s.classList.toggle('atras', on && atras); });
+  $$('#pasos li[data-p]').forEach(li => { const p = +li.dataset.p; li.classList.toggle('on', p === n); li.classList.toggle('ok', p < n); });
+  $$('#pasos .ln').forEach((l, i) => l.classList.toggle('ok', n > i + 1));
+  $('#atras').hidden = n === 1 || n === 4;
+  $('#barra').classList.toggle('on', n < 4 && (n > 1 || SEL.length > 0)); document.body.classList.toggle('bn', $('#barra').classList.contains('on'));
+  if (n === 2) pintarVeh();
+  if (n === 3) pintarResumen();
+  barra();
+  const top = $('.cz-h').getBoundingClientRect().top + scrollY - 90;
+  if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+}
+function barra() {
+  const n = SEL.reduce((a, s) => a + s.cantidad, 0), tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0);
+  const txt = { 1: [`${SEL.length} ${SEL.length === 1 ? 'repuesto elegido' : 'repuestos elegidos'}`, `${n} ${n === 1 ? 'unidad' : 'unidades'} · desde ${money(tot)}`],
+    2: [veh.marca ? [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ') : 'Elige tu carro', veh.marca ? 'Puedes seguir aunque no sepas el año' : 'O sigue sin elegir: el asesor te pregunta'],
+    3: ['Último paso', 'Revisa y envía'] }[paso] || ['', ''];
+  $('#info').innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>`;
+  $('#sig').innerHTML = paso === 3 ? `${ic('i-check')}Enviar y ver mi precio` : `Siguiente${'<svg class="fl"><use href="#i-arrow"/></svg>'}`;
+  $('#barra').classList.toggle('on', paso < 4 && (paso > 1 || SEL.length > 0)); document.body.classList.toggle('bn', $('#barra').classList.contains('on'));
+}
+$('#sig').onclick = () => paso < 3 ? ir(paso + 1) : enviar();
+$('#atras').onclick = () => ir(paso - 1, true);
+
+/* ---------- paso 1 ---------- */
+function pintarCats() {
+  const cs = ordenCats(CAT.map(p => p.categoria));
+  $('#cats').innerHTML = `<button type="button" data-c="" aria-pressed="${!cat}">${ic('p-todo')}Todos</button>` + cs.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${cat === c}">${ic(ICO_CAT[c] || 'i-box')}${esc(c)}</button>`).join('');
+}
+function pintarProds() {
+  const q = $('#q').value.trim().toLowerCase();
+  const l = CAT.filter(p => (!cat || p.categoria === cat) && (!q || coincide(p, q)));
+  $('#prods').innerHTML = l.length ? l.map((p, i) => { const s = SEL.find(x => x.sku === p.sku); return `<div class="pc ${s ? 'sel' : ''}" style="--i:${i}" data-sku="${p.sku}" role="button" tabindex="0" aria-pressed="${!!s}" aria-label="${esc(p.producto)}">
+      <div class="ph"><img src="${fotoP(p, 400)}" alt="" loading="lazy"><span class="ck">${ic('i-check')}</span><span class="st ${p.existencias ? '' : 'no'}"><i></i>${p.existencias ? 'En bodega' : 'Bajo pedido'}</span></div>
+      <div class="bd"><small>${esc(p.marca)}</small><b>${esc(p.producto)}</b><span class="pr">${money(precioVigente(p))}</span>
+      <span class="qty" data-noclick><button type="button" data-q="-1" aria-label="Quitar uno">−</button><span>${s ? s.cantidad : 1}</span><button type="button" data-q="1" aria-label="Agregar uno">+</button></span>
+      <small class="av-st" ${s && s.cantidad > p.existencias ? '' : 'hidden'}>Hay ${p.existencias} en bodega: un asesor te cotiza el resto</small></div></div>`; }).join('')
+    : `<div class="vacio-b"><b>No encontramos "${esc(q)}"</b><p style="color:var(--acero)">Prueba con otra palabra o pregúntanos por WhatsApp.</p></div>`;
+}
+$('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; pintarCats(); pintarProds(); };
+let qT; $('#q').oninput = () => { clearTimeout(qT); qT = setTimeout(pintarProds, 120); };
+function alternar(sku) {
+  const i = SEL.findIndex(s => s.sku === sku);
+  if (i >= 0) SEL.splice(i, 1); else { if (SEL.length >= 5) { toast('Máximo 5 repuestos por cotización'); return; } SEL.push({ sku, cantidad: 1 }); }
+  const card = $(`.pc[data-sku="${sku}"]`); card.classList.toggle('sel', i < 0); card.setAttribute('aria-pressed', i < 0); card.querySelector('.qty span').textContent = 1;
+  barra();
+}
+$('#prods').addEventListener('click', e => {
+  const q = e.target.closest('[data-q]'), card = e.target.closest('.pc'); if (!card) return;
+  if (q) { const s = SEL.find(x => x.sku === card.dataset.sku); if (!s) return; s.cantidad = Math.max(1, Math.min(50, s.cantidad + +q.dataset.q)); card.querySelector('.qty span').textContent = s.cantidad; card.querySelector('.av-st').hidden = s.cantidad <= P(s.sku).existencias; barra(); return; }
+  if (e.target.closest('[data-noclick]')) return;
+  alternar(card.dataset.sku);
+});
+$('#prods').addEventListener('keydown', e => { const c = e.target.closest('.pc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(c.dataset.sku); } });
+
+/* ---------- paso 2 ---------- */
+function pintarVeh() {
+  $('#vm').innerHTML = Object.keys(VEH).map(m => `<button type="button" class="mv" data-m="${esc(m)}" aria-pressed="${veh.marca === m}">${ic('i-car')}${esc(m)}</button>`).join('')
+    + `<button type="button" class="mv" data-m="" aria-pressed="${veh.marca === '' && veh.saltar ? 'true' : 'false'}">${ic('p-help')}Otro / no sé</button>`;
+  const ls = VEH[veh.marca] || [];
+  $('#vl').innerHTML = ls.length ? `<span class="sub-t">Línea</span><div class="chips">${ls.map((l, i) => `<button type="button" style="--i:${i}" data-l="${esc(l.linea)}" aria-pressed="${veh.linea === l.linea}">${esc(l.linea)}</button>`).join('')}</div>` : '';
+  const li = ls.find(l => l.linea === veh.linea);
+  $('#va').innerHTML = li && li.anios.length ? `<span class="sub-t">Año</span><div class="chips">${li.anios.map((a, i) => `<button type="button" style="--i:${i}" data-a="${a}" aria-pressed="${String(veh.anio) === String(a)}">${a}</button>`).join('')}</div>` : '';
+  // ¿le sirve?
+  $('#compat').innerHTML = veh.marca ? `<span class="sub-t" style="margin:0">¿Le sirve a tu carro?</span>` + SEL.map(s => { const p = P(s.sku); const sirve = encaja(p);
+    return `<div class="cp"><img src="${fotoP(p, 120)}" alt=""><span>${esc(p.producto)}</span>${sirve === true ? `<span class="ok">${ic('i-check')}Le sirve</span>` : `<span class="duda">${ic('p-help')}${sirve === false ? 'No aparece para tu carro' : 'El asesor lo confirma'}</span>`}</div>`; }).join('') : '';
+  barra();
+}
+function encaja(p) {
+  if (!p.compatibilidad.length) return null;
+  const c = p.compatibilidad.filter(c => c.marca === veh.marca && (!veh.linea || c.linea === veh.linea));
+  if (!c.length) return false;
+  if (!veh.anio) return true;
+  return c.some(x => !x.anio_desde || (x.anio_desde <= +veh.anio && +veh.anio <= x.anio_hasta)) ? true : false;
+}
+$('#vm').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; veh = { marca: b.dataset.m, linea: '', anio: '', saltar: !b.dataset.m }; pintarVeh(); };
+$('#vl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; veh.linea = b.dataset.l; veh.anio = ''; pintarVeh(); };
+$('#va').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; veh.anio = b.dataset.a; pintarVeh(); };
+// foto con vista previa y arrastrar
+function ponerFoto(f) {
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast('La foto debe ser JPG, PNG o WEBP'); return; }
+  if (f.size > 4 * 1024 * 1024) { toast('La foto pesa más de 4 MB. Elige otra.'); return; }
+  fotoFile = f; const u = URL.createObjectURL(f);
+  $('#fotoBox').querySelectorAll('.pv,.quitar').forEach(x => x.remove());
+  $('#fotoBox').insertAdjacentHTML('beforeend', `<img class="pv" src="${u}" alt="Tu foto"><button type="button" class="quitar">Quitar</button>`);
+}
+$('#foto').onchange = e => ponerFoto(e.target.files[0]);
+$('#fotoBox').addEventListener('click', e => { if (e.target.closest('.quitar')) { e.preventDefault(); fotoFile = null; $('#foto').value = ''; $('#fotoBox').querySelectorAll('.pv,.quitar').forEach(x => x.remove()); } });
+['dragenter', 'dragover'].forEach(ev => $('#fotoBox').addEventListener(ev, e => { e.preventDefault(); $('#fotoBox').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => $('#fotoBox').addEventListener(ev, e => { e.preventDefault(); $('#fotoBox').classList.remove('drag'); if (ev === 'drop') ponerFoto(e.dataTransfer.files[0]); }));
+
+/* ---------- paso 3 ---------- */
+$$('.tp').forEach(b => b.onclick = () => { tipo = b.dataset.tipo; $$('.tp').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarResumen(); });
+$('#masMail').onclick = () => { $('#mailBox').hidden = false; $('#masMail').hidden = true; $('#mail').focus(); };
+function pintarResumen() {
+  const tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0), vt = [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ');
+  $('#resumen').innerHTML = `<h3>${ic('i-doc')}Tu cotización</h3><ul>${SEL.map(s => { const p = P(s.sku); return `<li><img src="${fotoP(p, 120)}" alt=""><div>${esc(p.producto)}<small>${p.existencias >= s.cantidad ? 'En bodega · precio al instante' : 'Bajo pedido · te responde un asesor'}</small></div><span class="m">× ${s.cantidad}</span></li>`; }).join('')}</ul>
+    ${vt ? `<div class="veh">${ic('i-car')}${esc(vt)}</div>` : ''}${fotoFile ? `<div class="veh">${ic('i-camera')}Con foto adjunta</div>` : ''}
+    <div class="tot"><small>${tipo === 'Taller' ? 'Precio público de referencia' : 'Precio de referencia'}</small><b>${money(tot)}</b><small>${tipo === 'Taller' ? 'Tu precio de taller se calcula al enviar.' : 'El precio final se confirma al enviar.'}</small></div>`;
+}
+const vf = (id, msg) => { const f = $(id).closest('.fld'); f.classList.toggle('err', !!msg); f.querySelector('.msg').textContent = msg || ''; return !msg; };
+const telN = () => $('#tel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+const chk = {
+  nom: () => vf('#nom', $('#nom').value.trim().length < 2 ? 'Escribe tu nombre' : ''),
+  tel: () => vf('#tel', /^3\d{9}$/.test(telN()) ? '' : 'Debe tener 10 dígitos y empezar por 3'),
+  mail: () => vf('#mail', !$('#mail').value.trim() || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('#mail').value.trim()) ? '' : 'Revisa el correo')
+};
+$('#nom').onblur = chk.nom; $('#tel').onblur = chk.tel; $('#mail').onblur = chk.mail;
+$('#f').onsubmit = e => { e.preventDefault(); enviar(); };
+
+async function enviar() {
+  const m = $('#m'); m.className = 'alerta a-err'; m.textContent = '';
+  if (!Object.values(chk).map(f => f()).every(Boolean)) { m.textContent = 'Revisa los campos marcados en rojo.'; $('.fld.err .inp')?.focus(); return; }
+  if (!$('#aut').checked) { m.textContent = 'Necesitamos tu autorización para responderte.'; return; }
+  const b = $('#sig'); b.disabled = true; b.innerHTML = 'Calculando tu precio…';
+  const vt = [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ');
+  try {
+    const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify({ nombre: $('#nom').value.trim(), tipo_cliente: tipo, telefono: telN(), correo: $('#mail').value.trim() || null, canal: 'Web', campana: CAMPANA, vehiculo: vt || null, mensaje: $('#msg').value.trim() || null, items: SEL.map(s => ({ sku: s.sku, cantidad: s.cantidad })), acepta_datos: true, acepta_seguimiento: $('#rec').checked }) });
+    let fotoMsg = '';
+    if (fotoFile) { const fd = new FormData(); fd.append('tel4', r.telefono_final); fd.append('foto', fotoFile); try { await api(`/api/solicitudes/${r.codigo}/foto`, { method: 'POST', body: fd }); fotoMsg = `<p class="alerta a-ok" style="margin-top:12px">${'Recibimos tu foto. El asesor la revisa con tu solicitud.'}</p>`; } catch (err) { fotoMsg = `<p class="alerta a-err" style="margin-top:12px">No pudimos subir la foto: ${esc(err.message)}. Envíala por WhatsApp con tu código.</p>`; } }
+    try { sessionStorage.setItem('cs-cot', JSON.stringify({ codigo: r.codigo, tel4: r.telefono_final })); sessionStorage.setItem('cs-datos', JSON.stringify({ ...JSON.parse(sessionStorage.getItem('cs-datos') || '{}'), nombre: $('#nom').value.trim(), telefono: telN(), correo: $('#mail').value.trim() || undefined, tipo })); } catch {}
+    if (qs.get('desde') === 'carrito') Carrito.vaciar();
+    const auto = r.cotizaciones.filter(c => c.tipo === 'automatica'), tot = auto.reduce((a, c) => a + c.total, 0);
+    $('#fin').innerHTML = `<svg class="chk-a" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg>
+      <h2>${auto.length === r.cotizaciones.length ? '¡Listo! Ya tienes tu precio' : '¡Listo! Recibimos tu solicitud'}</h2>
+      <div class="codigo"><small>TU CÓDIGO DE CONSULTA</small><b>${esc(r.codigo)}</b><small>+ últimos 4 de tu celular · ${esc(r.telefono_final)}</small></div>
+      <div class="items-r">${r.cotizaciones.map((c, i) => { const p = P(c.sku); return `<div class="ir" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>${c.tipo === 'automatica'
+        ? `<span class="pr">${money(c.total)}</span><small>${money(c.precio_unitario)} c/u · ${esc(c.regla)} · garantía ${c.garantia_meses} meses · vigente hasta ${esc(c.vigencia_hasta.slice(0, 16))}</small></div><span class="eq si">Precio listo</span>`
+        : `<small>No hay suficientes unidades en bodega. Un asesor te escribe con alternativa y tiempo de llegada en menos de 1 hora.</small></div><span class="eq no">Asesor en camino</span>`}</div>`; }).join('')}</div>
+      ${fotoMsg}
+      <div class="acc-f">${auto.length ? `<a class="btn btn-amar" href="/pagar?cotizacion=${r.codigo}">${ic('i-lock')}Pagar ${money(tot)}</a>` : ''}
+        <a class="btn btn-sec" href="/seguimiento?cotizacion=${r.codigo}">${ic('i-truck')}Ver el estado</a>
+        <a class="btn btn-sec" href="${waLink(`Hola, acabo de pedir la cotización ${r.codigo}`)}" target="_blank" rel="noopener">${ic('i-wa')}Escribir por WhatsApp</a></div>`;
+    ir(4);
+  } catch (err) { m.textContent = err.message; b.disabled = false; barra(); }
+  b.disabled = false;
+}
+
+/* ---------- arranque ---------- */
+Promise.all([catalogo(), vehiculos()]).then(([c, v]) => {
+  CAT = c; VEH = v;
+  if (qs.get('desde') === 'carrito') SEL = Carrito.items().slice(0, 5).map(i => ({ sku: i.sku, cantidad: i.cantidad })).filter(s => P(s.sku));
+  else if (qs.get('sku') && P(qs.get('sku'))) SEL = [{ sku: qs.get('sku'), cantidad: 1 }];
+  pintarCats(); pintarProds();
+  try { const d = JSON.parse(sessionStorage.getItem('cs-datos') || '{}'); if (d.nombre) $('#nom').value = d.nombre; if (d.telefono) $('#tel').value = d.telefono; if (d.correo) { $('#mail').value = d.correo; $('#mailBox').hidden = false; $('#masMail').hidden = true; } if (d.tipo === 'Taller') $('.tp[data-tipo=Taller]').click(); } catch {}
+  ir(SEL.length ? 2 : 1);
+}).catch(e => { $('#prods').innerHTML = `<div class="vacio-b"><b>No pudimos cargar los repuestos</b><p>${esc(e.message)}</p></div>`; ir(1); });
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="p-todo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="p-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></symbol>
+</svg>
+</body>
+</html>

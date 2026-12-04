@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos · Carsystem</title>
+<meta name="description" content="Videos de Carsystem sobre repuestos, instalación y mantenimiento.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.pr-w{padding:48px 0 80px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+.pr-ico{width:72px;height:72px;border-radius:20px;background:var(--noche);color:var(--azafran);display:grid;place-items:center;margin-bottom:22px;animation:flota 4s ease-in-out infinite}
+.pr-ico svg{width:34px;height:34px}
+@keyframes flota{50%{transform:translateY(-8px) rotate(-4deg)}}
+.pr-w h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.pr-w p.l{font-size:18px;color:var(--pizarra);margin:14px 0 24px;max-width:48ch}
+.pr-acc{display:flex;gap:10px;flex-wrap:wrap}
+.pr-c{background:var(--blanco);border-radius:16px;padding:26px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 8px 24px rgba(40,30,20,.06)}
+.pr-c h3{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--petroleo);margin-bottom:14px}
+.pr-c ul{list-style:none;display:grid;gap:14px}
+.pr-c li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--pizarra)}
+.pr-c li svg{width:20px;height:20px;color:#A8730F;flex:0 0 auto;margin-top:1px}
+.pr-c li b{color:var(--noche);display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;background:var(--blanco);border-radius:20px;padding:6px 12px;color:var(--acero);margin-bottom:16px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--azafran);animation:pul2 1.6s infinite}
+@keyframes pul2{50%{opacity:.3}}
+@media (max-width:860px){.pr-w{grid-template-columns:1fr;gap:28px;padding-top:32px}}
+@media (prefers-reduced-motion:reduce){.pr-ico,.pill i{animation:none}}
+</style>
+</head>
+<body>
+<div data-header></div>
+<div class="page-top"><div class="wrap ttl"><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Videos</span></nav><h1>Videos</h1></div></div>
+<main class="wrap pr-w">
+  <section class="rv">
+    <span class="pill"><i></i>Próximamente</span>
+    <div class="pr-ico"><svg><use href="#i-play"/></svg></div>
+    <h2>Muy pronto, videos en nuestro canal</h2>
+    <p class="l">Vamos a mostrar los repuestos en detalle y cómo saber si le sirven a tu carro.</p>
+    <div class="pr-acc"><a class="btn btn-amar" id="yt" target="_blank" rel="noopener"><svg><use href="#i-yt"/></svg>Ir a YouTube</a><a class="btn btn-sec" href="/tienda">Ver la tienda</a></div>
+  </section>
+  <aside class="pr-c rv"><h3>Lo que vas a encontrar</h3><ul><li><svg><use href="#i-check"/></svg><span><b>Repuestos en detalle</b>Cómo se ven y cómo identificarlos.</span></li><li><svg><use href="#i-check"/></svg><span><b>¿Le sirve a mi carro?</b>Cómo leer la compatibilidad.</span></li><li><svg><use href="#i-check"/></svg><span><b>Consejos rápidos</b>Señales de que algo necesita cambio.</span></li></ul></aside>
+</main>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+iniciar();
+const y = (CS.redes || {}).youtube; if (y) $('#yt').href = y; else { $('#yt').removeAttribute('target'); $('#yt').href = '#'; $('#yt').onclick = e => { e.preventDefault(); toast('El canal de YouTube estará disponible pronto.'); }; }
+</script>
+</body>
+</html>

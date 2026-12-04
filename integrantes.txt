@@ -1,0 +1,12 @@
+Mesa: [carsystem-mesa-XXX]
+URL del MVP: [URL PÚBLICA o "local: iniciar.bat / iniciar.sh"]
+URL de la API: [URL]/api/docs
+Repositorio: [URL DE GITHUB]
+
+Integrantes y aportes
+| Integrante | Disciplina | Aporte principal | Commits / archivos |
+|---|---|---|---|
+| Erick Sebastián Niño Sierra | IA y automatización de procesos | API, base de datos, web, seguridad, despliegue | app/, web/, docs/ |
+| [NOMBRE] | [DISCIPLINA] | [APORTE] | [ARCHIVOS] |
+
+Los usuarios de prueba se entregan en el formulario docente, no en este repositorio.

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra estilo taller · Carsystem</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+/* ---------- interruptor ---------- */
+.sw-bar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #E4DFD8;box-shadow:0 6px 20px rgba(40,30,20,.06)}
+.sw-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.sw-bar b{font-size:15px}.sw-bar small{display:block;color:var(--acero);font-size:13px}
+.seg{display:inline-flex;background:#ECE8E2;border-radius:30px;padding:4px;position:relative}
+.seg button{position:relative;z-index:1;min-height:42px;padding:0 22px;border-radius:26px;font-weight:700;font-size:14px;color:var(--acero);transition:color .3s}
+.seg button[aria-pressed=true]{color:var(--blanco)}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:26px;background:var(--noche);transition:transform .45s var(--ease)}
+body.rudo .seg i{transform:translateX(100%)}
+.tag-m{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--petroleo);display:block;margin:34px 0 10px}
+
+/* ---------- base (estilo actual) ---------- */
+.m-hd{background:var(--noche);border-radius:14px 14px 0 0}
+.m-hd .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px}
+.m-hd svg.lg{height:40px;width:auto}
+.m-hd nav{display:flex;gap:18px;color:#D5E0E6;font-size:14px;font-weight:500}
+.m-hd .cta{background:var(--cian);color:var(--noche);font-weight:700;border-radius:8px;padding:10px 16px;font-size:14px}
+.m-hero{position:relative;min-height:440px;display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;border-radius:0 0 14px 14px;isolation:isolate}
+.m-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.m-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,26,34,.82),rgba(13,26,34,.9))}
+.m-hero .t{max-width:760px;padding:40px 20px}
+.m-hero .eb{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--cian);text-transform:uppercase}
+.m-hero h1{font-size:clamp(34px,5vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:14px 0}
+.m-hero h1 em{font-style:normal;color:var(--cian)}
+.m-hero p{color:#C9D6DD;font-size:17px;margin-bottom:22px}
+.m-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.m-b{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:10px;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
+.m-b svg{width:18px;height:18px}
+.m-b.p{background:var(--azafran);color:var(--noche)}
+.m-b.s{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.m-b:hover{transform:translateY(-2px)}
+
+.m-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.m-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:transform .3s var(--ease)}
+.m-card:hover{transform:translateY(-4px)}
+.m-card .ph{aspect-ratio:4/5;position:relative;overflow:hidden;background:var(--niebla)}
+.m-card img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease),filter .4s}
+.m-card:hover img{transform:scale(1.05)}
+.m-card .et{position:absolute;top:12px;left:12px;background:rgba(13,26,34,.88);color:#fff;font-family:var(--mono);font-size:12px;padding:4px 9px;border-radius:3px;display:inline-flex;gap:5px;align-items:center}
+.m-card .et svg{width:13px;height:13px;color:var(--azafran)}
+.m-card .bd{padding:14px 16px 16px}
+.m-card .br{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--acero);text-transform:uppercase}
+.m-card h3{font-size:16px;font-weight:600;margin:4px 0 10px}
+.m-card .pr{font-family:var(--mono);font-size:20px;font-weight:500}
+.m-card .ref{display:none}
+
+.m-ban{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#0A5A63,#0E7480 55%,#13909C);color:#fff;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;min-height:340px;isolation:isolate}
+.m-ban .t{padding:40px;align-self:center}
+.m-ban .eb{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--azafran);text-transform:uppercase}
+.m-ban h2{font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:12px 0}
+.m-ban h2 em{font-style:normal;color:var(--azafran)}
+.m-ban p{color:rgba(255,255,255,.88);margin-bottom:20px;max-width:44ch}
+.m-ban img{max-height:320px;width:auto;justify-self:center;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+
+.m-pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.m-paso{background:var(--noche);color:#fff;border-radius:12px;padding:24px;position:relative;overflow:hidden}
+.m-paso .n{font-family:var(--mono);font-size:12px;color:var(--azafran);letter-spacing:.12em}
+.m-paso .ic{width:46px;height:46px;border-radius:12px;background:rgba(92,220,234,.12);color:var(--cian);display:grid;place-items:center;margin:14px 0}
+.m-paso .ic svg{width:22px;height:22px}
+.m-paso h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.m-paso p{color:#A9B8C1;font-size:14px}
+.m-paso .big{display:none}
+
+.m-foot{background:var(--noche);color:#fff;border-radius:14px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:60px;position:relative;overflow:hidden}
+.m-foot h2{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05;max-width:20ch}
+.hz{display:none}
+
+/* ================= ESTILO TALLER ================= */
+body.rudo{background:#E9E6E1}
+/* títulos condensados, pesados, en mayúsculas */
+body.rudo .m-hero h1,body.rudo .m-ban h2,body.rudo .m-paso h3,body.rudo .m-foot h2,body.rudo .m-card h3{font-stretch:68%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.92}
+body.rudo .m-hero h1{font-size:clamp(46px,7vw,92px)}
+body.rudo .m-ban h2{font-size:clamp(40px,5.4vw,72px)}
+body.rudo .m-foot h2{font-size:clamp(34px,4.4vw,58px);max-width:16ch}
+body.rudo .m-paso h3{font-size:26px}
+body.rudo .m-card h3{font-size:21px;line-height:1}
+/* grano / suciedad (SVG generado por código, no es imagen de IA) */
+body.rudo .grano{position:relative}
+body.rudo .grano::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* lámina antideslizante */
+body.rudo .lamina{background-color:#151F26;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 3px,transparent 3px 16px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 3px,transparent 3px 16px)}
+/* cinta de precaución */
+body.rudo .hz{display:block;height:12px;background:repeating-linear-gradient(-45deg,var(--azafran) 0 16px,#141414 16px 32px)}
+/* encabezado */
+body.rudo .m-hd{border-radius:0}
+body.rudo .m-hd nav{text-transform:uppercase;font-stretch:75%;font-weight:800;letter-spacing:.06em;font-size:15px}
+body.rudo .m-hd .cta{border-radius:0;background:var(--azafran);text-transform:uppercase;font-stretch:75%;font-weight:900;letter-spacing:.04em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+/* hero */
+body.rudo .m-hero{border-radius:0;min-height:520px;text-align:left;place-items:center start;clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+body.rudo .m-hero .t{max-width:none;padding:60px 6%}
+body.rudo .m-hero>img{filter:grayscale(.45) contrast(1.25) brightness(.75) sepia(.15)}
+body.rudo .m-hero::before{background:linear-gradient(90deg,rgba(10,14,16,.95) 30%,rgba(10,14,16,.55))}
+body.rudo .m-hero h1 em{color:var(--azafran)}
+body.rudo .m-hero .eb{color:var(--azafran);border:1.5px dashed rgba(240,168,48,.6);padding:5px 10px;display:inline-block}
+body.rudo .m-btns{justify-content:flex-start}
+body.rudo .m-b{border-radius:0;text-transform:uppercase;font-stretch:75%;font-weight:900;letter-spacing:.05em;font-size:17px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+body.rudo .m-b.s{border:0;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+/* tarjetas */
+body.rudo .m-card{border-radius:0;box-shadow:none;border:2px solid #1A2A34;border-top:6px solid var(--azafran)}
+body.rudo .m-card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:8px 8px 0 #1A2A34}
+body.rudo .m-card img{filter:contrast(1.15) saturate(.8)}
+body.rudo .m-card .et{background:repeating-linear-gradient(-45deg,var(--azafran) 0 8px,#F5B94E 8px 16px);color:var(--noche);font-weight:700;border-radius:0;transform:rotate(-3deg);box-shadow:0 2px 0 rgba(0,0,0,.25);text-transform:uppercase}
+body.rudo .m-card .et svg{color:var(--noche)}
+body.rudo .m-card .ref{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;border:1.5px dashed #1A2A34;padding:2px 7px;margin-bottom:8px}
+body.rudo .m-card .br{display:none}
+body.rudo .m-card .pr{font-size:24px;font-weight:600}
+/* banner */
+body.rudo .m-ban{border-radius:0;background:#151F26;clip-path:polygon(0 4%,100% 0,100% 96%,0 100%)}
+body.rudo .m-ban::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 45% 80% at 78% 75%,rgba(240,168,48,.22),transparent 70%)}
+body.rudo .m-ban .eb{color:var(--cian)}
+/* pasos */
+body.rudo .m-paso{border-radius:0;border-left:6px solid var(--azafran)}
+body.rudo .m-paso .big{display:block;position:absolute;right:-6px;bottom:-30px;font-size:150px;font-weight:900;font-stretch:62%;line-height:1;color:rgba(255,255,255,.05)}
+body.rudo .m-paso .ic{border-radius:0;background:var(--azafran);color:var(--noche)}
+body.rudo .m-paso .n{border-bottom:1.5px dashed rgba(240,168,48,.5);padding-bottom:6px;display:inline-block}
+/* pie */
+body.rudo .m-foot{border-radius:0;padding-top:52px}
+body.rudo .m-foot .hz{position:absolute;top:0;left:0;right:0}
+/* transición suave al cambiar */
+.m-hero,.m-card,.m-ban,.m-paso,.m-foot,.m-hd,.m-b{transition:border-radius .4s,clip-path .5s var(--ease),background .4s,box-shadow .3s,transform .3s var(--ease)}
+@media (max-width:860px){.m-cards,.m-pasos{grid-template-columns:1fr}.m-ban{grid-template-columns:1fr}.m-ban img{max-height:240px}.m-hd nav{display:none}.m-ban .t{padding:28px}}
+@media (min-width:600px) and (max-width:860px){.m-cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="sw-bar"><div class="wrap">
+  <div><b>Muestra de estilo</b><small>Cambia entre el diseño actual y la versión "taller" para comparar.</small></div>
+  <div class="seg" role="group" aria-label="Estilo"><i aria-hidden="true"></i><button id="bA" aria-pressed="true">Actual</button><button id="bT" aria-pressed="false">Taller</button></div>
+</div></div>
+<main class="wrap">
+  <span class="tag-m">Encabezado y hero</span>
+  <header class="m-hd lamina"><div class="in"><span id="lg"></span><nav><span>Tienda</span><span>Cotizar</span><span>Mi pedido</span><span>Nosotros</span><span>Ayuda</span></nav><span class="cta">Cotizar →</span></div></header>
+  <div class="hz" aria-hidden="true"></div>
+  <section class="m-hero grano"><img src="https://images.unsplash.com/photo-1613214150384-14921ff659b2?auto=format&fit=crop&w=1800&q=70" alt="">
+    <div class="t"><span class="eb">Frenos · Motor · Suspensión · Eléctrico</span><h1>El repuesto exacto para tu <em>Chevrolet</em></h1><p>Con precio en segundos. Si está en bodega, compras ya.</p>
+      <div class="m-btns"><a class="m-b p" href="#"><svg><use href="#i-search"/></svg>Buscar repuesto</a><a class="m-b s" href="#">Pedir cotización</a></div></div></section>
+
+  <span class="tag-m">Tarjetas de producto</span>
+  <div class="m-cards" id="cards"></div>
+
+  <span class="tag-m">Banner</span>
+  <section class="m-ban grano"><div class="t"><span class="eb">Te ayudamos</span><h2>¿No sabes la <em>referencia?</em></h2><p>Súbenos una foto de la pieza o de la placa y un asesor te dice cuál es y cuánto vale.</p><a class="m-b p" href="#"><svg><use href="#i-camera"/></svg>Cotizar con foto</a></div><img src="/assets/tecnico.webp" alt="Técnico sonriendo"></section>
+
+  <span class="tag-m">Pasos</span>
+  <div class="m-pasos">
+    <div class="m-paso lamina grano"><span class="big">01</span><span class="n">PASO 01</span><span class="ic"><svg><use href="#i-car"/></svg></span><h3>Elige tu vehículo</h3><p>Marca, línea y año.</p></div>
+    <div class="m-paso lamina grano"><span class="big">02</span><span class="n">PASO 02</span><span class="ic"><svg><use href="#i-lock"/></svg></span><h3>Paga como prefieras</h3><p>PSE, Nequi o tarjeta.</p></div>
+    <div class="m-paso lamina grano"><span class="big">03</span><span class="n">PASO 03</span><span class="ic"><svg><use href="#i-truck"/></svg></span><h3>Recíbelo o recógelo</h3><p>Rutas 10:00 y 15:00.</p></div>
+  </div>
+
+  <span class="tag-m">Pie de página</span>
+  <section class="m-foot lamina grano"><div class="hz" aria-hidden="true"></div><h2>Tu repuesto, cotizado en menos de 1 hora</h2><a class="m-b p" href="#"><svg><use href="#i-wa"/></svg>Escríbenos</a></section>
+</main>
+<script src="/assets/comun.js"></script>
+<script>
+$('#lg').innerHTML = LOGO.abierto('dark').replace(/<text x="102"[\s\S]*?<\/text>/, '').replace('viewBox="0 0 400 120"', 'viewBox="0 4 400 92"').replace('y="64"', 'y="70"').replace('<svg', '<svg class="lg"');
+const modo = r => { document.body.classList.toggle('rudo', r); $('#bA').setAttribute('aria-pressed', !r); $('#bT').setAttribute('aria-pressed', r); };
+$('#bA').onclick = () => modo(false); $('#bT').onclick = () => modo(true);
+if (location.hash === '#taller') modo(true);
+catalogo().then(c => {
+  $('#cards').innerHTML = c.slice(0, 3).map(p => `<article class="m-card"><div class="ph"><img src="${fotoP(p, 600)}" alt="${esc(p.producto)}"><span class="et"><svg><use href="#i-star"/></svg>Oferta</span></div>
+    <div class="bd"><span class="ref">REF ${p.sku}</span><span class="br">${esc(p.marca)}</span><h3>${esc(p.producto)}</h3><span class="pr">${money(precioVigente(p))}</span></div></article>`).join('');
+});
+</script>
+</body>
+</html>

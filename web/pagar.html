@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagar · Carsystem</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:var(--niebla)}
+.co-h{background:var(--noche);color:var(--blanco)}
+.co-h .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.co-h .lg svg{height:42px;width:auto}
+.co-h .safe{font-family:var(--mono);font-size:12px;color:var(--cian);display:flex;gap:8px;align-items:center}
+.co-h .safe svg{width:15px;height:15px}
+.steps{display:flex;gap:10px;align-items:center;padding:20px 0;font-size:15px;font-weight:600;color:var(--acero);flex-wrap:wrap;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;background:var(--linea);color:var(--acero)}
+.steps .done{color:var(--noche)}.steps .done i{background:var(--petroleo);color:var(--blanco)}
+.steps .cur{color:var(--noche)}.steps .cur i{background:var(--noche);color:var(--blanco)}
+.steps .sep{width:28px;height:1px;background:var(--linea)}
+.co{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start;padding-bottom:60px}
+.box{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:22px}
+.box h2{font-size:21px;font-weight:800;margin-bottom:14px}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.opt label{border:1.5px solid var(--linea);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:22px 1fr;gap:10px;cursor:pointer;background:var(--blanco)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--acero);margin-top:2px}
+.opt label:has(input:checked){border-color:var(--petroleo);box-shadow:inset 0 0 0 1px var(--petroleo)}
+.opt label:has(input:checked) .rd{border:6px solid var(--petroleo)}
+.opt label:has(input:focus-visible){outline:3px solid var(--azafran);outline-offset:2px}
+.opt b{display:block}.opt small{color:var(--acero);font-size:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tipo{display:flex;gap:8px;flex-wrap:wrap}
+.tipo label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--linea);border-radius:20px;padding:0 14px;min-height:42px;cursor:pointer;font-weight:600;font-size:14px}
+.tipo label:has(input:checked){border-color:var(--petroleo);color:var(--petroleo)}
+.tipo input{accent-color:var(--petroleo)}
+.line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+.line img{width:64px;height:64px;border-radius:4px;object-fit:cover;background:var(--niebla)}
+.line b{font-size:15px;display:block;line-height:1.25}
+.line small{font-family:var(--mono);font-size:12px;color:var(--acero)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px 0;font-size:15px}
+.sum .mono{text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--noche);padding-top:14px}
+.total .price{font-size:30px}
+.pay{width:100%;margin-top:16px;min-height:58px;font-size:17px}
+.methods{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.methods span{font-family:var(--mono);font-size:11px;border:1px solid var(--linea);border-radius:3px;padding:3px 8px;color:var(--acero)}
+.note{font-size:13px;color:var(--acero);text-align:center;margin-top:10px}
+.help{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:14px}
+.help svg{width:22px;height:22px;color:var(--wa)}
+.ok-big{text-align:center;padding:12px 0 6px}
+.ok-big .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;font-size:30px;font-weight:800}
+.ok-big h1{font-size:clamp(28px,4vw,38px);font-weight:800}
+.ok-big .num{font-family:var(--mono);font-size:22px;color:var(--petroleo);margin:6px 0}
+.acc{display:grid;gap:10px;margin-top:18px}
+@media (max-width:900px){.co{grid-template-columns:1fr}.co .resumen{order:-1}.opt,.f2{grid-template-columns:1fr}.steps{font-size:13px}}
+/* ===== diseño moderno del pago ===== */
+.steps{gap:0;padding:26px 0 22px;max-width:560px}
+.steps li[data-s]{flex-direction:column;gap:6px;font-size:13px;min-width:70px;text-align:center}
+.steps i{width:44px;height:44px;background:var(--blanco);border:1.5px solid var(--linea);transition:all .4s var(--ease)}
+.steps i svg{width:20px;height:20px}
+.steps .cur i{background:var(--noche);border-color:var(--noche);color:var(--azafran);box-shadow:0 0 0 6px rgba(13,26,34,.08)}
+.steps .done i{background:var(--petroleo);border-color:var(--petroleo)}
+.steps .sep{flex:1;width:auto;min-width:30px;height:3px;border-radius:2px;margin:0 6px 22px}
+.steps .done+.sep{background:var(--petroleo)}
+.box{border-radius:14px;padding:26px;box-shadow:0 1px 2px rgba(13,26,34,.04),0 10px 30px rgba(13,26,34,.05)}
+.sh{display:flex;align-items:center;gap:12px}
+.sh .si{width:38px;height:38px;border-radius:10px;background:var(--niebla);color:var(--petroleo);display:grid;place-items:center;flex:0 0 auto}
+.sh .si svg{width:20px;height:20px}
+.sh+.opt,.sh+.f2{margin-top:4px}
+form#f1 h2.sh:not(:first-child){margin-top:24px;padding-top:22px;border-top:1px solid var(--linea)}
+.opt label{position:relative;grid-template-columns:48px 1fr;align-items:center;padding:16px 44px 16px 16px;border-radius:12px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.opt label:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(13,26,34,.08)}
+.opt .oi{width:48px;height:48px;border-radius:12px;background:var(--niebla);color:var(--noche);display:grid;place-items:center;transition:background .3s,color .3s}
+.opt .oi svg{width:26px;height:26px}
+.opt label:has(input:checked) .oi{background:var(--noche);color:var(--azafran)}
+.opt label:has(input:checked){background:#F4FAFB}
+.opt .rd{position:absolute;top:12px;right:12px;margin:0;display:grid;place-items:center;width:22px;height:22px;transition:all .2s}
+.opt .rd svg{width:12px;height:12px;color:var(--blanco);opacity:0}
+.opt label:has(input:checked) .rd{border:0;background:var(--petroleo)}
+.opt label:has(input:checked) .rd svg{opacity:1}
+.ii{position:relative}
+.ii>svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:var(--acero);pointer-events:none;transition:color .2s}
+.ii .inp{padding-left:44px}
+.ii:focus-within>svg{color:var(--petroleo)}
+.fld.ok .ii>svg{color:var(--ok)}.fld.err .ii>svg{color:var(--error)}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipo label{border-radius:10px;justify-content:center;min-height:50px;gap:8px;transition:all .2s}
+.tipo label input{position:absolute;opacity:0;pointer-events:none}
+.tipo label svg{width:19px;height:19px}
+.tipo label:has(input:checked){background:var(--noche);border-color:var(--noche);color:var(--blanco)}
+.tipo label:has(input:checked) svg{color:var(--azafran)}
+.tipo label:has(input:focus-visible){outline:3px solid var(--azafran);outline-offset:2px}
+.legal{margin-top:20px;padding:14px 16px;border-radius:12px;background:var(--niebla);display:grid;gap:8px}
+.legal .chk{margin:0}
+.pay,#b1{min-height:60px;font-size:17px;border-radius:12px}
+.resumen{position:sticky;top:20px;padding:0;overflow:hidden}
+.resumen>h2{background:var(--noche);color:var(--blanco);margin:0;padding:18px 24px;display:flex;align-items:center;gap:10px}
+.resumen>h2 svg{width:22px;height:22px;color:var(--azafran)}
+.resumen>h2 .cnt{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:500;background:var(--azafran);color:var(--noche);border-radius:20px;padding:3px 10px}
+.resumen .rb{padding:8px 24px 22px}
+.line img{border-radius:10px}
+.r-trust{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linea);background:var(--niebla)}
+.r-trust li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;font-size:12px;font-weight:600;text-align:center;line-height:1.25;color:#3A4A55}
+.r-trust li+li{border-left:1px solid var(--linea)}
+.r-trust svg{width:22px;height:22px;color:var(--petroleo)}
+.methods span{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:5px 9px;background:var(--niebla);border:0;color:var(--noche)}
+.help{padding:12px 14px;border:1px dashed var(--linea);border-radius:12px}
+@media (max-width:900px){.resumen{position:static}.tipo{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-nowa>
+<header class="co-h"><div class="wrap"><a href="/" class="lg" aria-label="Volver a la tienda"></a><span class="safe"><svg><use href="#i-lock"/></svg>PAGO SEGURO CON WOMPI</span></div></header>
+<main class="wrap">
+  <ol class="steps" id="steps" aria-label="Pasos de la compra"><li data-s="1"><i>1</i>Datos</li><li class="sep" aria-hidden="true"></li><li data-s="2"><i>2</i>Pago</li><li class="sep" aria-hidden="true"></li><li data-s="3"><i>3</i>Listo</li></ol>
+  <div id="app"><div class="skel" style="height:420px"></div></div>
+</main>
+<script src="/assets/comun.js"></script>
+<script>
+$('.co-h .lg').innerHTML = LOGO.abierto('dark');
+const qs = new URLSearchParams(location.search);
+let CFG = null, ITEMS = [], COT = null, PED = null, TOKEN = null, ORIGEN = 'carrito';
+const SELLOS = `<ul class="r-trust"><li><svg><use href="#i-lock"/></svg>Pago seguro</li><li><svg><use href="#i-shield"/></svg>Garantía hasta 12 meses</li><li><svg><use href="#i-truck"/></svg>2 rutas al día</li></ul>`;
+const BTN1 = '<svg><use href="#i-lock"/></svg>Continuar al pago<svg class="fl"><use href="#i-arrow"/></svg>';
+const WA = `<div class="help"><svg><use href="#i-wa"/></svg><span>¿Prefieres que te atendamos? <a class="link" href="${waLink('Hola, necesito ayuda para terminar mi compra')}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></span></div>`;
+function paso(n) {
+  $$('#steps [data-s]').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'cur' : ''; li.querySelector('i').innerHTML = `<svg><use href="#${s < n ? 'i-check' : ['', 'i-user', 'i-card', 'i-box'][s]}"/></svg>`; if (s === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+const error = (msg, extra = '') => { $('#app').innerHTML = `<div class="box" style="max-width:640px;margin:0 auto"><h2>No pudimos continuar</h2><p class="alerta a-err">${esc(msg)}</p>${extra}<div class="acc"><a class="btn btn-pri" href="/tienda">Volver a la tienda</a></div>${WA}</div>`; };
+
+/* ---------- arranque según de dónde viene la persona ---------- */
+(async () => {
+  try {
+    CFG = await api('/api/pago/config');
+    if (qs.get('pedido') && qs.get('t')) {           // vuelve de Wompi o de un recordatorio
+      TOKEN = qs.get('t');
+      PED = await api(`/api/pedidos/${encodeURIComponent(qs.get('pedido'))}?t=${encodeURIComponent(TOKEN)}${qs.get('id') ? '&tx=' + encodeURIComponent(qs.get('id')) : ''}`);
+      return PED.estado === 'Pendiente pago' && !qs.get('id') ? paso2(PED, PED.pago) : resultado();
+    }
+    const cat = await catalogo();
+    if (qs.get('cotizacion')) {                     // pagar una cotización con su precio
+      ORIGEN = 'cotizacion';
+      let guard = {}; try { guard = JSON.parse(sessionStorage.getItem('cs-cot') || '{}'); } catch {}
+      const ref = { codigo: qs.get('cotizacion') };
+      if (qs.get('k')) ref.k = qs.get('k'); else if (guard.codigo === ref.codigo) ref.tel4 = guard.tel4;
+      if (!ref.k && !ref.tel4) return pedirTel4(ref.codigo);
+      COT = await api('/api/cotizacion-para-pago', { method: 'POST', body: JSON.stringify(ref) });
+      COT.ref = ref;
+      ITEMS = COT.items.map(i => ({ sku: i.sku, cantidad: i.cantidad, producto: i.producto, foto: i.foto, pu: i.precio_unitario, lista: i.precio_lista }));
+    } else if (qs.get('sku')) {                      // "Comprar ahora" desde el producto
+      ORIGEN = 'directo';
+      const p = cat.find(x => x.sku === qs.get('sku')); if (!p) return error('Ese producto ya no está disponible.');
+      const n = Math.max(1, Math.min(p.existencias, +qs.get('cant') || 1));
+      if (!p.existencias) return error('Ese producto se agotó hace un momento.', `<a class="btn btn-sec" href="/cotizar?sku=${p.sku}" style="margin-top:12px">Pedir cotización</a>`);
+      ITEMS = [{ sku: p.sku, cantidad: n, producto: p.producto, foto: fotoP(p, 160), pu: precioVigente(p), lista: p.precio_cop }];
+    } else {                                         // carrito
+      ITEMS = Carrito.items().map(i => { const p = cat.find(x => x.sku === i.sku); return p && { sku: p.sku, cantidad: i.cantidad, producto: p.producto, foto: fotoP(p, 160), pu: precioVigente(p), lista: p.precio_cop }; }).filter(Boolean);
+      if (!ITEMS.length) return $('#app').innerHTML = `<div class="box" style="max-width:560px;margin:0 auto;text-align:center"><h2>Tu carrito está vacío</h2><p class="lead" style="margin-bottom:16px">Agrega repuestos desde la tienda y vuelve aquí para pagar.</p><a class="btn btn-pri" href="/tienda">Ir a la tienda</a></div>`;
+    }
+    paso1();
+  } catch (e) { error(e.message); }
+})();
+
+function pedirTel4(codigo) {
+  paso(1);
+  $('#app').innerHTML = `<form class="box" id="t4" style="max-width:480px;margin:0 auto" novalidate><h2>Confirma que eres tú</h2><p class="lead" style="margin-bottom:14px">Escribe los últimos 4 dígitos del celular con el que pediste la cotización <b class="mono">${esc(codigo)}</b>.</p>
+    <div class="fld"><label for="tel4">Últimos 4 dígitos</label><input class="inp" id="tel4" inputmode="numeric" maxlength="4" autocomplete="off"></div><button class="btn btn-pri btn-full">Continuar</button><div class="alerta" id="t4m" style="margin-top:10px"></div></form>`;
+  $('#t4').onsubmit = e => { e.preventDefault(); const v = $('#tel4').value.trim(); if (!/^\d{4}$/.test(v)) { $('#t4m').className = 'alerta a-err'; $('#t4m').textContent = 'Son 4 números.'; return; } try { sessionStorage.setItem('cs-cot', JSON.stringify({ codigo, tel4: v })); } catch {} location.reload(); };
+}
+
+/* ---------- PASO 1 · Datos y entrega ---------- */
+function resumenLocal() {
+  const sub = ITEMS.reduce((a, i) => a + i.pu * i.cantidad, 0);
+  const nU = ITEMS.reduce((a, i) => a + i.cantidad, 0);
+  return `<aside class="box resumen"><h2><svg><use href="#i-cart"/></svg>Tu pedido<span class="cnt">${nU} ${nU === 1 ? 'producto' : 'productos'}</span></h2><div class="rb">${ITEMS.map(i => `<div class="line"><img src="${i.foto || ''}" alt=""><div><b>${esc(i.producto)}</b><small>${i.sku} · × ${i.cantidad}</small></div><span class="price">${money(i.pu * i.cantidad)}</span></div>`).join('')}
+    <div class="sum"><span>Subtotal</span><span class="mono">${money(sub)}</span><span>Envío</span><span class="mono" id="envioTxt">${money(CFG.domicilio_valor)}</span></div>
+    <div class="total"><b>Total <small style="font-weight:400;color:var(--acero)">IVA incluido</small></b><span class="price" id="totTxt">${money(sub + CFG.domicilio_valor)}</span></div>
+    ${COT ? `<p class="note">Precio de tu cotización <b class="mono">${esc(COT.codigo)}</b>, vigente hasta ${esc(COT.items[0].vigencia_hasta.slice(0, 16))}.</p>` : '<p class="note">El precio final se confirma en el siguiente paso. Si eres taller, se aplica tu descuento.</p>'}
+    ${ORIGEN === 'carrito' ? '<p class="note"><a class="link" href="#" data-cart>Editar carrito</a></p>' : ''}</div>${SELLOS}</aside>`;
+}
+function paso1() {
+  paso(1);
+  let prev = {}; try { prev = JSON.parse(sessionStorage.getItem('cs-datos') || '{}'); } catch {}
+  $('#app').innerHTML = `<div class="co">
+  <form class="box" id="f1" novalidate>
+    <h2 class="sh"><span class="si"><svg><use href="#i-truck"/></svg></span>¿Cómo lo recibes?</h2>
+    <div class="opt" role="radiogroup" aria-label="Forma de entrega">
+      <label><input type="radio" name="ent" value="domicilio" ${prev.entrega !== 'recoger' ? 'checked' : ''}><span class="oi"><svg><use href="#i-truck"/></svg></span><span class="rd"><svg><use href="#i-check"/></svg></span><span><b>Domicilio · <span class="mono">${money(CFG.domicilio_valor)}</span> <span class="ex">EJEMPLO</span></b><small>${esc(CFG.ruta_domicilio)} · ${esc(CFG.domicilio_zona)}</small></span></label>
+      <label><input type="radio" name="ent" value="recoger" ${prev.entrega === 'recoger' ? 'checked' : ''}><span class="oi"><svg><use href="#i-store"/></svg></span><span class="rd"><svg><use href="#i-check"/></svg></span><span><b>Recoger en tienda · gratis</b><small>${esc(CFG.recogida_direccion)} · listo en ${esc(CFG.recogida_tiempo)}</small></span></label>
+    </div>
+    <h2 class="sh"><span class="si"><svg><use href="#i-user"/></svg></span>Tus datos</h2>
+    <div class="f2">
+      <div class="fld"><label for="nom">Nombre completo</label><div class="ii"><svg><use href="#i-user"/></svg><input class="inp" id="nom" autocomplete="name" maxlength="80" value="${esc(prev.nombre || COT?.cliente?.nombre || '')}"></div><span class="msg"></span></div>
+      <div class="fld"><label for="tel">Celular</label><div class="ii"><svg><use href="#i-phone"/></svg><input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="300 123 4567" value="${esc(prev.telefono || '')}"></div><span class="msg"></span></div>
+      <div class="fld"><label for="mail">Correo</label><div class="ii"><svg><use href="#i-mail"/></svg><input class="inp" id="mail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="tu@correo.com" value="${esc(prev.correo || '')}"></div><small>Ahí te llega la confirmación.</small><span class="msg"></span></div>
+      <div class="fld"><span class="lbl">Compras como</span><div class="tipo"><label><input type="radio" name="tipo" value="Particular" ${prev.tipo !== 'Taller' ? 'checked' : ''}><svg><use href="#i-car"/></svg>Particular</label><label><input type="radio" name="tipo" value="Taller" ${prev.tipo === 'Taller' ? 'checked' : ''}><svg><use href="#i-tool"/></svg>Taller</label></div></div>
+    </div>
+    <div id="dirBox"><div class="fld"><label for="dir">Dirección de entrega</label><div class="ii"><svg><use href="#i-pin"/></svg><input class="inp" id="dir" autocomplete="street-address" maxlength="160" placeholder="Ej: Cra 52 # 10-20, Guayabal" value="${esc(prev.direccion || '')}"></div><span class="msg"></span></div>
+      <div class="fld"><label for="notas">Indicaciones (opcional)</label><div class="ii"><svg><use href="#i-note"/></svg><input class="inp" id="notas" maxlength="300" placeholder="Ej: taller con portón azul"></div></div></div>
+    <div class="legal"><label class="chk"><input type="checkbox" id="aut"> <span>Autorizo el uso de mis datos para gestionar este pedido, según la <a class="link" href="/politicas#datos" target="_blank">política de datos</a> (Ley 1581 de 2012).</span></label>
+    <label class="chk"><input type="checkbox" id="rec"> <span>Si no termino el pago, recuérdenme por correo (máximo 2 veces). Opcional.</span></label></div>
+    <div class="alerta" id="m1" style="margin:6px 0 12px"></div>
+    <button class="btn btn-amar btn-full" id="b1">${BTN1}</button>
+    ${WA}
+  </form>
+  ${resumenLocal()}</div>`;
+  const ent = () => $('input[name=ent]:checked').value;
+  const totales = () => { const sub = ITEMS.reduce((a, i) => a + i.pu * i.cantidad, 0), env = ent() === 'domicilio' ? CFG.domicilio_valor : 0; $('#envioTxt').textContent = env ? money(env) : 'Gratis'; $('#totTxt').textContent = money(sub + env); $('#dirBox').hidden = ent() !== 'domicilio'; };
+  $$('input[name=ent]').forEach(r => r.onchange = totales); totales();
+  const v = (id, msg) => { const f = $(id).closest('.fld'); f.classList.toggle('err', !!msg); f.classList.toggle('ok', !msg && !!$(id).value); f.querySelector('.msg').textContent = msg || ''; return !msg; };
+  const telN = () => $('#tel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+  const chk = {
+    nom: () => v('#nom', $('#nom').value.trim().length < 3 ? 'Escribe tu nombre y apellido' : ''),
+    tel: () => v('#tel', /^3\d{9}$/.test(telN()) ? '' : 'Debe tener 10 dígitos y empezar por 3'),
+    mail: () => v('#mail', /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('#mail').value.trim()) ? '' : 'Revisa el correo (ej: nombre@gmail.com)'),
+    dir: () => ent() !== 'domicilio' || v('#dir', $('#dir').value.trim().length < 6 ? 'Escribe la dirección con barrio' : '')
+  };
+  ['nom', 'tel', 'mail', 'dir'].forEach(k => $('#' + k).addEventListener('blur', chk[k]));
+  $('#f1').onsubmit = async e => {
+    e.preventDefault();
+    const ok = Object.values(chk).map(f => f()).every(Boolean);
+    if (!ok) { $('#m1').className = 'alerta a-err'; $('#m1').textContent = 'Revisa los campos marcados en rojo.'; $('.fld.err .inp')?.focus(); return; }
+    if (!$('#aut').checked) { $('#m1').className = 'alerta a-err'; $('#m1').textContent = 'Necesitamos tu autorización de datos para entregarte el pedido.'; return; }
+    const body = { nombre: $('#nom').value.trim(), telefono: telN(), correo: $('#mail').value.trim(), tipo_cliente: $('input[name=tipo]:checked').value,
+      entrega: ent(), direccion: ent() === 'domicilio' ? $('#dir').value.trim() : null, notas: $('#notas').value.trim() || null,
+      acepta_datos: true, acepta_recordatorio: $('#rec').checked, campana: CAMPANA, canal: 'Web' };
+    if (COT) body.cotizacion = COT.ref; else body.items = ITEMS.map(i => ({ sku: i.sku, cantidad: i.cantidad }));
+    try { sessionStorage.setItem('cs-datos', JSON.stringify({ nombre: body.nombre, telefono: body.telefono, correo: body.correo, tipo: body.tipo_cliente, entrega: body.entrega, direccion: body.direccion })); } catch {}
+    const b = $('#b1'); b.disabled = true; b.textContent = 'Calculando tu total…'; $('#m1').textContent = '';
+    try {
+      const r = await api('/api/checkout', { method: 'POST', body: JSON.stringify(body) });
+      PED = r.pedido; TOKEN = r.token;
+      history.replaceState(null, '', `/pagar?pedido=${PED.pedido_id}&t=${TOKEN}`);
+      try { sessionStorage.setItem('cs-origen-' + PED.pedido_id, ORIGEN); } catch {}
+      paso2(PED, r.pago);
+    } catch (err) { $('#m1').className = 'alerta a-err'; $('#m1').textContent = err.message; b.disabled = false; b.innerHTML = BTN1; }
+  };
+}
+
+/* ---------- PASO 2 · Pago ---------- */
+function resumenPedido(p) {
+  return `${p.items.map(i => `<div class="line"><img src="${i.foto ? i.foto.replace(/w=\d+/, 'w=160') : ''}" alt=""><div><b>${esc(i.producto)}</b><small>${i.sku} · × ${i.cantidad}${i.precio_unitario < i.precio_lista ? ' · ' + esc(i.regla) : ''}</small></div><span class="price">${money(i.total)}</span></div>`).join('')}
+    <div class="sum"><span>Subtotal</span><span class="mono">${money(p.subtotal)}</span>${p.ahorro ? `<span style="color:var(--acero)">Ahorras</span><span class="mono" style="color:var(--ok)">−${money(p.ahorro)}</span>` : ''}<span>${p.entrega === 'domicilio' ? 'Domicilio' : 'Recoger en tienda'}</span><span class="mono">${p.envio ? money(p.envio) : 'Gratis'}</span></div>
+    <div class="total"><b>Total <small style="font-weight:400;color:var(--acero)">IVA incluido</small></b><span class="price">${money(p.total)}</span></div>`;
+}
+function paso2(p, pago) {
+  paso(2); PED = p;
+  $('#app').innerHTML = `<div class="co">
+    <div class="box"><h2 class="sh"><span class="si"><svg><use href="#i-card"/></svg></span>Revisa y paga</h2>
+      <p style="font-size:15px;margin-bottom:6px"><b>${p.entrega === 'domicilio' ? 'Domicilio a:' : 'Recoges en:'}</b> ${esc(p.entrega === 'domicilio' ? p.direccion : CFG.recogida_direccion)}</p>
+      <p style="font-size:15px;color:var(--acero)">${esc(p.cuando)}. Pedido <b class="mono" style="color:var(--noche)">${esc(p.pedido_id)}</b>.</p>
+      <p style="margin-top:10px"><a class="link" href="#" id="volver">Cambiar datos o entrega</a></p>
+      ${p.estado === 'Rechazado' ? '<p class="alerta a-err" style="margin-top:14px">Tu banco no aprobó el pago anterior. No se te cobró nada. Puedes intentar de nuevo con otro medio.</p>' : ''}
+      ${WA}</div>
+    <aside class="box resumen"><h2><svg><use href="#i-cart"/></svg>Tu pedido</h2><div class="rb">${resumenPedido(p)}
+      ${pago.modo === 'wompi'
+        ? `<button class="btn btn-amar pay" id="pagar"><svg><use href="#i-lock"/></svg>Pagar ${money(p.total)} con Wompi<svg class="fl"><use href="#i-arrow"/></svg></button><div class="methods"><span><svg width="14" height="14"><use href="#i-card"/></svg>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span></div>
+           <p class="note">Wompi recibe tu pago en su página segura. Carsystem nunca ve ni guarda tu tarjeta.</p>${pago.pruebas ? '<p class="alerta a-info" style="margin-top:12px"><b>Modo pruebas.</b> No se hacen cobros reales.</p>' : ''}`
+        : `<p class="alerta a-info" style="margin-top:14px"><b>Modo pruebas sin pasarela.</b> Wompi todavía no está conectado (faltan las llaves en el servidor). Simula el resultado para probar el flujo completo.</p>
+           <button class="btn btn-amar pay" id="simOk"><svg><use href="#i-check"/></svg>Simular pago aprobado</button><button class="btn btn-sec btn-full" style="margin-top:8px" id="simNo">Simular pago rechazado</button>`}
+    </div>${SELLOS}</aside></div>`;
+  $('#volver').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname); ITEMS.length ? paso1() : (location.href = '/tienda'); };
+  if (pago.modo === 'wompi') $('#pagar').onclick = async () => {
+    const b = $('#pagar'); b.disabled = true; b.textContent = 'Abriendo Wompi…';
+    let pg = pago;
+    if (p.estado === 'Rechazado') { try { pg = (await api(`/api/pedidos/${p.pedido_id}/reintentar`, { method: 'POST', body: JSON.stringify({ t: TOKEN }) })).pago; } catch (e) { toast(e.message); b.disabled = false; return; } }
+    location.href = pg.url + '?' + new URLSearchParams(pg.params).toString();
+  };
+  else {
+    const sim = async r => { try { await api(`/api/pedidos/${p.pedido_id}/simular`, { method: 'POST', body: JSON.stringify({ t: TOKEN, resultado: r }) }); PED = await api(`/api/pedidos/${p.pedido_id}?t=${TOKEN}`); resultado(); } catch (e) { toast(e.message); } };
+    $('#simOk').onclick = () => sim('APPROVED'); $('#simNo').onclick = () => sim('DECLINED');
+  }
+}
+
+/* ---------- PASO 3 · Resultado ---------- */
+let intentos = 0;
+function resultado() {
+  const p = PED, seg = `/seguimiento?pedido=${p.pedido_id}&t=${TOKEN}`;
+  if (['Pagado', 'Alistado', 'En camino', 'Listo para recoger', 'Entregado'].includes(p.estado)) {
+    paso(3);
+    let origen = 'carrito'; try { origen = sessionStorage.getItem('cs-origen-' + p.pedido_id) || 'carrito'; } catch {}
+    if (origen === 'carrito') Carrito.vaciar();
+    $('#app').innerHTML = `<div class="co"><div class="box"><div class="ok-big"><div class="ic" style="background:#E6F4EC;color:var(--ok)">✓</div><h1>¡Pedido confirmado!</h1><div class="num">${esc(p.pedido_id)}</div>
+      <p class="lead">${esc(p.cuando)}. Te enviamos el detalle a tu correo.</p></div>
+      <div class="acc"><a class="btn btn-pri" href="${seg}">Ver el estado de mi pedido</a><a class="btn btn-wa" href="${waLink(`Hola Carsystem, acabo de hacer el pedido ${p.pedido_id}. Quiero recibir las novedades por aquí.`)}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Recibir novedades por WhatsApp</a><a class="btn btn-sec" href="/tienda">Seguir comprando</a></div>
+      <p class="note">Guarda este enlace para consultar tu pedido sin iniciar sesión.</p></div>
+      <aside class="box resumen"><h2><svg><use href="#i-box"/></svg>Resumen</h2><div class="rb">${resumenPedido(p)}</div></aside></div>`;
+  } else if (p.estado === 'Rechazado') {
+    paso(2);
+    $('#app').innerHTML = `<div class="box" style="max-width:640px;margin:0 auto"><div class="ok-big"><div class="ic" style="background:#FCEBEA;color:var(--error)">!</div><h1>Tu banco no aprobó el pago</h1><p class="lead">No se te cobró nada. Puedes intentarlo de nuevo con otro medio de pago.</p></div>
+      <div class="acc"><a class="btn btn-pri" href="/pagar?pedido=${p.pedido_id}&t=${TOKEN}">Intentar de nuevo</a><a class="btn btn-wa" href="${waLink(`Hola, mi pago del pedido ${p.pedido_id} fue rechazado. ¿Me ayudan?`)}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pagar con ayuda de un asesor</a></div></div>`;
+  } else {
+    paso(2);
+    $('#app').innerHTML = `<div class="box" style="max-width:640px;margin:0 auto;text-align:center"><div class="ok-big"><div class="ic" style="background:#FFF6E5;color:var(--azafran-o)">⏳</div><h1>Esperando la confirmación de tu banco</h1><p class="lead">Esto toma unos segundos. No cierres esta página.</p></div><a class="btn btn-sec" href="${seg}">Consultar el estado</a></div>`;
+    if (intentos++ < 12 && qs.get('id')) setTimeout(async () => { try { PED = await api(`/api/pedidos/${p.pedido_id}?t=${TOKEN}&tx=${encodeURIComponent(qs.get('id'))}`); resultado(); } catch {} }, 5000);
+  }
+}
+</script>
+</body>
+</html>

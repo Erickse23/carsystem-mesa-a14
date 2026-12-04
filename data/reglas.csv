@@ -1,0 +1,10 @@
+clave,valor,descripcion
+vigencia_horas,48,Horas que dura vigente una cotización automática
+margen_minimo,0.20,"Margen mínimo sobre el precio de venta: (precio - costo) / precio. Ninguna regla ni oferta puede bajar de aquí"
+oferta_nombre,Oferta de inauguración Carsystem Conecta,Nombre visible de la oferta
+oferta_descuento,0.05,Descuento de la oferta (0.05 = 5 %)
+oferta_desde,2026-12-01,Fecha de inicio de la oferta (incluida)
+oferta_hasta,2026-12-31,Fecha de fin de la oferta (incluida)
+oferta_segmentos,Particular,"Segmentos a los que aplica la oferta, separados por |"
+descuento_taller,0.03,Descuento por segmento para talleres
+recordatorios_maximos,2,Máximo de recordatorios de seguimiento por cotización

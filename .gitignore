@@ -1,0 +1,19 @@
+# Claves y configuración local (control 4)
+.env
+# Base de datos: se recrea desde los CSV con el script de arranque (control 5)
+*.db
+*.db-journal
+respaldos/
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+# Sistema
+.DS_Store
+.claude/
+
+# Fotos que suben los clientes con su cotización (datos personales): nunca al repositorio
+data/adjuntos/
+
+# Fotos de productos subidas desde el panel en funcionamiento (se crean al usar el sistema)
+data/fotos/

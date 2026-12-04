@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta tu pedido · Carsystem</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.sg{padding:28px 0 72px}
+.sg-h{margin-bottom:24px}
+.sg-h h1{font-size:clamp(36px,4.6vw,60px);font-stretch:70%;font-weight:900;text-transform:uppercase;line-height:.94;margin-top:10px}
+.sg-h h1 em{font-style:normal;color:#A8730F}
+.sg-h p{color:var(--acero);font-size:16px;margin-top:8px;max-width:56ch}
+.sg-g{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+.sombra{box-shadow:0 1px 2px rgba(40,30,20,.04),0 6px 18px rgba(40,30,20,.06)}
+/* buscador */
+.bx{background:var(--blanco);border-radius:16px;padding:22px;position:sticky;top:calc(var(--hd-y) + 20px);transition:top .4s cubic-bezier(.23,1,.32,1)}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.tp{border-radius:14px;padding:16px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#F5F3EF;transition:all .3s var(--ease)}
+.tp .ti{width:42px;height:42px;border-radius:12px;background:var(--blanco);display:grid;place-items:center;color:var(--petroleo);transition:all .3s}
+.tp .ti svg{width:22px;height:22px}
+.tp b{font-size:16px}.tp small{font-size:12px;color:var(--acero);line-height:1.3}
+.tp:hover{transform:translateY(-2px)}
+.tp[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.tp[aria-pressed=true] .ti{background:var(--azafran);color:var(--noche)}.tp[aria-pressed=true] small{color:#A9B8C1}
+.lbl2{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.cod{position:relative}
+.cod svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--acero)}
+.cod input{width:100%;min-height:58px;border:1.5px solid var(--linea);border-radius:12px;padding:0 16px 0 48px;font-family:var(--mono);font-size:20px;letter-spacing:.12em;text-transform:uppercase;outline:0;transition:border-color .2s,box-shadow .2s}
+.cod input:focus{border-color:var(--azafran);box-shadow:0 0 0 3px rgba(240,168,48,.25)}
+.otp{display:flex;gap:10px;margin-top:4px}
+.otp input{width:58px;height:62px;border:1.5px solid var(--linea);border-radius:12px;text-align:center;font-family:var(--mono);font-size:26px;outline:0;transition:border-color .2s,box-shadow .2s,transform .2s}
+.otp input:focus{border-color:var(--azafran);box-shadow:0 0 0 3px rgba(240,168,48,.25);transform:translateY(-2px)}
+.otp input.lleno{border-color:var(--noche)}
+.otp .h{align-self:center;font-size:13px;color:var(--acero);margin-left:4px}
+.bx .btn-amar{width:100%;min-height:56px;margin-top:18px}
+.donde{margin-top:14px;font-size:14px}
+.donde summary{cursor:pointer;color:var(--petroleo);font-weight:600;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.donde summary::-webkit-details-marker{display:none}
+.donde ul{list-style:none;display:grid;gap:8px;margin-top:10px;color:var(--pizarra)}
+.donde li{display:flex;gap:8px}.donde li svg{width:16px;height:16px;color:#A8730F;flex:0 0 auto;margin-top:2px}
+/* estado vacío */
+.vacio2{background:var(--blanco);border-radius:16px;padding:40px 28px;text-align:center}
+.vacio2 .ic{width:84px;height:84px;border-radius:24px;background:var(--noche);color:var(--azafran);display:grid;place-items:center;margin:0 auto 16px;animation:flota 4s ease-in-out infinite}
+.vacio2 .ic svg{width:40px;height:40px}
+@keyframes flota{50%{transform:translateY(-8px) rotate(-4deg)}}
+.vacio2 h2{font-size:24px;font-weight:800}.vacio2 p{color:var(--acero);margin-top:6px}
+.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.mini3 div{background:#F5F3EF;border-radius:12px;padding:14px 10px;font-size:13px;color:var(--pizarra)}
+.mini3 svg{width:22px;height:22px;color:var(--petroleo);display:block;margin:0 auto 6px}
+/* resultado pedido */
+.est{background:var(--noche);color:var(--blanco);border-radius:16px;padding:26px;position:relative;overflow:hidden;animation:aparece .5s var(--ease)}
+@keyframes aparece{from{opacity:0;transform:translateY(16px)}}
+.est .top{display:flex;align-items:center;gap:16px}
+.est .gi{width:64px;height:64px;border-radius:18px;background:var(--azafran);color:var(--noche);display:grid;place-items:center;flex:0 0 auto;animation:late 2.4s ease-in-out infinite}
+.est .gi svg{width:32px;height:32px}
+@keyframes late{50%{transform:scale(1.06)}}
+.est .sello{color:var(--cian)}
+.est h2{font-size:clamp(30px,3.4vw,44px);font-stretch:70%;font-weight:900;text-transform:uppercase;line-height:.95;margin-top:6px}
+.est p{color:#C9D6DD;margin-top:12px}
+.est.pend .gi{background:#FFF3DE}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px;position:relative;list-style:none}
+.tl::before{content:"";position:absolute;top:21px;left:12.5%;right:12.5%;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.tl .bar{position:absolute;top:21px;left:12.5%;height:4px;border-radius:2px;background:var(--azafran);width:0;transition:width 1.2s var(--ease)}
+.tl li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#7F929D;text-align:center}
+.tl .b{width:46px;height:46px;border-radius:50%;background:#1A2A34;border:2px solid rgba(255,255,255,.14);display:grid;place-items:center;transition:all .4s var(--ease)}
+.tl .b svg{width:20px;height:20px}
+.tl li.ok{color:#E3EAEE}.tl li.ok .b{background:var(--petroleo);border-color:var(--petroleo);color:var(--blanco)}
+.tl li.cur{color:var(--blanco);font-weight:700}.tl li.cur .b{background:var(--azafran);border-color:var(--azafran);color:var(--noche);box-shadow:0 0 0 6px rgba(240,168,48,.2);animation:pulsa 1.8s infinite}
+@keyframes pulsa{50%{box-shadow:0 0 0 12px rgba(240,168,48,0)}}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.cd{background:var(--blanco);border-radius:16px;padding:20px;animation:aparece .5s var(--ease) both;animation-delay:.15s}
+.cd h3{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--petroleo);margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.cd h3 svg{width:16px;height:16px}
+.it{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--linea)}
+.it img{width:44px;height:55px;object-fit:cover;border-radius:8px;background:var(--niebla)}
+.it div{flex:1;font-size:14px}.it small{display:block;font-family:var(--mono);font-size:11px;color:var(--acero)}
+.it .m{font-family:var(--mono);font-size:14px}
+.tt{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-weight:700}
+.tt b{font-family:var(--mono);font-size:22px}
+.ent{display:flex;gap:12px;align-items:flex-start}
+.ent .ei{width:44px;height:44px;border-radius:12px;background:#F5F3EF;display:grid;place-items:center;color:var(--petroleo);flex:0 0 auto}
+.ent .ei svg{width:22px;height:22px}
+.ent b{display:block}.ent span{color:var(--pizarra);font-size:14px}
+.acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.link-b{font-size:13px;color:var(--acero);text-decoration:underline;margin-top:12px;display:inline-block}
+/* resultado cotización */
+.qi{background:var(--blanco);border-radius:16px;padding:18px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;margin-top:12px;animation:aparece .5s var(--ease) both;animation-delay:calc(var(--i,0) * 100ms)}
+.qi img{width:64px;height:80px;object-fit:cover;border-radius:10px;background:var(--niebla)}
+.qi b{display:block;font-size:16px}
+.qi .pr{font-family:var(--mono);font-size:22px;display:block;margin-top:4px}
+.qi small{color:var(--acero);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:#E6F4EC;color:var(--ok)}.pill.wait{background:#FFF3DE;color:#A8730F}.pill.bad{background:#ECE8E2;color:var(--acero)}
+.burbuja{grid-column:2/-1;background:#F5F3EF;border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:14px;color:var(--pizarra);white-space:pre-wrap;position:relative}
+.burbuja::before{content:"Asesor Carsystem";display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--petroleo);margin-bottom:4px}
+.vence{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--pizarra);margin-top:6px}
+.vence svg{width:15px;height:15px;color:#A8730F}
+@media (max-width:960px){.sg-g{grid-template-columns:1fr}.bx{position:static}}
+@media (max-width:560px){.cards2{grid-template-columns:1fr}.otp input{width:52px;height:58px}.tl li{font-size:11px}.tl .b{width:40px;height:40px}.tl::before,.tl .bar{top:18px}.mini3{grid-template-columns:1fr}.qi{grid-template-columns:56px 1fr}.qi .pill{grid-column:2}}
+</style>
+</head>
+<body>
+<div data-header></div>
+<main class="wrap sg">
+  <div class="sg-h"><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Mi pedido</span></nav>
+    <h1>¿En qué va tu <em>pedido</em>?</h1><p>Consulta tu compra o tu cotización sin crear cuenta: solo el código y los últimos 4 dígitos de tu celular.</p></div>
+  <div class="sg-g">
+    <form class="bx sombra" id="f" novalidate>
+      <div class="tipos" role="radiogroup" aria-label="Qué quieres consultar">
+        <button type="button" class="tp" data-t="pedido" aria-pressed="true"><span class="ti"><svg><use href="#i-truck"/></svg></span><b>Un pedido</b><small>Compré y pagué en la tienda</small></button>
+        <button type="button" class="tp" data-t="cotizacion" aria-pressed="false"><span class="ti"><svg><use href="#i-doc"/></svg></span><b>Una cotización</b><small>Pedí precio de un repuesto</small></button>
+      </div>
+      <label class="lbl2" for="num" id="numLbl">Número de pedido</label>
+      <div class="cod"><svg><use href="#i-search"/></svg><input id="num" maxlength="10" autocomplete="off" placeholder="P-10001" spellcheck="false"></div>
+      <span class="lbl2" style="margin-top:16px">Últimos 4 dígitos de tu celular</span>
+      <div class="otp" id="otp"></div>
+      <div class="alerta" id="m" style="margin-top:12px"></div>
+      <button class="btn btn-amar" id="b"><svg><use href="#i-search"/></svg>Consultar</button>
+      <details class="donde"><summary><svg width="16" height="16"><use href="#p-help"/></svg>¿Dónde encuentro mi código?</summary>
+        <ul><li><svg><use href="#i-check"/></svg>En la pantalla final cuando pagaste o cotizaste.</li><li><svg><use href="#i-check"/></svg>En el correo de confirmación (si dejaste tu correo).</li><li><svg><use href="#i-check"/></svg>Si no lo tienes, escríbenos por WhatsApp con tu nombre.</li></ul></details>
+    </form>
+    <div id="out" aria-live="polite">
+      <div class="vacio2 sombra"><div class="ic"><svg><use href="#i-truck"/></svg></div><h2>Tu pedido, paso a paso</h2><p>Escribe tu código a la izquierda y te mostramos en qué va.</p>
+        <div class="mini3"><div><svg><use href="#i-check"/></svg>Pagado</div><div><svg><use href="#i-box"/></svg>Alistado</div><div><svg><use href="#i-truck"/></svg>En camino</div></div></div>
+    </div>
+  </div>
+</main>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+iniciar({ activo: 'seguimiento' });
+const qs = new URLSearchParams(location.search);
+const ic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+let modo = qs.get('cotizacion') ? 'cotizacion' : 'pedido';
+
+/* casillas de 4 dígitos */
+$('#otp').innerHTML = [0, 1, 2, 3].map(i => `<input inputmode="numeric" maxlength="1" aria-label="Dígito ${i + 1}" data-o="${i}" autocomplete="off">`).join('') + '<span class="h">del celular</span>';
+const otps = $$('#otp input');
+const t4 = () => otps.map(i => i.value).join('');
+const ponerT4 = v => otps.forEach((o, i) => { o.value = (v || '')[i] || ''; o.classList.toggle('lleno', !!o.value); });
+otps.forEach((o, i) => {
+  o.addEventListener('input', () => { o.value = o.value.replace(/\D/g, '').slice(-1); o.classList.toggle('lleno', !!o.value); if (o.value && otps[i + 1]) otps[i + 1].focus(); });
+  o.addEventListener('keydown', e => { if (e.key === 'Backspace' && !o.value && otps[i - 1]) otps[i - 1].focus(); });
+  o.addEventListener('paste', e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(-4); if (d.length === 4) { e.preventDefault(); ponerT4(d); otps[3].focus(); } });
+});
+
+function setModo(m) {
+  modo = m; $$('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === m));
+  $('#numLbl').textContent = m === 'pedido' ? 'Número de pedido' : 'Código de cotización';
+  $('#num').placeholder = m === 'pedido' ? 'P-10001' : 'C5E91D';
+}
+$$('[data-t]').forEach(b => b.onclick = () => { setModo(b.dataset.t); $('#m').textContent = ''; });
+setModo(modo);
+
+/* ---------- pedido ---------- */
+const PASOS = { domicilio: [['Pagado', 'i-check'], ['Alistado', 'i-box'], ['En camino', 'i-truck'], ['Entregado', 'i-check']],
+  recoger: [['Pagado', 'i-check'], ['Alistado', 'i-box'], ['Listo para recoger', 'i-store'], ['Entregado', 'i-check']] };
+const ICO_EST = { 'Pagado': 'i-check', 'Alistado': 'i-box', 'En camino': 'i-truck', 'Listo para recoger': 'i-store', 'Entregado': 'i-check', 'Pendiente pago': 'i-card', 'Rechazado': 'i-card', 'Cancelado': 'i-doc' };
+function pintarPedido(p, t) {
+  const pasos = PASOS[p.entrega] || PASOS.domicilio, idx = pasos.findIndex(x => x[0] === p.estado);
+  const pend = ['Pendiente pago', 'Rechazado', 'Cancelado'].includes(p.estado);
+  const titulo = pend ? (p.estado === 'Cancelado' ? 'Pedido cancelado' : p.estado === 'Rechazado' ? 'Pago no aprobado' : 'Falta el pago') : p.estado;
+  $('#out').innerHTML = `
+    <div class="est sombra ${pend ? 'pend' : ''}"><div class="top"><span class="gi">${ic(ICO_EST[p.estado] || 'i-box')}</span><div><span class="sello">PEDIDO ${esc(p.pedido_id)}</span><h2>${esc(titulo)}</h2></div></div>
+      <p>${pend ? (p.estado === 'Cancelado' ? 'Si tienes dudas, escríbenos y te ayudamos.' : 'Tu pedido está guardado. Termina el pago para que lo alistemos.') : esc(p.cuando || '')}</p>
+      ${pend ? (t && p.estado !== 'Cancelado' ? `<div class="acc"><a class="btn btn-amar" href="/pagar?pedido=${p.pedido_id}&t=${encodeURIComponent(t)}">${ic('i-lock')}Terminar el pago</a></div>` : '')
+        : `<ol class="tl"><span class="bar" id="tlb"></span>${pasos.map(([s, i2], i) => `<li class="${i < idx ? 'ok' : i === idx ? 'cur' : ''}"><span class="b">${ic(i2)}</span>${esc(s)}</li>`).join('')}</ol>`}
+    </div>
+    <div class="cards2">
+      <div class="cd sombra"><h3>${ic('i-cart')}Lo que pediste</h3>${p.items.map(i => `<div class="it"><img src="${i.foto ? i.foto.replace(/w=\d+/, 'w=120') : ''}" alt=""><div>${esc(i.producto)}<small>${i.sku} · × ${i.cantidad}</small></div><span class="m">${money(i.total)}</span></div>`).join('')}
+        <div class="tt"><span>Total${p.envio ? ' con domicilio' : ''}</span><b>${money(p.total)}</b></div></div>
+      <div class="cd sombra"><h3>${ic(p.entrega === 'domicilio' ? 'i-truck' : 'i-store')}Entrega</h3>
+        <div class="ent"><span class="ei">${ic(p.entrega === 'domicilio' ? 'i-pin' : 'i-store')}</span><div><b>${p.entrega === 'domicilio' ? 'Domicilio' : 'Recoges en la tienda'}</b><span>${esc(p.entrega === 'domicilio' ? (p.direccion || '') : 'Guayabal, Medellín')}</span></div></div>
+        <div class="acc"><a class="btn btn-wa" href="${waLink(`Hola, quiero saber de mi pedido ${p.pedido_id}`)}" target="_blank" rel="noopener">${ic('i-wa')}Preguntar por WhatsApp</a></div>
+        ${t ? `<button class="link-b" id="baja">No quiero más recordatorios de este pedido</button>` : ''}</div>
+    </div>`;
+  if (!pend) requestAnimationFrame(() => setTimeout(() => { const b = $('#tlb'); if (b) b.style.width = `${Math.max(0, idx) / (pasos.length - 1) * 75}%`; }, 120));
+  $('#baja')?.addEventListener('click', async () => { try { toast((await api(`/api/seguimiento-pedido/${p.pedido_id}/baja`, { method: 'POST', body: JSON.stringify({ t }) })).mensaje); } catch (e) { toast(e.message); } });
+}
+
+/* ---------- cotización ---------- */
+const EST = { 'Enviada': ['Precio listo', 'ok'], 'Pendiente asesor': ['Un asesor la revisa', 'wait'], 'Ganada': ['Comprada', 'ok'], 'Perdida': ['Cerrada', 'bad'] };
+function vence(f) {
+  if (!f) return '';
+  const h = (new Date(f.replace(' ', 'T')) - new Date()) / 36e5;
+  return h <= 0 ? 'Venció: pide una nueva' : h < 24 ? `Vence en ${Math.ceil(h)} h` : `Vigente hasta ${f.slice(0, 16)}`;
+}
+async function pintarCot(rows, codigo, tel4) {
+  const cat = await catalogo().catch(() => []);
+  const pagable = rows.filter(r => r.estado === 'Enviada' && r.total), tot = pagable.reduce((a, r) => a + r.total, 0);
+  const listo = rows.every(r => r.estado !== 'Pendiente asesor');
+  $('#out').innerHTML = `
+    <div class="est sombra"><div class="top"><span class="gi">${ic(listo ? 'i-check' : 'i-doc')}</span><div><span class="sello">COTIZACIÓN ${esc(codigo)}</span><h2>${listo ? 'Tu precio está listo' : 'Un asesor la está revisando'}</h2></div></div>
+      <p>${listo ? 'Puedes pagar en línea mientras la cotización esté vigente.' : 'Te escribimos por WhatsApp en menos de 1 hora (horario de atención).'}</p>
+      ${pagable.length ? `<div class="acc"><a class="btn btn-amar" href="/pagar?cotizacion=${codigo}" id="pagarCot">${ic('i-lock')}Pagar ${money(tot)}</a></div>` : ''}</div>
+    ${rows.map((c, i) => { const p = cat.find(x => x.sku === c.sku); const [txt, cls] = EST[c.estado] || [c.estado, 'bad'];
+      return `<div class="qi sombra" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>
+        ${c.total ? `<span class="pr">${money(c.total)}</span>` : '<small>Precio en revisión</small>'}
+        ${c.estado === 'Enviada' && c.vigencia_hasta ? `<span class="vence">${ic('p-clock')}${esc(vence(c.vigencia_hasta))}</span>` : ''}</div>
+        <span class="pill ${cls}"><i></i>${esc(txt)}</span>${c.respuesta_enviada ? `<div class="burbuja">${esc(c.respuesta_enviada)}</div>` : ''}</div>`; }).join('')}
+    <button class="link-b" id="bajaC">No quiero más recordatorios de esta cotización</button>`;
+  $('#pagarCot')?.addEventListener('click', () => { try { sessionStorage.setItem('cs-cot', JSON.stringify({ codigo, tel4 })); } catch {} });
+  $('#bajaC').onclick = async () => { try { toast((await api('/api/baja', { method: 'POST', body: JSON.stringify({ codigo, tel4 }) })).mensaje); } catch (e) { toast(e.message); } };
+}
+
+async function consultar(num, d4, t) {
+  const m = $('#m'); m.textContent = ''; m.className = 'alerta';
+  const b = $('#b'); b.disabled = true; b.innerHTML = 'Buscando…';
+  try {
+    if (modo === 'pedido') pintarPedido(await api(`/api/seguimiento-pedido/${encodeURIComponent(num)}?${t ? 't=' + encodeURIComponent(t) : 'tel4=' + d4}`), t);
+    else await pintarCot(await api(`/api/seguimiento/${encodeURIComponent(num)}?tel4=${d4}`), num, d4);
+    if (innerWidth < 960) $('#out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { m.className = 'alerta a-err'; m.textContent = e.message; }
+  b.disabled = false; b.innerHTML = `${ic('i-search')}Consultar`;
+}
+$('#f').onsubmit = e => {
+  e.preventDefault();
+  let num = $('#num').value.trim().toUpperCase(); const d4 = t4();
+  if (modo === 'pedido' && /^\d{5}$/.test(num)) num = 'P-' + num;
+  if (!num || !/^\d{4}$/.test(d4)) { $('#m').className = 'alerta a-err'; $('#m').textContent = 'Escribe el código y los 4 últimos dígitos de tu celular.'; return; }
+  consultar(num, d4);
+};
+if (qs.get('pedido') && qs.get('t')) { $('#num').value = qs.get('pedido'); consultar(qs.get('pedido'), null, qs.get('t')); }
+else {
+  try { const g = JSON.parse(sessionStorage.getItem('cs-cot') || '{}'); const c = qs.get('cotizacion') || g.codigo;
+    if (c) { setModo('cotizacion'); $('#num').value = c; if (g.codigo === c && g.tel4) { ponerT4(g.tel4); consultar(c, g.tel4); } } } catch {}
+}
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="p-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></symbol>
+<symbol id="p-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+</body>
+</html>

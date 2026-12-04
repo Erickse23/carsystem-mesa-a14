@@ -1,0 +1,6 @@
+caso,sku,cantidad,segmento,fecha,precio_unitario_esperado,regla_esperada
+1,FR-101,2,Particular,2026-12-10,121600,Oferta de inauguración
+2,EL-401,1,Taller,2027-02-01,373500,Descuento para talleres
+3,MO-202,1,Particular,2027-02-01,420000,Precio de lista
+4,EL-402,1,Particular,2026-12-10,"≥ precio mínimo (margen 20 %)",Ajustado al margen mínimo
+5,TODAS,1,Taller y Particular,2026-12-10,"≥ precio mínimo",Ninguna regla baja del margen

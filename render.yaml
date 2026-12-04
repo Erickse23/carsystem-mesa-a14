@@ -1,0 +1,43 @@
+# Despliegue en Render (plan gratis). Render lee este archivo al crear un "Blueprint" desde el repositorio.
+services:
+  - type: web
+    name: carsystem-conecta
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app/servidor.py
+    healthCheckPath: /api/oferta
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SEGUIMIENTO_MINUTOS
+        value: "2"
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Valores secretos: se escriben en el panel de Render, nunca en el repositorio
+      - key: CLAVE_ASESOR
+        sync: false
+      - key: CLAVE_GERENCIA
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MAKE_WEBHOOK_URL
+        sync: false
+      - key: REPORTE_TOKEN
+        sync: false
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: APP_SECRET
+        sync: false
+      - key: BASE_URL
+        sync: false
+      - key: RECORDATORIO_CARRITO_MINUTOS
+        value: "2"
+      - key: OCULTAR_MUESTRAS
+        value: "1"

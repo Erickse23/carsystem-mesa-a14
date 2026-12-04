@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de ayuda · Carsystem</title>
+<meta name="description" content="Centro de ayuda de Carsystem: compras y pagos, entregas, cotizaciones, garantías, compatibilidad y soporte por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/marca.css">
+<style>
+body{background:#F5F3EF}
+.sombra{box-shadow:0 1px 2px rgba(40,30,20,.04),0 6px 18px rgba(40,30,20,.06)}
+/* hero oscuro de soporte */
+.ay-h{position:relative;background:var(--noche);color:var(--blanco);overflow:hidden;isolation:isolate;padding:46px 0 120px}
+.ay-h::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 50% 90% at 85% 10%,rgba(14,116,128,.45),transparent 70%),radial-gradient(ellipse 40% 60% at 10% 100%,rgba(240,168,48,.12),transparent 70%)}
+.ay-h .crumbs{color:#9FB3BD}.ay-h .crumbs a{color:var(--cian)}
+.ay-h h1{font-size:clamp(44px,6.4vw,92px);font-stretch:68%;font-weight:900;text-transform:uppercase;line-height:.9;margin:14px 0 10px}
+.ay-h h1 em{font-style:normal;color:var(--azafran)}
+.ay-h p.l{color:#C9D6DD;font-size:18px;max-width:52ch}
+.estado{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:30px;padding:7px 14px;margin-top:18px}
+.estado i{width:9px;height:9px;border-radius:50%;background:#3FCB7E;box-shadow:0 0 0 0 rgba(63,203,126,.6);animation:pul 1.8s infinite}
+.estado.off i{background:#E2A13A;animation:none}
+@keyframes pul{70%{box-shadow:0 0 0 9px rgba(63,203,126,0)}100%{box-shadow:0 0 0 0 rgba(63,203,126,0)}}
+.bq{margin-top:26px;max-width:760px;display:flex;align-items:center;gap:12px;background:var(--blanco);border-radius:16px;padding:0 10px 0 20px;min-height:68px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bq svg{width:24px;height:24px;color:var(--acero);flex:0 0 auto}
+.bq input{flex:1;border:0;outline:0;font-size:18px;min-height:64px;min-width:0;color:var(--noche)}
+.bq .n{font-family:var(--mono);font-size:12px;color:var(--acero);white-space:nowrap}
+.rapidos{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rapidos a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.22);font-weight:600;font-size:14px;transition:background .25s,color .25s,border-color .25s}
+.rapidos a svg{width:17px;height:17px;color:var(--azafran)}
+.rapidos a:hover{background:var(--azafran);color:var(--noche);border-color:var(--azafran)}.rapidos a:hover svg{color:var(--noche)}
+/* temas */
+.temas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-80px;position:relative;z-index:2}
+.tm{background:var(--blanco);border-radius:16px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:transform .35s var(--ease),box-shadow .35s;animation:sube .55s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes sube{from{opacity:0;transform:translateY(18px)}}
+.tm:hover{transform:translateY(-5px);box-shadow:0 18px 36px rgba(40,30,20,.14)}
+.tm .ti{width:50px;height:50px;border-radius:14px;background:var(--noche);color:var(--azafran);display:grid;place-items:center;transition:transform .45s var(--ease),background .3s,color .3s}
+.tm:hover .ti{transform:rotate(-10deg) scale(1.06);background:var(--azafran);color:var(--noche)}
+.tm .ti svg{width:24px;height:24px}
+.tm b{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.tm small{color:var(--acero);font-size:14px;line-height:1.35}
+.tm .c{font-family:var(--mono);font-size:11px;color:var(--petroleo);margin-top:auto}
+.tm[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.tm[aria-pressed=true] small{color:#A9B8C1}.tm[aria-pressed=true] .ti{background:var(--azafran);color:var(--noche)}.tm[aria-pressed=true] .c{color:var(--cian)}
+/* contenido */
+.ay-b{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start;padding:40px 0 70px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-t h2{font-size:clamp(28px,3vw,40px);font-stretch:72%;font-weight:900;text-transform:uppercase;line-height:1}
+.sec-t button{font-size:14px;font-weight:600;color:var(--petroleo)}
+.grupo{margin-bottom:26px;animation:sube .5s var(--ease) both}
+.grupo h3{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#A8730F;margin-bottom:10px}
+.grupo h3 svg{width:18px;height:18px}
+.faq details{background:var(--blanco);border-radius:14px;margin-bottom:8px;padding:0 18px;transition:box-shadow .3s}
+.faq details[open]{box-shadow:0 0 0 2px var(--azafran)}
+.faq summary{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .mas{width:30px;height:30px;border-radius:50%;background:#F5F3EF;display:grid;place-items:center;flex:0 0 auto;color:var(--petroleo);font-size:20px;transition:transform .35s var(--ease),background .3s}
+.faq details[open] summary .mas{transform:rotate(45deg);background:var(--azafran);color:var(--noche)}
+.faq .r{padding:0 0 18px;color:var(--pizarra);font-size:15px;line-height:1.6;animation:sube .35s var(--ease)}
+.faq mark{background:#FFF1DC;color:inherit}
+.util{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--acero)}
+.util button{border:1px solid var(--linea);border-radius:16px;padding:3px 10px;font-size:13px}
+.util button:hover{border-color:var(--noche)}
+.guias{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 30px}
+.gu{background:var(--noche);color:var(--blanco);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.gu .n{position:absolute;right:-4px;bottom:-26px;font-size:110px;font-weight:900;font-stretch:62%;color:rgba(255,255,255,.05);line-height:1}
+.gu b{font-size:17px;display:block;margin-bottom:10px}
+.gu ol{padding-left:18px;display:grid;gap:6px;font-size:14px;color:#C9D6DD}
+.gu a{display:inline-flex;gap:6px;align-items:center;margin-top:12px;font-size:14px;font-weight:600;color:var(--cian)}
+.gu a svg{width:15px;height:15px}
+.nada{background:var(--blanco);border-radius:14px;padding:26px;text-align:center}
+/* lateral de soporte */
+.lado{display:grid;gap:14px;position:sticky;top:calc(var(--hd-y) + 20px);transition:top .4s cubic-bezier(.23,1,.32,1)}
+.canal{background:var(--blanco);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;transition:transform .3s var(--ease)}
+.canal:hover{transform:translateY(-3px)}
+.canal .ci{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto}
+.canal .ci svg{width:24px;height:24px}
+.canal b{display:block;font-size:16px}.canal small{color:var(--acero);font-size:13px}
+.caso{background:var(--noche);color:var(--blanco);border-radius:16px;padding:22px}
+.caso h3{font-size:22px;font-stretch:75%;font-weight:900;text-transform:uppercase;line-height:1}
+.caso p{color:#A9B8C1;font-size:14px;margin:6px 0 14px}
+.caso .fld label{color:#C9D6DD}
+.caso .inp{background:#1A2A34;border-color:rgba(255,255,255,.14);color:var(--blanco)}
+.caso .inp::placeholder{color:#7F929D}
+.caso select.inp option{color:var(--noche)}
+.caso .chk span{color:#C9D6DD}.caso .chk a{color:var(--cian)}
+.caso .btn-amar{width:100%}
+@media (max-width:1000px){.temas{grid-template-columns:repeat(2,1fr)}.ay-b{grid-template-columns:1fr}.lado{position:static}.guias{grid-template-columns:1fr}}
+@media (max-width:560px){.temas{grid-template-columns:1fr 1fr;gap:10px}.tm{padding:16px}.tm small{display:none}.bq .n{display:none}.ay-h{padding-bottom:100px}}
+</style>
+</head>
+<body>
+<div data-header></div>
+<section class="ay-h"><div class="grano-l" aria-hidden="true"></div><div class="wrap">
+  <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Centro de ayuda</span></nav>
+  <h1>¿En qué te <em>ayudamos</em>?</h1>
+  <p class="l">Busca tu duda, elige un tema o abre un caso de soporte. Te respondemos por WhatsApp.</p>
+  <span class="estado" id="estado"><i></i><span></span></span>
+  <label class="bq"><svg><use href="#i-search"/></svg><span class="sr">Buscar en la ayuda</span><input id="fq" type="search" placeholder="Ej: pago, garantía, domicilio, taller…" autocomplete="off"><span class="n" id="nres"></span></label>
+  <div class="rapidos"><a href="/seguimiento"><svg><use href="#i-truck"/></svg>¿En qué va mi pedido?</a><a href="/cotizar"><svg><use href="#i-doc"/></svg>Pedir cotización</a><a id="waR" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Hablar con un asesor</a></div>
+</div></section>
+
+<main class="wrap">
+  <div class="temas" id="temas" role="group" aria-label="Temas"></div>
+  <div class="ay-b">
+    <section>
+      <div class="sec-t"><h2 id="tt">Preguntas frecuentes</h2><button id="verTodo" hidden>Ver todos los temas</button></div>
+      <div id="guias"></div>
+      <div class="faq" id="faq"></div>
+    </section>
+    <aside class="lado">
+      <a class="canal sombra" id="waC" target="_blank" rel="noopener"><span class="ci" style="background:#E6F4EC;color:var(--wa)"><svg><use href="#i-wa"/></svg></span><span><b>WhatsApp</b><small id="waTxt"></small></span></a>
+      <a class="canal sombra" id="mailC"><span class="ci" style="background:#E8F4F6;color:var(--petroleo)"><svg><use href="#i-mail"/></svg></span><span><b>Correo</b><small id="mailTxt"></small></span></a>
+      <div class="canal sombra"><span class="ci" style="background:#FFF3DE;color:#A8730F"><svg><use href="#i-store"/></svg></span><span><b>En la tienda</b><small id="dirTxt"></small></span></div>
+      <form class="caso" id="caso" novalidate>
+        <h3>Abrir un caso de soporte</h3><p>Cuéntanos qué pasó. Queda registrado y un asesor te escribe.</p>
+        <div class="fld"><label for="cTema">Tema</label><select class="inp" id="cTema"></select></div>
+        <div class="fld"><label for="cNom">Nombre</label><input class="inp" id="cNom" maxlength="80" autocomplete="name"><span class="msg"></span></div>
+        <div class="fld"><label for="cTel">Celular (WhatsApp)</label><input class="inp" id="cTel" type="tel" inputmode="tel" maxlength="14" placeholder="300 123 4567" autocomplete="tel"><span class="msg"></span></div>
+        <div class="fld"><label for="cRef">Pedido o cotización (opcional)</label><input class="inp" id="cRef" maxlength="12" placeholder="P-10001 o C5E91D"></div>
+        <div class="fld"><label for="cMsg">¿Qué pasó?</label><textarea class="inp" id="cMsg" maxlength="450" rows="3"></textarea><span class="msg"></span></div>
+        <label class="chk"><input type="checkbox" id="cAut"> <span>Autorizo el uso de mis datos para atender este caso (<a class="link" href="/politicas#datos" target="_blank">política de datos</a>).</span></label>
+        <div class="alerta" id="cM" style="margin:8px 0"></div>
+        <button class="btn btn-amar"><svg><use href="#i-check"/></svg>Enviar caso</button>
+      </form>
+    </aside>
+  </div>
+</main>
+<div data-footer></div>
+<script src="/assets/comun.js"></script>
+<script>
+iniciar({ activo: 'ayuda' });
+const ic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+/* temas: cada pregunta de la base de conocimiento cae en el tema por palabras clave */
+const TEMAS = [
+  { id: 'compras', t: 'Compras y pagos', d: 'Cómo comprar, medios de pago y seguridad', i: 'i-card', k: /pag|cuenta|compr|wompi|tarjeta|nequi|pse/i },
+  { id: 'entregas', t: 'Envíos y entregas', d: 'Domicilio, rutas y recoger en tienda', i: 'i-truck', k: /llega|domicilio|recoger|entrega|ruta|tienda/i },
+  { id: 'cotiza', t: 'Cotizaciones', d: 'Precio al instante, vigencia y fotos', i: 'i-doc', k: /cotiz|referencia|vencimiento|vigen|precio/i },
+  { id: 'garantia', t: 'Garantías y cambios', d: 'Cómo hacer válida tu garantía', i: 'i-shield', k: /garant|cambio|devol/i },
+  { id: 'compat', t: '¿Le sirve a mi carro?', d: 'Compatibilidad por marca, línea y año', i: 'i-car', k: /sirve|carro|compatib|placa/i },
+  { id: 'taller', t: 'Para talleres', d: 'Precio especial y rutas para tu taller', i: 'i-tool', k: /taller/i },
+  { id: 'pedido', t: 'Mi pedido', d: 'Consultar el estado sin crear cuenta', i: 'i-box', k: /pedido|estado|cuenta/i },
+  { id: 'datos', t: 'Datos y mensajes', d: 'Privacidad, recordatorios y baja', i: 'i-lock', k: /datos|mensajes|recordatorio|baja|privacidad|seguimiento/i },
+];
+const GUIAS = {
+  compras: ['Comprar en 3 pasos', ['Busca por vehículo o categoría', 'Agrega al carrito y elige domicilio o recoger', 'Paga en la página segura de Wompi'], '/tienda', 'Ir a la tienda'],
+  cotiza: ['Cotizar sin saber la referencia', ['Elige el repuesto más parecido por la foto', 'Sube una foto de la pieza o la placa', 'Un asesor te confirma en menos de 1 hora'], '/cotizar', 'Pedir cotización'],
+  garantia: ['Hacer válida la garantía', ['Ten a mano tu número de pedido', 'Abre un caso aquí o escríbenos por WhatsApp', 'Nosotros lo gestionamos con el proveedor'], '#caso', 'Abrir un caso'],
+  pedido: ['Consultar tu pedido', ['Ve a "Mi pedido"', 'Escribe el número y los 4 últimos de tu celular', 'Mira en qué paso va'], '/seguimiento', 'Ir a Mi pedido'],
+};
+let FAQ = [], tema = '', q = '';
+// orden de prioridad: los temas más específicos primero
+const PRIO = ['taller', 'datos', 'garantia', 'compat', 'entregas', 'pedido', 'compras', 'cotiza'].map(id => TEMAS.find(t => t.id === id));
+const temaDe = p => (PRIO.find(t => t.k.test(p[0])) || PRIO.find(t => t.k.test(p[1])) || { id: 'otras' }).id;
+const BASE = [
+  ['¿Cómo sé que el repuesto le sirve a mi carro?', 'Usa "Compra por vehículo" (marca, línea y año) o revisa la pestaña Compatibilidad del producto. Si tienes dudas, escríbenos por WhatsApp con la placa y te confirmamos antes de que pagues.'],
+  ['¿Cómo puedo pagar?', 'Con PSE, Nequi o tarjeta en la página segura de Wompi. Carsystem nunca ve ni guarda los datos de tu tarjeta.'],
+  ['¿Cuándo me llega el pedido?', 'Si pagas antes de las 10:00 a. m., sale en la ruta de la mañana; antes de las 3:00 p. m., en la de la tarde.'],
+  ['¿Cómo hago válida la garantía?', 'Escríbenos con tu número de pedido. Abrimos el caso y lo gestionamos con el proveedor.']];
+function pintarTemas() {
+  $('#temas').innerHTML = TEMAS.map((t, i) => { const n = FAQ.filter(f => f.tema === t.id).length;
+    return `<button type="button" class="tm sombra" style="--i:${i}" data-tm="${t.id}" aria-pressed="${tema === t.id}"><span class="ti">${ic(t.i)}</span><b>${t.t}</b><small>${t.d}</small><span class="c">${n} ${n === 1 ? 'respuesta' : 'respuestas'}${GUIAS[t.id] ? ' · guía' : ''}</span></button>`; }).join('');
+}
+const marcar = (txt, q) => q.length > 1 ? esc(txt).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : esc(txt);
+function pintar() {
+  const lq = q.toLowerCase();
+  const lista = FAQ.filter(f => (!tema || f.tema === tema) && (!lq || norm(lq).split(/\s+/).filter(Boolean).every(w => norm(f.p + ' ' + f.r).includes(w))));
+  $('#nres').textContent = q ? `${lista.length} resultado${lista.length === 1 ? '' : 's'}` : '';
+  $('#tt').textContent = tema ? TEMAS.find(t => t.id === tema).t : q ? 'Resultados' : 'Preguntas frecuentes';
+  $('#verTodo').hidden = !tema;
+  const gs = tema ? (GUIAS[tema] ? [[tema, GUIAS[tema]]] : []) : (q ? [] : Object.entries(GUIAS).slice(0, 3));
+  $('#guias').innerHTML = gs.length ? `<div class="guias">${gs.map(([k, g], i) => `<div class="gu"><span class="n">0${i + 1}</span><b>${g[0]}</b><ol>${g[1].map(x => `<li>${x}</li>`).join('')}</ol><a href="${g[2]}">${g[3]}${ic('i-arrow')}</a></div>`).join('')}</div>` : '';
+  if (!lista.length) { $('#faq').innerHTML = `<div class="nada sombra"><b>No encontramos "${esc(q)}"</b><p style="color:var(--acero);margin:6px 0 12px">Abre un caso o escríbenos y te respondemos.</p><a class="btn btn-wa" href="${waLink('Hola, tengo una pregunta: ' + q)}" target="_blank" rel="noopener">${ic('i-wa')}Preguntar por WhatsApp</a></div>`; return; }
+  const grupos = tema || q ? [[tema ? TEMAS.find(t => t.id === tema) : null, lista]] : TEMAS.map(t => [t, lista.filter(f => f.tema === t.id)]).concat([[{ t: 'Otras', i: 'p-help', id: 'otras' }, lista.filter(f => f.tema === 'otras')]]).filter(g => g[1].length);
+  $('#faq').innerHTML = grupos.map(([t, fs]) => `<div class="grupo">${t && !tema ? `<h3>${ic(t.i)}${t.t}</h3>` : ''}${fs.map(f => `<details><summary>${marcar(f.p, q)}<span class="mas">+</span></summary><div class="r">${marcar(f.r, q)}<div class="util">¿Te sirvió? <button data-u="si">Sí</button><button data-u="no">No</button></div></div></details>`).join('')}</div>`).join('');
+}
+$('#temas').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; tema = tema === b.dataset.tm ? '' : b.dataset.tm; pintarTemas(); pintar(); $('#tt').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('#verTodo').onclick = () => { tema = ''; pintarTemas(); pintar(); };
+let qT; $('#fq').oninput = e => { clearTimeout(qT); qT = setTimeout(() => { q = e.target.value.trim(); pintar(); }, 120); };
+$('#faq').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; b.parentElement.innerHTML = b.dataset.u === 'si' ? '¡Gracias! 🙌' : `Lo sentimos. <a class="link" href="#caso" onclick="document.getElementById('cMsg').focus()">Abre un caso</a> y te ayudamos.`; });
+function cargar(lista) { FAQ = lista.map(([p, r]) => ({ p, r, tema: temaDe([p, r]) })); pintarTemas(); pintar(); }
+cargar(BASE);
+api('/api/faq').then(f => { if (f.length) cargar(f.map(x => [x.pregunta, x.respuesta])); }).catch(() => {});
+if (location.hash === '#caso') setTimeout(() => $('#caso').scrollIntoView(), 300);
+
+/* canales y horario de atención en vivo */
+$('#waR').href = $('#waC').href = waLink('Hola, necesito ayuda');
+$('#waTxt').textContent = `${CS.telefono} · respuesta rápida`;
+$('#mailC').href = 'mailto:' + CS.correo; $('#mailTxt').textContent = CS.correo;
+$('#dirTxt').textContent = CS.direccion;
+(() => { const d = new Date(), dia = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
+  const abierto = (dia >= 1 && dia <= 5 && h >= 8 && h < 18) || (dia === 6 && h >= 8 && h < 13);
+  $('#estado').classList.toggle('off', !abierto);
+  $('#estado span').textContent = abierto ? 'ASESORES EN LÍNEA AHORA' : 'FUERA DE HORARIO · TE RESPONDEMOS AL ABRIR (L–V 8–6 · SÁB 8–1)'; })();
+
+/* abrir caso de soporte (queda en el panel, en "Hoy") */
+$('#cTema').innerHTML = TEMAS.map(t => `<option>${t.t}</option>`).join('') + '<option>Otro</option>';
+try { const d = JSON.parse(sessionStorage.getItem('cs-datos') || '{}'); if (d.nombre) $('#cNom').value = d.nombre; if (d.telefono) $('#cTel').value = d.telefono; } catch {}
+const vf = (id, msg) => { const f = $(id).closest('.fld'); f.classList.toggle('err', !!msg); f.querySelector('.msg').textContent = msg || ''; return !msg; };
+$('#caso').onsubmit = async e => {
+  e.preventDefault();
+  const tel = $('#cTel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, ''), m = $('#cM'); m.className = 'alerta a-err'; m.textContent = '';
+  const ok = [vf('#cNom', $('#cNom').value.trim().length < 2 ? 'Escribe tu nombre' : ''), vf('#cTel', /^3\d{9}$/.test(tel) ? '' : 'Debe tener 10 dígitos y empezar por 3'), vf('#cMsg', $('#cMsg').value.trim().length < 5 ? 'Cuéntanos un poco más' : '')].every(Boolean);
+  if (!ok) return;
+  if (!$('#cAut').checked) { m.textContent = 'Necesitamos tu autorización para atenderte.'; return; }
+  const ref = $('#cRef').value.trim().toUpperCase();
+  try {
+    await api('/api/contacto', { method: 'POST', body: JSON.stringify({ nombre: $('#cNom').value.trim(), telefono: tel, tipo: 'Particular', mensaje: `[Soporte · ${$('#cTema').value}${ref ? ' · ' + ref : ''}] ${$('#cMsg').value.trim()}`.slice(0, 600), acepta_datos: true }) });
+    $('#caso').innerHTML = `<h3>¡Caso recibido!</h3><p style="margin-top:8px">Un asesor te escribe por WhatsApp al ${esc(tel.slice(0, 3))} ••• ${esc(tel.slice(-4))} en horario de atención.</p><a class="btn btn-amar" href="${waLink('Hola, acabo de abrir un caso de soporte')}" target="_blank" rel="noopener">${ic('i-wa')}Escribir ya por WhatsApp</a>`;
+  } catch (err) { m.textContent = err.message; }
+};
+</script>
+</body>
+</html>

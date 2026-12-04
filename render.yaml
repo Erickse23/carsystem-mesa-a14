@@ -16,6 +16,9 @@ services:
         value: "2"
       - key: PYTHON_VERSION
         value: 3.11.9
+      # Hora de Colombia: sin esto el servidor usa UTC (5 horas adelante) en vigencias y ofertas
+      - key: TZ
+        value: America/Bogota
       # Valores secretos: se escriben en el panel de Render, nunca en el repositorio
       - key: CLAVE_ASESOR
         sync: false

@@ -1,7 +1,7 @@
-Mesa: [carsystem-mesa-XXX]
-URL del MVP: [URL PÚBLICA o "local: iniciar.bat / iniciar.sh"]
-URL de la API: [URL]/api/docs
-Repositorio: [URL DE GITHUB]
+Mesa: 04 (carsystem-mesa-04)
+URL del MVP: https://carsystem-conecta.onrender.com
+URL de la API: https://carsystem-conecta.onrender.com/api/docs
+Repositorio: https://github.com/Erickse23/carsystem-mesa-04
 
 Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |

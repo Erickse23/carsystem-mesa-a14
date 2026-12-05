@@ -4,6 +4,17 @@ Tienda en línea y plataforma de cotización para Carsystem: **precio en segundo
 
 > Bootcamp 2 Carsystem 360 · Nivel alto · Estud-IA (Alcaldía de Medellín · Sapiencia · Esumer). Caso con fines educativos.
 
+## Versión publicada
+
+- Página: https://carsystem-conecta.onrender.com · Panel: `/panel` · API: `/api/docs`
+- Presentación de marketing: https://carsystem-a14.netlify.app
+- Usuarios de prueba (asesor y gerencia): en el formulario docente, no en este repositorio.
+
+**Antes de probar en Render (plan gratis):**
+- Si la página lleva **15 minutos sin visitas**, Render la apaga. La siguiente visita la enciende y tarda unos 30 a 60 segundos.
+- Al encenderse, la base vuelve a los **datos del expediente**: se borran las cotizaciones, pedidos y pagos de prueba hechos antes. Los productos y los usuarios de prueba siempre están, con las mismas claves.
+- Para ver una prueba completa (cotización → recordatorio a los 2 minutos → pago → tablero), hágala de seguido, sin dejar la página quieta 15 minutos. La versión local no tiene este límite.
+
 ## Arranque con un solo comando
 
 Requisito: **Python 3.9 o superior** ([python.org](https://www.python.org/downloads/)).

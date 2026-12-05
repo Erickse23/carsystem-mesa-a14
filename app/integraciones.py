@@ -216,9 +216,18 @@ def correo_listo(evento, destino, d):
             etiqueta="Cotización lista", titulo="Tu repuesto ya tiene precio",
             texto=f"{hola}, gracias por cotizar con Carsystem. Esto es lo que pediste:",
             filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Total", _pesos(d.get("total"))),
-                   ("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16]), ("Código", qid)],
-            boton=("Ver mi cotización", f"{sitio}/seguimiento"),
+                   ("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16]), ("Código de seguimiento", d.get("codigo") or qid)],
+            boton=("Ver mi cotización", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
             nota="¿Lo quieres hoy? Si pagas antes de las 10:00 a. m. sale en la ruta de la mañana."),
+        "solicitud_recibida": dict(
+            asunto=f"📋 Recibimos tu solicitud · código {d.get('codigo')}",
+            etiqueta="Solicitud recibida", titulo="Ya estamos buscando tu repuesto",
+            texto=f"{hola}, gracias por escribirnos. En este momento no lo tenemos en bodega, así que un asesor lo está revisando "
+                  "con el proveedor. Te respondemos en menos de 1 hora en horario de atención.",
+            filas=[("Código de seguimiento", d.get("codigo") or ""), ("Lo que pediste", d.get("productos") or ""),
+                   ("Cotizaciones", d.get("cotizaciones") or "")],
+            boton=("Seguir mi solicitud", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
+            nota="Para ver el estado te pedimos este código y los últimos 4 dígitos de tu celular."),
         "respuesta_asesor": dict(
             asunto=f"💬 Te respondimos sobre tu cotización {qid}",
             etiqueta="Respuesta de tu asesor", titulo="Ya tenemos respuesta para ti",

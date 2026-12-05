@@ -286,6 +286,12 @@ def redactar_con_ia(caso):
 
 def despues_de_solicitud(resultados, para_ia, cliente):
     """Segundo plano: borradores de Gemini y avisos a Make. El cliente ya tiene su código."""
+    # sin existencias: el cliente recibe de una vez (antes de esperar a Gemini) su código y la promesa de respuesta (si dejó correo)
+    pendientes = [r for r in resultados if r["tipo"] != "automatica"]
+    if pendientes and cliente.get("correo"):
+        avisar_make("solicitud_recibida", cliente.get("codigo"), "cliente",
+                    {**cliente, "productos": ", ".join(f"{r['producto']} × {r['cantidad']}" for r in pendientes),
+                     "cotizaciones": ", ".join(r["cotizacion_id"] for r in pendientes)})
     urgencias = {}
     for caso in para_ia:
         qid = caso["cotizacion_id"]
@@ -369,7 +375,7 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
                 resultados.append({"cotizacion_id": qid, "sku": it.sku, "producto": p["producto"], "cantidad": it.cantidad,
                                    "tipo": "asesor", "urgencia": urg})
         auditar(con, f"cliente:{cid}", "solicitud_cotizacion", "grupo", grupo, None, ",".join(r["cotizacion_id"] for r in resultados))
-    datos_cliente = {"correo": s.correo, "nombre": s.nombre}
+    datos_cliente = {"correo": s.correo, "nombre": s.nombre, "codigo": grupo}
     if tareas is not None:
         tareas.add_task(despues_de_solicitud, resultados, para_ia, datos_cliente)  # corre después de responder
     else:

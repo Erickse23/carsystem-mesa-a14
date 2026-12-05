@@ -279,6 +279,10 @@ def redactar_con_ia(caso):
         return None
     urg, motivo, borrador, fuente = ia
     with conectar() as con:
+        antes = con.execute("SELECT urgencia, urgencia_motivo FROM cotizaciones WHERE cotizacion_id = ?", (qid,)).fetchone()
+        # si las reglas ya la marcaron alta (el cliente escribió "hoy", "ya", "mañana", "urgente"...), Gemini no la baja
+        if antes and antes["urgencia"] == "alta" and urg != "alta":
+            urg, motivo = "alta", antes["urgencia_motivo"]
         con.execute("""UPDATE cotizaciones SET urgencia = ?, urgencia_motivo = ?, borrador_ia = COALESCE(?, borrador_ia), ia_fuente = ?
                        WHERE cotizacion_id = ? AND estado = 'Pendiente asesor' AND ia_fuente = 'reglas'""",
                     (urg, motivo, borrador, fuente, qid))

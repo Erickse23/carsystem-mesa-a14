@@ -120,6 +120,20 @@ class ModeloRetirado(unittest.TestCase):
         self.assertTrue(pedidos[-1][0].endswith("gemini-flash-lite-latest:generateContent"))
         self.assertNotIn("thinkingConfig", pedidos[-1][1]["generationConfig"])
 
+    def test_gemini_no_baja_la_urgencia_alta(self):
+        """Si las reglas marcaron alta ("para mañana"), una urgencia media de Gemini no la baja."""
+        from app import main
+        from app.db import conectar
+        with conectar() as con:
+            qid = con.execute("SELECT cotizacion_id FROM cotizaciones LIMIT 1").fetchone()[0]
+            con.execute("UPDATE cotizaciones SET estado='Pendiente asesor', ia_fuente='reglas', urgencia='alta', "
+                        "urgencia_motivo='El cliente indica que lo necesita pronto' WHERE cotizacion_id=?", (qid,))
+        with mock.patch.object(main, "gemini_borrador", return_value=("media", "Taller", "Hola Juan, te separo 12.", "gemini-v3")):
+            self.assertEqual(main.redactar_con_ia({"cotizacion_id": qid}), "alta")
+        with conectar() as con:
+            fila = con.execute("SELECT urgencia, ia_fuente FROM cotizaciones WHERE cotizacion_id=?", (qid,)).fetchone()
+        self.assertEqual((fila[0], fila[1]), ("alta", "gemini-v3"))
+
 
 if __name__ == "__main__":
     unittest.main()

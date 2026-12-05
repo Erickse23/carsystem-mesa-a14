@@ -11,6 +11,6 @@ Integrantes y aportes
 | Carolina Osorio Idárraga | Marketing digital y gestión de comunidades | Revisión de la FAQ, pruebas de PQR con el asistente e intentos de engañar a la IA, con capturas | docs/negocio/faq.csv, casos_pqr_ia.csv, ataques_ia.md |
 | Daniela Osorio Macías | E-commerce | Revisión de la página web y diseño del embudo de compra; revisión de la información del proyecto | Revisión del sitio (con Valeria Tangarife) |
 | Sofía Múnera Zapata | IA y automatización de procesos | Piezas de marketing con la identidad de Carsystem y presentación interactiva del proyecto | Piezas gráficas y presentación HTML |
-| Valeria Tangarife Alvarez | Creación de contenidos digitales | Revisión de la página web (con Daniela) | [ARCHIVOS] |
+| Valeria Tangarife Alvarez | Creación de contenidos digitales | Revisión de la página web (con Daniela) | Revisión del sitio (con Daniela Osorio) |
 
 Los usuarios de prueba se entregan en el formulario docente, no en este repositorio.

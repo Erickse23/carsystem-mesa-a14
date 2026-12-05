@@ -53,6 +53,11 @@ async def cabeceras(request: Request, call_next):
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
         "script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; "
         "form-action 'self' https://checkout.wompi.co; frame-ancestors 'none'")
+    if request.url.path == "/api/docs":  # Swagger UI carga su JS y CSS desde jsDelivr: solo esta página lo permite
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "connect-src 'self'; frame-src 'none'; form-action 'self'; frame-ancestors 'none'")
     if request.url.path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-store"
     elif request.url.path.startswith("/fotos/"):

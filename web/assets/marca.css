@@ -81,7 +81,9 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .hd-top .tel svg{width:16px;height:16px}
 .hd-main{background:var(--noche);border-bottom:1px solid var(--pizarra-2);position:sticky;top:0;z-index:45;transition:transform .5s cubic-bezier(.22,1,.36,1),background .4s,box-shadow .4s}
 /* pegado arriba: vidrio oscuro con desenfoque y sombra */
-.hd-main.pegado{background:rgba(13,26,34,.58);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.hd-main.pegado{background:rgba(13,26,34,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom-color:rgba(255,255,255,.06);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+/* sin soporte de desenfoque: oscuro sólido para que nunca se vea lavado */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hd-main.pegado{background:var(--noche)}}
 /* al esconderse: sube rápido y el contenido se desvanece */
 .hd-main.oculto{transform:translateY(-104%);box-shadow:none;transition:transform .32s cubic-bezier(.55,0,.75,.2),box-shadow .2s}
 .hd-main.oculto>.wrap{opacity:0;filter:blur(4px);transform:translateY(-6px);transition:opacity .2s,filter .2s,transform .25s}

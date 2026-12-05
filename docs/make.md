@@ -9,10 +9,10 @@ La API ya manda cada aviso **con el correo redactado**: `para` (destinatario), `
 
 1. **Webhooks → Custom webhook** → copiar la URL → ponerla en `MAKE_WEBHOOK_URL` (Render → Environment).
 2. En Render, `CORREO_ASESOR` y `CORREO_GERENCIA`: los correos que reciben los avisos internos.
-3. Después del webhook, un **Router** con 3 rutas por `destino` (cliente, asesor y gerencia). Cada ruta lleva un filtro (`destino` = valor y `para` existe) y un módulo **Gmail → Send an email** con:
+3. Después del webhook, un **Router** con 2 rutas: **Clientes** (`destino` = cliente y `para` existe) y **Equipo** (`destino` ≠ cliente y `para` existe). **Cada ruta necesita su propio módulo Gmail → Send an email** (si una ruta termina vacía, el aviso se pierde) con:
    - **To:** `{{para}}`
    - **Subject:** `{{asunto}}`
-   - **Content:** `{{cuerpo}}`
+   - **Body type:** Raw HTML · **Content:** `{{cuerpo}}` (llega en HTML con saltos de línea y enlaces; `cuerpo_texto` trae la versión en texto plano)
 4. Activar el escenario (**ON**, programación **Immediately**).
 5. Para la prueba del jurado: `SEGUIMIENTO_MINUTOS=2`, así el recordatorio sale a los 2 minutos.
 

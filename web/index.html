@@ -242,10 +242,11 @@ body.sin-cta .foot-cta{display:none}
 @media (max-width:760px){.franja .wrap{grid-template-columns:1fr;padding:28px 0}.franja .wrap>div+div::before{display:none}}
 
 /* ===== palabra que rota en el hero ===== */
-.rot{display:inline-block;white-space:nowrap}
-.rot .ri{display:inline-block;transition:transform .45s var(--ease),opacity .45s var(--ease),filter .45s var(--ease)}
-.rot .ri.out{transform:translateY(-55%);opacity:0;filter:blur(5px)}
-.rot .ri.inn{transform:translateY(55%);opacity:0;filter:blur(5px);transition:none}
+/* el ancho se anima de una palabra a otra (antes la línea saltaba); sin desenfoque sobre el degradado (fantasma y lentitud) */
+.rot{display:inline-block;white-space:nowrap;text-align:left;transition:width .55s var(--ease)}
+.rot .ri{display:inline-block;transition:transform .5s var(--ease),opacity .4s ease;will-change:transform,opacity}
+.rot .ri.out{transform:translateY(-35%);opacity:0;transition:transform .35s cubic-bezier(.55,0,.75,.2),opacity .3s ease}
+.rot .ri.inn{transform:translateY(35%);opacity:0;transition:none}
 /* ===== franja de marcas en movimiento ===== */
 .marcas{background:var(--noche);color:var(--blanco);overflow:hidden;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06);position:relative}
 .marcas::before,.marcas::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
@@ -432,10 +433,19 @@ const MOV = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const em = $('#rot'); let pal = ['Chevrolet', 'Mazda', 'Renault', 'taller'], k = 0;
   em.innerHTML = '<span class="rot"><span class="ri">Chevrolet</span></span>';
   vehiculos().then(v => { const m = Object.keys(v); if (m.length) pal = [...m, 'taller']; }).catch(() => {});
+  addEventListener('resize', () => { const r = em.querySelector('.rot'); if (r) r.style.width = ''; });
   if (MOV) setInterval(() => {
     if (document.hidden || !tx[0].classList.contains('on')) return;
-    const ri = em.querySelector('.ri'); ri.classList.add('out');
-    setTimeout(() => { k = (k + 1) % pal.length; ri.textContent = pal[k]; ri.classList.remove('out'); ri.classList.add('inn'); requestAnimationFrame(() => requestAnimationFrame(() => ri.classList.remove('inn'))); }, 420);
+    const ri = em.querySelector('.ri'), rot = em.querySelector('.rot'), sig = pal[(k + 1) % pal.length];
+    // mide la palabra que viene para que el ancho cambie suave mientras sale la anterior
+    const med = document.createElement('span'); med.className = 'ri'; med.style.cssText = 'position:absolute;visibility:hidden'; med.textContent = sig;
+    rot.appendChild(med); const w = med.getBoundingClientRect().width; med.remove();
+    rot.style.width = rot.getBoundingClientRect().width + 'px'; void rot.offsetWidth;
+    ri.classList.add('out'); rot.style.width = w + 'px';
+    setTimeout(() => {
+      k = (k + 1) % pal.length; ri.textContent = sig; ri.classList.remove('out'); ri.classList.add('inn');
+      requestAnimationFrame(() => requestAnimationFrame(() => ri.classList.remove('inn')));
+    }, 340);
   }, 2600);
 })();
 

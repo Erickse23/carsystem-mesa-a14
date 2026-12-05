@@ -4,7 +4,7 @@ const CS = {
   whatsapp: '570000000000',   // [DATO REAL] número de WhatsApp de Carsystem con indicativo, sin +
   telefono: '+57 300 000 0000',  // [DATO REAL]
   correo: 'contacto@carsystem.co',   // [DATO REAL] correo de atención
-  redes: { instagram: '', youtube: '', facebook: '', tiktok: '' },  // [DATO REAL] pega aquí los enlaces. Los vacíos solo se ven en localhost (de muestra); en el sitio publicado se ocultan
+  redes: { instagram: '', youtube: '', facebook: '', tiktok: '' },  // [DATO REAL] pega aquí los enlaces. Mientras estén vacíos, el ícono se ve y dice "muy pronto"
   direccion: 'Guayabal, Medellín · dirección exacta por confirmar',
   horario: 'Lunes a viernes 8:00 a. m. – 6:00 p. m. · Sábado 8:00 a. m. – 1:00 p. m.'
 };
@@ -262,9 +262,10 @@ const ICO_CAT = { Frenos: 'c-frenos', Motor: 'c-motor', 'Suspensión': 'c-susp',
 const RED_ICO = { instagram: 'i-ig', facebook: 'i-fb', tiktok: 'i-tt', youtube: 'i-yt' };
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const NOMBRE_RED = { instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok' };
-const redes = () => Object.entries(CS.redes || {}).filter(([, u]) => u || LOCAL).map(([k, u]) => u
+const redes = () => Object.entries(CS.redes || {}).map(([k, u]) => u
     ? `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${NOMBRE_RED[k]}" title="${NOMBRE_RED[k]}"><svg><use href="#${RED_ICO[k]}"/></svg></a>`
-    : `<a href="#" onclick="event.preventDefault();toast('Falta el enlace de ${NOMBRE_RED[k]} (configúralo en comun.js)')" aria-label="${NOMBRE_RED[k]} (enlace pendiente)" title="${NOMBRE_RED[k]} · enlace pendiente" style="opacity:.6"><svg><use href="#${RED_ICO[k]}"/></svg></a>`).join('')
+    // sin enlace todavía: el ícono se ve igual y avisa que pronto (el enlace real va en CS.redes)
+    : `<a href="#" onclick="event.preventDefault();toast('Muy pronto en ${NOMBRE_RED[k]}. Mientras tanto, escríbenos por WhatsApp')" aria-label="${NOMBRE_RED[k]} (próximamente)" title="${NOMBRE_RED[k]} · próximamente"><svg><use href="#${RED_ICO[k]}"/></svg></a>`).join('')
   + `<span class="rsep" aria-hidden="true"></span><a href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg><use href="#i-wa"/></svg></a>`
   + `<a href="mailto:${esc(CS.correo)}" aria-label="Correo ${esc(CS.correo)}" title="${esc(CS.correo)}"><svg><use href="#i-mail"/></svg></a>`;
 function encabezado({ activo = '' } = {}) {

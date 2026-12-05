@@ -1,4 +1,5 @@
 """Gemini (IA) y Make (avisos). Las claves solo viven en variables de entorno (controles 4 y 8)."""
+import html
 import json
 import os
 import re
@@ -231,7 +232,16 @@ def correo_listo(evento, destino, d):
     }
     asunto, cuerpo = c.get(evento, (f"Aviso Carsystem: {evento}", json.dumps(d, ensure_ascii=False)))
     para = d.get("correo") if destino == "cliente" else os.environ.get(f"CORREO_{destino.upper()}", "")
-    return {"para": para or "", "asunto": asunto, "cuerpo": cuerpo + firma}
+    texto = cuerpo + firma
+    return {"para": para or "", "asunto": asunto, "cuerpo": _html(texto), "cuerpo_texto": texto}
+
+
+def _html(texto):
+    """El módulo de Gmail de Make envía HTML: se escapa el texto, los enlaces quedan clicables y los saltos de línea se respetan."""
+    t = html.escape(texto)
+    t = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', t)
+    return ('<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#0D1A22">'
+            + t.replace("\n", "<br>") + "</div>")
 
 
 def avisar_make(evento, cotizacion_id, destino, datos):

@@ -568,7 +568,7 @@ def revisar_alertas():
     """Alertas a Make para gerencia (una vez al día por caso): punto de reorden (INV-01) y ROAS bajo el umbral."""
     with conectar() as con:
         bajos = con.execute("SELECT sku, producto, stock, stock_minimo FROM productos WHERE activo = 1 AND stock <= stock_minimo").fetchall()
-        umbral = regla(con, "roas_minimo", float, 3.0)
+        umbral = regla(con, "roas_minimo", float, 4.0)
         campanas = [c for c in calcular_kpis(con)["indicadores"][7]["actual"] if c["roas"] is not None and c["roas"] < umbral]
     casos = [("alerta_reorden", p["sku"], {"sku": p["sku"], "producto": p["producto"], "existencias": p["stock"], "minimo": p["stock_minimo"]})
              for p in bajos]
@@ -763,9 +763,11 @@ def calcular_kpis(con):
              "actual": mediana(resp_mvp), "meta": 1.0, "sentido": "menor"},
             {"id": "respuestas_automaticas", "nombre": "Respuestas automáticas (%)", "linea_base": 0.0,
              "actual": round(100 * sum(1 for r in mvp if r["tipo_respuesta"] == "automatica") / len(mvp), 1) if mvp else None, "meta": 60.0, "sentido": "mayor"},
-            {"id": "tasa_cierre", "nombre": "Tasa de cierre (%)", "linea_base": cierre(hist), "actual": cierre(mvp), "meta": cierre(hist), "sentido": "mayor"},
-            {"id": "cotizaciones_con_canal", "nombre": "Cotizaciones con canal y origen (%)", "linea_base": con_origen_hist,
-             "actual": con_canal_mvp, "meta": 100.0, "sentido": "mayor", "detalle": {"con_codigo_campana_mvp": con_campana_mvp}},
+            {"id": "tasa_cierre", "nombre": "Tasa de cierre (%)", "linea_base": cierre(hist), "actual": cierre(mvp), "meta": meta("meta_cierre", 60.0), "sentido": "mayor"},
+            {"id": "cotizaciones_con_canal", "nombre": "Cotizaciones con canal y origen (%)", "linea_base": 76.0,
+             "actual": con_canal_mvp, "meta": 100.0, "sentido": "mayor",
+             "detalle": {"con_codigo_campana_mvp": con_campana_mvp, "contactos_con_origen_hist": con_origen_hist,
+                         "nota_base": "COT-01: 73 de 96 cotizaciones con origen (23 sin registrar); en contactos (INT-01) es el 83 %"}},
             {"id": "recuperadas_recordatorio", "nombre": "Recuperadas tras recordatorio", "linea_base": 0,
              "actual": sum(1 for r in con_rec if r["estado"] == "Ganada"), "meta": meta("meta_recuperadas"), "sentido": "mayor",
              "detalle": {"con_recordatorio": len(con_rec), "nota_base": "sin registro en el expediente"}},
@@ -776,7 +778,7 @@ def calcular_kpis(con):
              "actual": por_segmento(mvp), "meta": {"Taller": meta("meta_conversion_taller", seg_base.get("Taller")),
                                                    "Particular": meta("meta_conversion_particular", seg_base.get("Particular"))}, "sentido": "mayor"},
             {"id": "roas_campana", "nombre": "ROAS por campaña", "linea_base": {c["campana_id"]: c["roas_base"] for c in camp},
-             "actual": camp, "meta": meta("roas_minimo", 3.0), "sentido": "mayor"},
+             "actual": camp, "meta": meta("roas_minimo", 4.0), "sentido": "mayor"},
             {"id": "ab_recordatorio", "nombre": "Conversión por versión A/B del recordatorio", "linea_base": None, "actual": ab,
              "meta": "Gana la que convierte mejor", "sentido": "mayor"},
         ],

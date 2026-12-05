@@ -15,7 +15,7 @@
 Lectura del 4 de diciembre (captura en `evidencias/powerbi-datos.jpg`), con las cotizaciones de prueba hechas en la página publicada:
 - **Tiempo de respuesta:** de 4 h en el expediente a **0 h** de mediana. Cuando hay existencias, el precio sale al instante; la meta era ≤ 1 h. Las que necesitan asesor llegan al panel con la urgencia marcada y el borrador listo.
 - **Respuestas automáticas:** de 0 % a **75 %** (meta ≥ 60 %).
-- **Cotizaciones con canal y origen:** de 83,3 % a **100 %**: toda cotización de la página guarda canal y campaña.
+- **Cotizaciones con canal y origen:** de 76 % (COT-01) a **100 %**: toda cotización de la página guarda canal y campaña.
 - **Tasa de cierre y conversión por segmento:** todavía sin datos, porque ninguna cotización de prueba se ha pagado. Se mide cuando entren pagos.
 - **ROAS:** CMP-01 (0,09) y CMP-02 (1,81) están por debajo de 3, la meta de ejemplo. El sistema le avisa a gerencia por Make.
 

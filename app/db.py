@@ -251,7 +251,8 @@ REGLAS_V2 = [
     ("meta_venta_cruzada", "15", "Meta de solicitudes con más de un repuesto, % (EJEMPLO: la fija E-Commerce)"),
     ("meta_conversion_taller", "55", "Meta de conversión del segmento taller, % (EJEMPLO: la fija la mesa)"),
     ("meta_conversion_particular", "40", "Meta de conversión del segmento particular, % (EJEMPLO: la fija la mesa)"),
-    ("roas_minimo", "3", "ROAS mínimo por campaña; por debajo, la API avisa a gerencia por Make (EJEMPLO: lo fija Marketing)"),
+    ("roas_minimo", "4", "ROAS meta por campaña (plan de Marketing: 4x en conversión y remarketing); por debajo, la API avisa a gerencia por Make"),
+    ("meta_cierre", "60", "Meta de tasa de cierre, % (plan de Marketing y COT-01: de 45,8 % a 60 %)"),
 ]
 
 

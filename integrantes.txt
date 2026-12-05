@@ -1,4 +1,4 @@
-Mesa: 04 (carsystem-mesa-04)
+Mesa: B-14 (repositorio: carsystem-mesa-04)
 URL del MVP: https://carsystem-conecta.onrender.com
 URL de la API: https://carsystem-conecta.onrender.com/api/docs
 Repositorio: https://github.com/Erickse23/carsystem-mesa-04

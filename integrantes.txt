@@ -6,8 +6,11 @@ Repositorio: https://github.com/Erickse23/carsystem-mesa-04
 Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |
 |---|---|---|---|
-| Erick Sebastián Niño Sierra | IA y automatización de procesos | API, base de datos, web, seguridad, despliegue | app/, web/, docs/ |
-| Javier Campuzano | IA y automatización de procesos | Tablero Power BI (9 indicadores con línea base y meta) y escenario de Make | docs/carsystem.pbix |
-| [NOMBRE] | [DISCIPLINA] | [APORTE] | [ARCHIVOS] |
+| Erick Sebastián Niño Sierra | IA y automatización de procesos | Diseño web y usabilidad (interfaz, experiencia de compra y panel del asesor), API, base de datos, automatizaciones con Gemini y Make, seguridad y despliegue | app/, web/, docs/ |
+| Javier Campuzano Vega | IA y automatización de procesos | Tablero Power BI (9 indicadores con línea base y meta) y escenario de Make | docs/carsystem.pbix |
+| Carolina Osorio Idárraga | Marketing digital y gestión de comunidades | Revisión de la FAQ, pruebas de PQR con el asistente e intentos de engañar a la IA, con capturas | docs/negocio/faq.csv, casos_pqr_ia.csv, ataques_ia.md |
+| Daniela Osorio Macías | E-commerce | Revisión de la página web y diseño del embudo de compra; revisión de la información del proyecto | Revisión del sitio (con Vale) |
+| Sofía Múnera Zapata | IA y automatización de procesos | Piezas de marketing con la identidad de Carsystem y presentación interactiva del proyecto | Piezas gráficas y presentación HTML |
+| [NOMBRE COMPLETO DE VALE] | Contenido IA | Revisión de la página web (con Daniela) | [ARCHIVOS] |
 
 Los usuarios de prueba se entregan en el formulario docente, no en este repositorio.

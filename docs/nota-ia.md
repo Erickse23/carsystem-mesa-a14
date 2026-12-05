@@ -5,7 +5,15 @@ La guía permite usar IA (incluido el código) si se declara y se documenta.
 ## Herramientas
 - **Claude (Anthropic):** apoyo para escribir el código de la API, la web, las pruebas, los correos y la documentación, y para diagnosticar los errores del despliegue. Todo fue ejecutado, probado y revisado por el equipo en local y en Render.
 - **Gemini (Google):** dentro del producto, clasifica la urgencia y redacta borradores que el asesor revisa. No fija precios.
-- [AGREGAR otras herramientas usadas por el equipo]
+- **Claude, por integrante:**
+  - Javier Campuzano: armar el tablero de Power BI.
+  - Daniela Osorio: diseñar el embudo de compra.
+  - Carolina Osorio: estructurar las respuestas de las pruebas del asistente.
+  - Sofía Múnera: convertir el contenido del proyecto en una presentación HTML interactiva.
+- **ChatGPT (Sofía Múnera):** organizar las ideas y redactar el contenido de las piezas de marketing; también generó algunas imágenes de esas piezas.
+- **Canva (Sofía Múnera):** generar imágenes y armar las piezas gráficas con la identidad visual de Carsystem.
+- **Google Docs (Daniela Osorio):** revisar la información que montó Sofía.
+- Las fotos del sitio web **no** son generadas con IA: son fotos libres de Unsplash revisadas por el equipo. Las imágenes generadas con IA solo están en las piezas de marketing.
 
 ## Errores de la IA que detectamos al programar y corregimos
 1. **Redondeo de precios.** El cálculo inicial usaba el redondeo de Python (al par más cercano): 385.000 − 3 % daba $373.400 en vez de $373.500. La prueba de precio lo detectó y se cambió a redondeo comercial (`app/reglas.py`).

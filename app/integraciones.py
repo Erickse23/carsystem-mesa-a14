@@ -36,13 +36,16 @@ def _presupuesto_ok():
     return _llamadas["n"] < limite
 
 
-def gemini_borrador(caso):
-    """Devuelve (urgencia, motivo, borrador, fuente) o None si no hay IA disponible."""
+def gemini_borrador(caso, con=None):
+    """Devuelve (urgencia, motivo, borrador, fuente) o None si no hay IA disponible.
+
+    con: conexión abierta del que llama. Los errores se anotan en ella para no bloquear la base
+    (SQLite admite un solo escritor: una conexión nueva esperaría a la del que llama y fallaría)."""
     clave = os.environ.get("GEMINI_API_KEY")
     if not clave:
         return None
     if not _presupuesto_ok():
-        registrar("alerta_presupuesto_ia", None, "gerencia", "omitido", "Se alcanzó el límite diario de llamadas a Gemini")
+        registrar("alerta_presupuesto_ia", None, "gerencia", "omitido", "Se alcanzó el límite diario de llamadas a Gemini", con)
         return None
     modelo = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     cuerpo = {
@@ -69,7 +72,11 @@ def gemini_borrador(caso):
             return urg, str(out.get("motivo", ""))[:200], None, f"gemini-{INSTRUCCIONES_VERSION}-descartado"
         return urg, str(out.get("motivo", ""))[:200], borrador[:800], f"gemini-{INSTRUCCIONES_VERSION}"
     except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as e:
-        registrar("error_ia", None, "sistema", "fallido", str(e)[:300])
+        detalle = str(e)[:300]
+        if isinstance(e, urllib.error.HTTPError):
+            detalle = f"HTTP {e.code}: " + e.read().decode(errors="ignore")[:250]
+        print("Gemini no respondió:", detalle, flush=True)
+        registrar("error_ia", None, "sistema", "fallido", detalle, con)
         return None
 
 
@@ -91,10 +98,14 @@ def alerta_unica(evento, clave, destino, datos):
     return avisar_make(evento, clave, destino, datos)
 
 
-def registrar(evento, cotizacion_id, destino, estado, detalle):
+def registrar(evento, cotizacion_id, destino, estado, detalle, con=None):
+    fila = (ahora(), evento, cotizacion_id, destino, estado, detalle)
+    sql = "INSERT INTO notificaciones (fecha, evento, cotizacion_id, destino, estado, detalle) VALUES (?,?,?,?,?,?)"
+    if con is not None:
+        con.execute(sql, fila)
+        return
     with conectar() as con:
-        con.execute("INSERT INTO notificaciones (fecha, evento, cotizacion_id, destino, estado, detalle) VALUES (?,?,?,?,?,?)",
-                    (ahora(), evento, cotizacion_id, destino, estado, detalle))
+        con.execute(sql, fila)
 
 
 def avisar_make(evento, cotizacion_id, destino, datos):

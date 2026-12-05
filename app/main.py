@@ -322,7 +322,7 @@ def crear_solicitud(s: Solicitud):
                         "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
                         "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0],
                         "base_conocimiento": [dict(f) for f in con.execute("SELECT pregunta, respuesta FROM faq ORDER BY id LIMIT 12").fetchall()]}
-                ia = gemini_borrador(caso)
+                ia = gemini_borrador(caso, con)
                 if ia and ia[2]:
                     urg, motivo, borrador, fuente = ia
                 else:

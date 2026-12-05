@@ -37,6 +37,24 @@ class GeminiCaido(unittest.TestCase):
         self.assertTrue(fila["borrador_ia"])
         self.assertEqual(errores, 1)
 
+    def test_mientras_gemini_piensa_la_base_queda_libre(self):
+        """Otra escritura durante la llamada a Gemini no debe esperar a la solicitud (antes: «database is locked»)."""
+        import sqlite3
+
+        def lento(req, timeout=None):
+            otra = sqlite3.connect(db.DB_PATH, timeout=1)
+            otra.execute("INSERT INTO notificaciones (fecha, evento, destino, estado, detalle) VALUES ('x','prueba','x','x','x')")
+            otra.commit()
+            otra.close()
+            raise urllib.error.URLError("sin red")
+
+        s = main.Solicitud(nombre="Concurrente", tipo_cliente="Particular", telefono="3000000010",
+                           items=[{"sku": "EL-402", "cantidad": 30}], acepta_datos=True)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "clave-de-prueba"}), \
+             mock.patch("urllib.request.urlopen", side_effect=lento):
+            r = main.crear_solicitud(s)
+        self.assertEqual(r["cotizaciones"][0]["tipo"], "asesor")
+
 
 class _Resp:
     def __init__(self, datos):

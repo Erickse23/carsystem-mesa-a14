@@ -276,6 +276,24 @@ def crear_solicitud(s: Solicitud):
     canal = canal_campana or s.canal
     ahora_txt = ahora()
     resultados = []
+    # 1) Gemini se consulta ANTES de abrir la escritura: si tarda, la base queda libre para los demás
+    #    (SQLite admite un solo escritor; esperar a la IA con la base ocupada bloqueaba otras solicitudes).
+    ia_previa = {}
+    with conectar() as con:
+        cli0 = con.execute("SELECT segmento FROM clientes WHERE telefono = ?", (s.telefono,)).fetchone()
+        seg0 = cli0["segmento"] if cli0 else s.tipo_cliente
+        faq = [dict(f) for f in con.execute("SELECT pregunta, respuesta FROM faq ORDER BY id LIMIT 12").fetchall()]
+        casos = []
+        for it in s.items:
+            p = con.execute("SELECT * FROM productos WHERE sku = ?", (it.sku,)).fetchone()
+            if p and p["stock"] < it.cantidad:
+                casos.append((it.sku, {"segmento": seg0, "producto": p["producto"], "sku": p["sku"], "cantidad": it.cantidad,
+                                       "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
+                                       "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0],
+                                       "base_conocimiento": faq}))
+    for sku, caso in casos:
+        ia_previa[sku] = gemini_borrador(caso)
+    # 2) Escritura corta: cliente, cotizaciones y auditoría en una sola transacción
     with conectar() as con:
         cli = con.execute("SELECT * FROM clientes WHERE telefono = ?", (s.telefono,)).fetchone()
         if cli:
@@ -318,11 +336,7 @@ def crear_solicitud(s: Solicitud):
                                    "garantia_meses": p["garantia_meses"], "respondida_en": respondida})
             else:
                 # Rama 2: sin existencias → IA clasifica y redacta; el asesor revisa y envía
-                caso = {"segmento": segmento, "producto": p["producto"], "sku": p["sku"], "cantidad": it.cantidad,
-                        "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
-                        "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0],
-                        "base_conocimiento": [dict(f) for f in con.execute("SELECT pregunta, respuesta FROM faq ORDER BY id LIMIT 12").fetchall()]}
-                ia = gemini_borrador(caso, con)
+                ia = ia_previa.get(it.sku)
                 if ia and ia[2]:
                     urg, motivo, borrador, fuente = ia
                 else:

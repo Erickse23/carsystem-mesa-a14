@@ -67,6 +67,7 @@ body{background:#F5F3EF}
 .pc.sel .ck{background:var(--azafran);color:var(--noche);transform:scale(1.1)}
 .pc .qty{display:none;margin:8px 0 0;align-self:flex-start;background:var(--blanco)}
 .pc.sel .qty{display:inline-flex}
+.pc .qty input{width:52px;font-size:16px;font-weight:600;-moz-appearance:textfield;appearance:textfield}.pc .qty input::-webkit-outer-spin-button,.pc .qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.pc .qty input:focus{background:#FFF7E0;border-radius:6px}
 .av-st{display:block;font-size:12px;color:#A8730F;font-weight:600;margin-top:6px;line-height:1.3;text-transform:none;letter-spacing:0;font-family:inherit}
 .pc:not(.sel) .av-st{display:none}
 .vacio-b{grid-column:1/-1;background:var(--blanco);border-radius:14px;padding:26px;text-align:center}
@@ -77,6 +78,7 @@ body{background:#F5F3EF}
 .marcas-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .mv{background:var(--blanco);border-radius:14px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:17px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:all .3s var(--ease)}
 .mv svg{width:38px;height:38px;color:var(--petroleo);transition:transform .4s var(--ease),color .3s}
+.mv svg.lg{width:auto;height:34px;max-width:72px}.mv:hover svg.lg{transform:scale(1.08)}
 .mv:hover{transform:translateY(-3px)}.mv:hover svg{transform:translateX(4px)}
 .mv[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.mv[aria-pressed=true] svg{color:var(--azafran)}
 .sub-t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acero);margin:22px 0 10px;display:block}
@@ -273,13 +275,19 @@ function pintarCats() {
   const cs = ordenCats(CAT.map(p => p.categoria));
   $('#cats').innerHTML = `<button type="button" data-c="" aria-pressed="${!cat}">${ic('p-todo')}Todos</button>` + cs.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${cat === c}">${ic(ICO_CAT[c] || 'i-box')}${esc(c)}</button>`).join('');
 }
+// Emblemas simplificados (dibujados a mano en SVG, un solo color) para reconocer la marca de un vistazo
+const LOGOS = {
+  Chevrolet: '<svg class="lg" viewBox="0 0 100 40" aria-hidden="true"><path fill="currentColor" d="M4 13h33l3-10h24l-3 10h39l-4 14H63l-3 10H36l3-10H0z"/></svg>',
+  Mazda: '<svg class="lg" viewBox="0 0 100 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="40" rx="45" ry="35"/><path d="M14 50C28 33 40 26 50 52C60 26 72 33 86 50"/></g></svg>',
+  Renault: '<svg class="lg" viewBox="0 0 64 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M32 4L60 50L32 96L4 50Z"/><path d="M32 26L46 50L32 74L18 50Z"/></g></svg>'
+};
 function pintarProds() {
   const q = $('#q').value.trim().toLowerCase();
   const l = CAT.filter(p => (!cat || p.categoria === cat) && (!q || coincide(p, q)));
   $('#prods').innerHTML = l.length ? l.map((p, i) => { const s = SEL.find(x => x.sku === p.sku); return `<div class="pc ${s ? 'sel' : ''}" style="--i:${i}" data-sku="${p.sku}" role="button" tabindex="0" aria-pressed="${!!s}" aria-label="${esc(p.producto)}">
       <div class="ph"><img src="${fotoP(p, 400)}" alt="" loading="lazy"><span class="ck">${ic('i-check')}</span><span class="st ${p.existencias ? '' : 'no'}"><i></i>${p.existencias ? 'En bodega' : 'Bajo pedido'}</span></div>
       <div class="bd"><small>${esc(p.marca)}</small><b>${esc(p.producto)}</b><span class="pr">${money(precioVigente(p))}</span>
-      <span class="qty" data-noclick><button type="button" data-q="-1" aria-label="Quitar uno">−</button><span>${s ? s.cantidad : 1}</span><button type="button" data-q="1" aria-label="Agregar uno">+</button></span>
+      <span class="qty" data-noclick><button type="button" data-q="-1" aria-label="Quitar uno">−</button><input class="qn" type="number" inputmode="numeric" min="1" max="50" value="${s ? s.cantidad : 1}" aria-label="Cantidad de ${esc(p.producto)}"><button type="button" data-q="1" aria-label="Agregar uno">+</button></span>
       <small class="av-st" ${s && s.cantidad > p.existencias ? '' : 'hidden'}>Hay ${p.existencias} en bodega: un asesor te cotiza el resto</small></div></div>`; }).join('')
     : `<div class="vacio-b"><b>No encontramos "${esc(q)}"</b><p style="color:var(--acero)">Prueba con otra palabra o pregúntanos por WhatsApp.</p></div>`;
 }
@@ -288,20 +296,28 @@ let qT; $('#q').oninput = () => { clearTimeout(qT); qT = setTimeout(pintarProds,
 function alternar(sku) {
   const i = SEL.findIndex(s => s.sku === sku);
   if (i >= 0) SEL.splice(i, 1); else { if (SEL.length >= 5) { toast('Máximo 5 repuestos por cotización'); return; } SEL.push({ sku, cantidad: 1 }); }
-  const card = $(`.pc[data-sku="${sku}"]`); card.classList.toggle('sel', i < 0); card.setAttribute('aria-pressed', i < 0); card.querySelector('.qty span').textContent = 1;
+  const card = $(`.pc[data-sku="${sku}"]`); card.classList.toggle('sel', i < 0); card.setAttribute('aria-pressed', i < 0); card.querySelector('.qty input').value = 1;
   barra();
 }
 $('#prods').addEventListener('click', e => {
   const q = e.target.closest('[data-q]'), card = e.target.closest('.pc'); if (!card) return;
-  if (q) { const s = SEL.find(x => x.sku === card.dataset.sku); if (!s) return; s.cantidad = Math.max(1, Math.min(50, s.cantidad + +q.dataset.q)); card.querySelector('.qty span').textContent = s.cantidad; card.querySelector('.av-st').hidden = s.cantidad <= P(s.sku).existencias; barra(); return; }
+  if (q) { const s = SEL.find(x => x.sku === card.dataset.sku); if (!s) return; fijarCant(card, s.cantidad + +q.dataset.q); return; }
   if (e.target.closest('[data-noclick]')) return;
   alternar(card.dataset.sku);
 });
-$('#prods').addEventListener('keydown', e => { const c = e.target.closest('.pc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(c.dataset.sku); } });
+function fijarCant(card, n) {
+  const s = SEL.find(x => x.sku === card.dataset.sku); if (!s) return;
+  s.cantidad = Math.max(1, Math.min(50, Math.round(+n) || 1));
+  card.querySelector('.qty input').value = s.cantidad; card.querySelector('.av-st').hidden = s.cantidad <= P(s.sku).existencias; barra();
+}
+// escribir la cantidad directamente (máximo 50): se aplica al salir del campo o con Enter
+$('#prods').addEventListener('change', e => { if (e.target.matches('.qn')) fijarCant(e.target.closest('.pc'), e.target.value); });
+$('#prods').addEventListener('input', e => { if (e.target.matches('.qn') && e.target.value !== '') { const c = e.target.closest('.pc'), s = SEL.find(x => x.sku === c.dataset.sku); if (s) { s.cantidad = Math.max(1, Math.min(50, Math.round(+e.target.value) || 1)); c.querySelector('.av-st').hidden = s.cantidad <= P(s.sku).existencias; barra(); } } });
+$('#prods').addEventListener('keydown', e => { const c = e.target.closest('.pc'); if (e.target.matches('.qn')) { if (e.key === 'Enter') e.target.blur(); return; } if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(c.dataset.sku); } });
 
 /* ---------- paso 2 ---------- */
 function pintarVeh() {
-  $('#vm').innerHTML = Object.keys(VEH).map(m => `<button type="button" class="mv" data-m="${esc(m)}" aria-pressed="${veh.marca === m}">${ic('i-car')}${esc(m)}</button>`).join('')
+  $('#vm').innerHTML = Object.keys(VEH).map(m => `<button type="button" class="mv" data-m="${esc(m)}" aria-pressed="${veh.marca === m}">${LOGOS[m] || ic('i-car')}${esc(m)}</button>`).join('')
     + `<button type="button" class="mv" data-m="" aria-pressed="${veh.marca === '' && veh.saltar ? 'true' : 'false'}">${ic('p-help')}Otro / no sé</button>`;
   const ls = VEH[veh.marca] || [];
   $('#vl').innerHTML = ls.length ? `<span class="sub-t">Línea</span><div class="chips">${ls.map((l, i) => `<button type="button" style="--i:${i}" data-l="${esc(l.linea)}" aria-pressed="${veh.linea === l.linea}">${esc(l.linea)}</button>`).join('')}</div>` : '';

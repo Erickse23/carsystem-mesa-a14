@@ -140,6 +140,29 @@ table.t{width:100%;border-collapse:collapse}
 .q .meta b{color:var(--p-tx)!important}
 .q .msgc{background:var(--p-in);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+/* tarjeta de cotización por responder: borde completo del color de la urgencia y dos columnas (lo que pide | tu respuesta) */
+.qc{--u:var(--azafran);background:var(--p-c);border:1.5px solid color-mix(in srgb,var(--u) 55%,transparent);border-radius:18px;margin-bottom:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.qc.u-alta{--u:var(--p-bad)}.qc.u-baja{--u:var(--p-ok)}
+.qc-h{display:flex;align-items:center;gap:14px;padding:11px 18px;background:color-mix(in srgb,var(--u) 13%,transparent);border-bottom:1px solid color-mix(in srgb,var(--u) 30%,transparent)}
+.qc-u{display:inline-flex;align-items:center;gap:8px;color:var(--u);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.qc-u i{width:9px;height:9px;border-radius:50%;background:var(--u)}.u-alta .qc-u i{animation:pulv 1.6s infinite}
+.qc-n{color:var(--p-mu);font-size:12px;font-family:var(--mono)}
+.qc-t{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--p-mu);font-size:13px}.qc-t svg{width:15px;height:15px}.qc-t.late{color:var(--p-bad);font-weight:700}
+.qc-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px;padding:20px 20px 18px}
+.qc-l{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--p-mu);margin-bottom:6px}
+.qc-p{display:block;color:#fff;font-size:22px;line-height:1.2;letter-spacing:-.01em}.qc-p em{font-style:normal;color:var(--azafran)}
+.qc-ch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.qc-ch span{display:inline-flex;align-items:center;gap:6px;background:var(--p-in);border:1px solid var(--p-ln);border-radius:20px;padding:5px 11px;font-size:13px;color:var(--p-tx)}
+.qc-ch svg{width:14px;height:14px;color:var(--p-mu)}.qc-ch .falta{color:#FFB4A8}.qc-ch .falta svg{color:var(--p-bad)}
+.qc-msg{margin:4px 0 0;padding:12px 16px;border-left:3px solid var(--u);background:var(--p-in);border-radius:0 12px 12px 0;color:#fff;font-size:16px;line-height:1.45}
+.qc-msg small{display:block;font-size:11px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--p-mu);margin-bottom:4px}
+.qc-sin,.qc-fo{color:var(--p-mu);font-size:13px;margin-top:8px}
+.qc-r{display:flex;flex-direction:column}
+.qc-ia{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.qc-ia small{color:var(--p-mu);font-size:13px}
+.qc-r textarea{min-height:120px;font-size:15px;line-height:1.5}
+.qc-r .note{margin-top:6px}
+@media (max-width:900px){.qc-b{grid-template-columns:1fr;gap:18px}.qc-n{display:none}}
+
 .late{color:var(--p-bad);font-weight:700}
 .hbar{display:grid;grid-template-columns:140px 1fr 70px;gap:10px;align-items:center;font-size:13px;margin-bottom:10px;color:var(--p-mu)}
 .hbar .tr{height:10px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
@@ -461,14 +484,20 @@ R.cotizaciones = async () => {
   const urg = u => ({ alta: 't-bad', media: 't-or', baja: 't-ok' }[u] || 't-gray');
   const cab = c => `<div class="h"><div><b>${esc(c.cliente)} · ${esc(c.producto)} × ${c.cantidad}</b><div class="meta">${c.cotizacion_id} · ${esc(c.segmento || '')} · ${esc(c.canal || '')}${c.campana_id ? ' · ' + esc(c.campana_id) : ''} · ${esc(c.telefono || '')} · existencias ${c.stock}</div></div>`;
   let html = '';
-  if (tabC === 'pendientes') html = d.pendientes.map(c => `<div class="q ${esc(c.urgencia)}">${cab(c)}<div style="text-align:right"><span class="tag ${urg(c.urgencia)}">Urgencia ${esc(c.urgencia)}</span><br><small class="${c.minutos_espera >= 60 ? 'late' : ''}">hace ${hace(c.minutos_espera || 0)}</small></div></div>
-      ${c.vehiculo ? `<p class="meta" style="margin-top:6px">Vehículo: <b style="color:#fff">${esc(c.vehiculo)}</b></p>` : ''}
-      ${c.mensaje_cliente ? `<div class="msgc"><small style="color:var(--acero)">Mensaje del cliente</small><br>${esc(c.mensaje_cliente)}</div>` : ''}
-      ${c.adjuntos.length ? `<p class="meta">Fotos del cliente: ${c.adjuntos.map((a, i) => `<a class="link" href="/api/admin/adjuntos/${a}" target="_blank">Foto ${i + 1}</a>`).join(' · ')}</p>` : ''}
-      <p class="meta" style="margin:8px 0 6px">${/^gemini-v\d+$/.test(c.ia_fuente || '') ? '<span class="tag t-blue">Borrador de Gemini</span>' : '<span class="tag t-gray">Borrador por reglas</span>'} ${esc(c.urgencia_motivo || '')}</p>
-      <label class="sr" for="b-${c.cotizacion_id}">Respuesta</label><textarea class="inp" id="b-${c.cotizacion_id}" maxlength="1200" style="min-height:110px">${esc(c.borrador_ia || '')}</textarea>
-      <p class="note">El sistema agrega el precio oficial y la vigencia al enviar. No escribas precios.</p>
-      <div class="acts"><button class="btn btn-pri btn-sm" data-send="${c.cotizacion_id}">Revisar y enviar</button><button class="btn btn-sec btn-sm" data-lose="${c.cotizacion_id}">Cerrar como perdida</button></div></div>`).join('') || '<div class="card card-b" style="text-align:center;color:var(--acero)">No hay cotizaciones por responder 🎉</div>';
+  if (tabC === 'pendientes') html = d.pendientes.map((c, i) => `<article class="qc u-${esc(c.urgencia || 'media')}" aria-label="Cotización ${c.cotizacion_id}">
+      <header class="qc-h"><span class="qc-u"><i></i>Urgencia ${esc(c.urgencia || 'media')}</span><span class="qc-n">${i + 1} de ${d.pendientes.length} · ${c.cotizacion_id}</span><span class="qc-t ${c.minutos_espera >= 60 ? 'late' : ''}">${ic('p-clock-c')}hace ${hace(c.minutos_espera || 0)}</span></header>
+      <div class="qc-b">
+        <div class="qc-pide"><small class="qc-l">Lo que pide</small>
+          <b class="qc-p">${esc(c.producto)} <em>× ${c.cantidad}</em></b>
+          <div class="qc-ch"><span>${ic('i-user')}${esc(c.cliente)} · ${esc(c.segmento || '')}</span>${c.vehiculo ? `<span>${ic('i-car')}${esc(c.vehiculo)}</span>` : ''}<span class="${c.stock < c.cantidad ? 'falta' : ''}">${ic('i-box')}Hay ${c.stock} en bodega</span><span>${esc(c.canal || '')}${c.campana_id ? ' · ' + esc(c.campana_id) : ''} · ${esc(c.telefono || '')}</span></div>
+          ${c.mensaje_cliente ? `<blockquote class="qc-msg"><small>El cliente escribió</small>“${esc(c.mensaje_cliente)}”</blockquote>` : '<p class="qc-sin">El cliente no dejó mensaje.</p>'}
+          ${c.adjuntos.length ? `<p class="qc-fo">Fotos del cliente: ${c.adjuntos.map((a, j) => `<a class="link" href="/api/admin/adjuntos/${a}" target="_blank">Foto ${j + 1}</a>`).join(' · ')}</p>` : ''}
+        </div>
+        <div class="qc-r"><div class="qc-ia">${/^gemini-v\d+$/.test(c.ia_fuente || '') ? '<span class="tag t-blue">✦ Borrador de Gemini</span>' : '<span class="tag t-gray">Borrador por reglas</span>'}<small>${esc(c.urgencia_motivo || '')}</small></div>
+          <label class="qc-l" for="b-${c.cotizacion_id}">Tu respuesta (puedes editarla)</label><textarea class="inp" id="b-${c.cotizacion_id}" maxlength="1200">${esc(c.borrador_ia || '')}</textarea>
+          <p class="note">El sistema agrega el precio oficial y la vigencia al enviar. No escribas precios.</p>
+          <div class="acts"><button class="btn btn-pri btn-sm" data-send="${c.cotizacion_id}">Revisar y enviar</button><button class="btn btn-sec btn-sm" data-lose="${c.cotizacion_id}">Cerrar como perdida</button></div></div>
+      </div></article>`).join('') || '<div class="card card-b" style="text-align:center;color:var(--acero)">No hay cotizaciones por responder 🎉</div>';
   else if (tabC === 'abiertas') html = d.abiertas.map(c => `<div class="q">${cab(c)}<span class="tag ${c.tipo_respuesta === 'automatica' ? 't-ok' : 't-blue'}">${c.tipo_respuesta === 'automatica' ? 'Automática' : 'Asesor'}</span></div>
       <p class="meta" style="margin-top:8px">Total <b class="price" style="color:#fff">${money(c.total)}</b> · ${esc(c.regla_aplicada || '')} · vigente hasta ${fecha(c.vigencia_hasta)} · respondida en ${Math.round((c.horas_respuesta || 0) * 60)} min</p>
       <p class="meta">Recordatorios: ${c.recordatorios_enviados}/2 ${c.version_recordatorio ? '· versión ' + c.version_recordatorio : ''}</p>

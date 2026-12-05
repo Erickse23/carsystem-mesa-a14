@@ -21,7 +21,7 @@
 - Costo por venta y escenario con 20 % menos de inversión: [COMPLETAR]
 
 ## 4. Contenidos
-- Instrucciones de Gemini versionadas: `app/integraciones.py` · versión **v2**. Historial y 8 casos de prueba en `negocio/instrucciones_ia.md` (`tests/test_ia.py`, en verde).
+- Instrucciones de Gemini versionadas: `app/integraciones.py` · versión **v3**. Historial y 8 casos de prueba en `negocio/instrucciones_ia.md` (`tests/test_ia.py`, en verde).
 - Base de conocimiento (12 preguntas): `negocio/faq.csv`. La API la carga en la base, la muestra en Ayuda y se la pasa a Gemini como contexto. [REVISAR: que Contenidos valide los textos]
 - Recordatorio A/B: textos en `app/main.py` (`TEXTOS_AB`).
 - Piezas (publicación, historia, correo): [ENLACES CANVA]

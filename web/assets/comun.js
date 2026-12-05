@@ -418,12 +418,21 @@ function partirPalabras(el) {
       ch.textContent.split(/(\s+)/).forEach(t => {
         if (!t) return;
         if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
-        else { const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', i++); sp.textContent = t; frag.appendChild(sp); }
+        else { const m = document.createElement('span'), sp = document.createElement('span'); m.className = 'wm'; sp.className = 'w'; sp.style.setProperty('--i', i++); sp.textContent = t; m.appendChild(sp); frag.appendChild(m); }
       });
       n.insertBefore(frag, ch); n.removeChild(ch);
-    } else if (ch.nodeType === 1 && !ch.classList.contains('w')) walk(ch);
+    } else if (ch.nodeType === 1 && !ch.classList.contains('w') && !ch.classList.contains('wm')) walk(ch);
   });
   walk(el);
+}
+// agrupa las palabras por renglón: cada renglón sube un poco después del anterior (--l) y dentro del renglón van en cascada (--i)
+function lineas(el) {
+  let top = null, l = -1, i = 0;
+  el.querySelectorAll('.wm').forEach(m => {
+    const t = m.getBoundingClientRect().top;
+    if (top === null || Math.abs(t - top) > 6) { top = t; l++; i = 0; }
+    const w = m.firstElementChild; w.style.setProperty('--l', l); w.style.setProperty('--i', i++);
+  });
 }
 function contar(el) {
   const fin = +el.dataset.count, desde = +(el.dataset.from || 0), t0 = performance.now();
@@ -452,13 +461,20 @@ function fotosListas() { document.querySelectorAll('.ph img:not(.ok)').forEach(i
 new MutationObserver(fotosListas).observe(document.documentElement, { childList: true, subtree: true });
 const _io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
   if (!en.isIntersecting) return;
+  if (en.target.hasAttribute('data-split')) lineas(en.target);
   en.target.classList.add('in');
+  // terminada la cortina, la foto vuelve a su zoom normal al pasar el cursor
+  if (en.target.classList.contains('im-rv')) setTimeout(() => en.target.classList.remove('im-rv'), 1900);
   if (en.target.dataset.count && !matchMedia('(prefers-reduced-motion: reduce)').matches) contar(en.target);
   _io.unobserve(en.target);
 }), { threshold: .12, rootMargin: '0px 0px -40px 0px' }) : null;
 function revelar(root = document) {
+  // etiquetas pequeñas (eyebrow): también suben desde la máscara en lugar de solo aparecer
+  $$('.eyebrow.rv', root).forEach(el => { el.classList.remove('rv'); el.setAttribute('data-split', ''); });
   $$('[data-split]', root).forEach(el => { if (!el.querySelector('.w')) partirPalabras(el); });
+  // fotos con cortina: categorías del inicio y bloques con foto de Nosotros
+  $$('.cat .im, .qn, .foto-v', root).forEach((el, i) => { if (el.dataset.imrv) return; el.dataset.imrv = 1; el.classList.add('im-rv'); if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i % 4); });
   $$('.stagger', root).forEach(g => [...g.children].forEach((ch, i) => { ch.classList.add('rv'); ch.style.setProperty('--i', i); }));
-  $$('.rv:not(.in),[data-split]:not(.in),[data-count]', root).forEach(el => _io ? _io.observe(el) : el.classList.add('in'));
+  $$('.rv:not(.in),[data-split]:not(.in),.im-rv:not(.in),[data-count]', root).forEach(el => _io ? _io.observe(el) : el.classList.add('in'));
 }
 function iniciar(op = {}) { encabezado(op); pie(); botonWA(); $$('.page-top h1, .foot-cta h2').forEach(h => h.setAttribute('data-split', '')); revelar(); pintarBadge(); }

@@ -204,7 +204,7 @@
 @media (max-width:860px){.faq-g{grid-template-columns:1fr;gap:20px}.faq-g .lado{position:static}}
 /* ===== contacto ===== */
 .ct-s{position:relative;color:var(--blanco);overflow:hidden;isolation:isolate}
-.ct-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ct-s>img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;z-index:-2;will-change:transform}
 .ct-s::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(13,26,34,.97) 35%,rgba(13,26,34,.82))}
 .ct-g{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:88px 0}
 .ct-g h2{font-size:clamp(36px,4.6vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1.02}
@@ -248,10 +248,11 @@ body.sin-cta .foot-cta{display:none}
 
 /* ===== palabra que rota en el hero ===== */
 /* el ancho se anima de una palabra a otra (antes la línea saltaba); sin desenfoque sobre el degradado (fantasma y lentitud) */
-.rot{display:inline-block;white-space:nowrap;text-align:left;transition:width .55s var(--ease)}
-.rot .ri{display:inline-block;transition:transform .5s var(--ease),opacity .4s ease;will-change:transform,opacity}
-.rot .ri.out{transform:translateY(-35%);opacity:0;transition:transform .35s cubic-bezier(.55,0,.75,.2),opacity .3s ease}
-.rot .ri.inn{transform:translateY(35%);opacity:0;transition:none}
+/* la palabra que rota sale hacia arriba y la nueva sube desde abajo, dentro de una máscara (como ovo) */
+.rot{display:inline-block;white-space:nowrap;text-align:left;transition:width .55s var(--ease);overflow:hidden;vertical-align:top;padding:.1em .07em .18em;margin:-.1em -.07em -.18em}
+.rot .ri{display:inline-block;transition:transform .7s var(--ease-o),opacity .4s ease;will-change:transform,opacity}
+.rot .ri.out{transform:translateY(-110%);opacity:.2;transition:transform .34s cubic-bezier(.55,0,.75,.2),opacity .3s ease}
+.rot .ri.inn{transform:translateY(110%);opacity:0;transition:none}
 /* ===== franja de marcas en movimiento ===== */
 .marcas{background:var(--noche);color:var(--blanco);overflow:hidden;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06);position:relative}
 .marcas::before,.marcas::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
@@ -422,7 +423,7 @@ const MOV = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 (() => {
   const sl = $$('.hx-slide'), tx = $$('.hx-txt'); let i = 0, t;
   tx.forEach(x => partirPalabras(x.querySelector('.hx-t')));
-  const mostrar = h => { h.classList.remove('in'); void h.offsetWidth; h.classList.add('in'); };
+  const mostrar = h => { h.classList.remove('in'); lineas(h); void h.offsetWidth; h.classList.add('in'); };
   const auto = () => { clearTimeout(t); if (MOV) t = setTimeout(() => go(i + 1), 7000); };
   const go = n => {
     sl[i].classList.remove('on'); tx[i].classList.remove('on');
@@ -466,16 +467,23 @@ Promise.all([catalogo(), vehiculos()]).then(([cat, veh]) => {
 /* al bajar: el texto del hero sube y se desenfoca; la foto de "pasos" se mueve más lento (parallax) */
 (() => {
   if (!MOV) return;
-  const mov = $('#hxMov'), hero = $('#hero'), bg = $('#pasosBg'), sec = bg.parentElement; let tick = false, h = 0, sTop = 0, sAlto = 0;
-  const medir = () => { h = hero.offsetHeight; sTop = sec.getBoundingClientRect().top + scrollY; sAlto = sec.offsetHeight; };
+  const mov = $('#hxMov'), hero = $('#hero'), bg = $('#pasosBg'), sec = bg.parentElement, slides = $$('.hx-slide');
+  const ctImg = $('.ct-s>img'), ct = $('.ct-s'); let tick = false, h = 0, sTop = 0, sAlto = 0, cTop = 0, cAlto = 0;
+  const medir = () => { h = hero.offsetHeight; sTop = sec.getBoundingClientRect().top + scrollY; sAlto = sec.offsetHeight; cTop = ct.getBoundingClientRect().top + scrollY; cAlto = ct.offsetHeight; };
   medir(); addEventListener('resize', medir); addEventListener('load', medir); new ResizeObserver(medir).observe(document.body);
   addEventListener('scroll', () => {
     if (tick) return; tick = true;
     requestAnimationFrame(() => {
       const y = scrollY;
-      if (y < h) { const k = y / h; mov.style.transform = `translate3d(0,${(y * .35).toFixed(1)}px,0)`; mov.style.opacity = Math.max(0, 1 - k * 1.2).toFixed(3); }
+      if (y < h) {
+        const k = y / h; mov.style.transform = `translate3d(0,${(y * .35).toFixed(1)}px,0)`; mov.style.opacity = Math.max(0, 1 - k * 1.2).toFixed(3);
+        // la foto del hero baja más lento que la página (parallax, como ovo)
+        const fy = `translate3d(0,${(y * .22).toFixed(1)}px,0)`; slides.forEach(s => s.style.transform = fy);
+      }
       const top = sTop - y;
       if (top + sAlto > 0 && top < innerHeight) bg.style.transform = `translate3d(0,${(top * -.12).toFixed(1)}px,0)`;
+      const cy = cTop - y;
+      if (ctImg && cy + cAlto > 0 && cy < innerHeight) ctImg.style.transform = `translate3d(0,${(cy * -.1).toFixed(1)}px,0)`;
       tick = false;
     });
   }, { passive: true });

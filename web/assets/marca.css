@@ -438,9 +438,18 @@ body.has-sticky .wa-f{bottom:92px}
 /* tarjetas con foto: sin desenfoque (es lo más pesado de pintar); entran con fundido y desplazamiento */
 .rv.card,.rv:has(img){filter:none;transition:opacity .6s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
 .rv.in{opacity:1;transform:none;filter:none}
-[data-split] .w{display:inline-block;opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(8px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease);transition-delay:calc(var(--i,0) * 50ms)}
+/* títulos y etiquetas: cada palabra sube desde una máscara, línea por línea (referencia ovo-techwear), con desenfoque.
+   --l = línea, --i = posición dentro de la línea; solo se anima transform/opacity/filter */
+:root{--ease-o:cubic-bezier(.16,1,.3,1)}
+[data-split] .wm{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .07em .18em;margin:-.1em -.07em -.18em}
+[data-split] .w{display:inline-block;opacity:0;transform:translate3d(0,112%,0) rotate(4deg);transform-origin:0 100%;filter:blur(6px);transition:transform 1.05s var(--ease-o),opacity .55s var(--ease),filter .8s var(--ease);transition-delay:calc(var(--l,0) * 110ms + var(--i,0) * 32ms)}
 [data-split] em .w{filter:none}
 [data-split].in .w{opacity:1;transform:none;filter:none}
+/* fotos: se descubren con una cortina de abajo hacia arriba y se asientan (zoom 1.16 → 1) */
+/* (la cortina va en la foto y no en el bloque: un bloque recortado no lo "ve" el observador de scroll) */
+.im-rv>img{clip-path:inset(100% 0 0 0);transform:scale(1.16);transition:clip-path 1.15s var(--ease-o),transform 1.6s var(--ease-o)!important;transition-delay:calc(var(--i,0) * 90ms)!important}
+.im-rv.in>img{clip-path:inset(0);transform:none}
+@media (prefers-reduced-motion:reduce){.im-rv>img{clip-path:none!important;transform:none!important}}
 .btn{position:relative;overflow:hidden;isolation:isolate}
 .btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
 .btn:hover::after{transform:translateX(120%)}

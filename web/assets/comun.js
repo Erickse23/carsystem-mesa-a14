@@ -3,9 +3,9 @@
 const CS = {
   whatsapp: '570000000000',   // [DATO REAL] número de WhatsApp de Carsystem con indicativo, sin +
   telefono: '+57 300 000 0000',  // [DATO REAL]
-  correo: 'contacto@carsystem.co',   // [DATO REAL] correo de atención
+  correo: 'eninos23@gmail.com',   // correo del equipo durante la evaluación (Carsystem es un caso de estudio)
   redes: { instagram: '', youtube: '', facebook: '', tiktok: '' },  // [DATO REAL] pega aquí los enlaces. Mientras estén vacíos, el ícono se ve y dice "muy pronto"
-  direccion: 'Guayabal, Medellín · dirección exacta por confirmar',
+  direccion: 'Guayabal, Medellín',
   horario: 'Lunes a viernes 8:00 a. m. – 6:00 p. m. · Sábado 8:00 a. m. – 1:00 p. m.'
 };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -401,7 +401,7 @@ function pie() {
       <div><h5>Carsystem</h5><ul><li><a href="/nosotros">Nosotros</a></li><li><a href="/ayuda">Preguntas frecuentes</a></li><li><a href="/politicas#garantias">Garantías</a></li><li><a href="/politicas#datos">Tratamiento de datos</a></li><li><a href="/panel">Acceso equipo</a></li></ul></div>
       <div class="ct"><h5>Contacto</h5><b>${esc(CS.telefono)}</b><small>WhatsApp · lunes a sábado</small><b>${esc(CS.correo)}</b><small>Respondemos en horario hábil</small><b>${esc(CS.direccion)}</b><small><a class="link" href="/nosotros#visitanos">Cómo llegar</a></small></div>
     </div>
-    <div class="foot-b"><span>© ${new Date().getFullYear()} Carsystem · Repuestos desde 2009</span><span>Pago seguro con Wompi · modo de prueba · Carsystem no guarda datos de tarjetas · Las marcas de vehículos se usan solo para indicar compatibilidad.</span></div>
+    <div class="foot-b"><span>© ${new Date().getFullYear()} Carsystem · Proyecto académico del Bootcamp Estud-IA / Esumer: Carsystem es un caso de estudio y los pagos son de prueba</span><span>Pago seguro con Wompi · modo de prueba · Carsystem no guarda datos de tarjetas · Las marcas de vehículos se usan solo para indicar compatibilidad.</span></div>
   </div></footer>`;
 }
 

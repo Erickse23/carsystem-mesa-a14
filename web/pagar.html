@@ -189,7 +189,7 @@ function paso1() {
   <form class="box" id="f1" novalidate>
     <h2 class="sh"><span class="si"><svg><use href="#i-truck"/></svg></span>¿Cómo lo recibes?</h2>
     <div class="opt" role="radiogroup" aria-label="Forma de entrega">
-      <label><input type="radio" name="ent" value="domicilio" ${prev.entrega !== 'recoger' ? 'checked' : ''}><span class="oi"><svg><use href="#i-truck"/></svg></span><span class="rd"><svg><use href="#i-check"/></svg></span><span><b>Domicilio · <span class="mono">${money(CFG.domicilio_valor)}</span> <span class="ex">EJEMPLO</span></b><small>${esc(CFG.ruta_domicilio)} · ${esc(CFG.domicilio_zona)}</small></span></label>
+      <label><input type="radio" name="ent" value="domicilio" ${prev.entrega !== 'recoger' ? 'checked' : ''}><span class="oi"><svg><use href="#i-truck"/></svg></span><span class="rd"><svg><use href="#i-check"/></svg></span><span><b>Domicilio · <span class="mono">${money(CFG.domicilio_valor)}</span></b><small>${esc(CFG.ruta_domicilio)} · ${esc(CFG.domicilio_zona)}</small></span></label>
       <label><input type="radio" name="ent" value="recoger" ${prev.entrega === 'recoger' ? 'checked' : ''}><span class="oi"><svg><use href="#i-store"/></svg></span><span class="rd"><svg><use href="#i-check"/></svg></span><span><b>Recoger en tienda · gratis</b><small>${esc(CFG.recogida_direccion)} · listo en ${esc(CFG.recogida_tiempo)}</small></span></label>
     </div>
     <h2 class="sh"><span class="si"><svg><use href="#i-user"/></svg></span>Tus datos</h2>

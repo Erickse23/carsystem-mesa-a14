@@ -1,5 +1,6 @@
 """API de Carsystem Conecta (FastAPI). Es la única puerta a la base de datos y también sirve la web."""
 import asyncio
+import json
 import os
 import random
 import re
@@ -17,7 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import db
 from .db import ahora, auditar, conectar, regla
-from .integraciones import alerta_unica, avisar_make, gemini_borrador
+from .integraciones import alerta_pendiente, alerta_unica, avisar_make, gemini_borrador, registrar
 from .reglas import borrador_por_reglas, bajo_reorden, cotizar, precio_minimo, urgencia_por_reglas
 from .seguridad import COOKIE, HORAS_SESION, cerrar_sesion, iniciar_sesion, requiere, usuario_actual
 
@@ -554,12 +555,24 @@ def revisar_alertas():
         bajos = con.execute("SELECT sku, producto, stock, stock_minimo FROM productos WHERE activo = 1 AND stock <= stock_minimo").fetchall()
         umbral = regla(con, "roas_minimo", float, 3.0)
         campanas = [c for c in calcular_kpis(con)["indicadores"][7]["actual"] if c["roas"] is not None and c["roas"] < umbral]
-    for p in bajos:
-        alerta_unica("alerta_reorden", p["sku"], "gerencia", {"sku": p["sku"], "producto": p["producto"],
-                                                            "existencias": p["stock"], "minimo": p["stock_minimo"]})
-    for c in campanas:
-        alerta_unica("alerta_roas", c["campana_id"], "gerencia", {"campana": c["campana_id"], "nombre": c["nombre"],
-                                                                 "roas": c["roas"], "umbral": umbral, "inversion_cop": c["inversion_cop"]})
+    casos = [("alerta_reorden", p["sku"], {"sku": p["sku"], "producto": p["producto"], "existencias": p["stock"], "minimo": p["stock_minimo"]})
+             for p in bajos]
+    casos += [("alerta_roas", c["campana_id"], {"campana": c["campana_id"], "nombre": c["nombre"], "roas": c["roas"],
+                                                "umbral": umbral, "inversion_cop": c["inversion_cop"]}) for c in campanas]
+    if _ARRANQUE["primera"]:
+        # al iniciar (cada reinicio de Render recrea la base) llega UN resumen, no un correo por alerta
+        _ARRANQUE["primera"] = False
+        nuevos = [c for c in casos if alerta_pendiente(c[0], c[1])]
+        if nuevos:
+            avisar_make("resumen_alertas", "RESUMEN", "gerencia", {"alertas": [{"evento": e, **d} for e, _, d in nuevos]})
+            for e, k, d in nuevos:
+                registrar(e, k, "gerencia", "en resumen", json.dumps(d, ensure_ascii=False))
+        return
+    for evento, clave, datos in casos:
+        alerta_unica(evento, clave, "gerencia", datos)
+
+
+_ARRANQUE = {"primera": True}
 
 
 async def bucle_seguimiento():

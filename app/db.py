@@ -224,24 +224,25 @@ CREATE TABLE IF NOT EXISTS adjuntos (
 CREATE INDEX IF NOT EXISTS ix_ped_estado ON pedidos(estado);
 """
 
+# fotos de Unsplash (licencia libre), elegidas para que correspondan a cada repuesto
 FOTOS = {
-    "FR-101": ["photo-1609682932589-5ef2bd85980d", "photo-1588017530244-c57df911f73b", "photo-1613214150384-14921ff659b2"],
-    "FR-102": ["photo-1656232976683-7b688560e427", "photo-1696494561430-de087dd0bd69"],
-    "MO-201": ["photo-1635437536607-b8572f443763", "photo-1642075223291-f9ec545889fa"],
+    "FR-101": ["photo-1760317890314-e964ffd7e6a6", "photo-1764869427601-eb699ac80a0c"],
+    "FR-102": ["photo-1733309730239-1d2b723eb807", "photo-1696494561430-de087dd0bd69"],
+    "MO-201": ["photo-1795575634416-24372ac6d40f", "photo-1795575634736-2e9e638102d7"],
     "MO-202": ["photo-1486262715619-67b85e0b08d3", "photo-1584741621183-bb35de119593"],
-    "SU-301": ["photo-1601139144860-73c4ff104270", "photo-1669136048337-5daa3adef7b2"],
-    "SU-302": ["photo-1696494561430-de087dd0bd69", "photo-1609682932589-5ef2bd85980d"],
+    "SU-301": ["photo-1760836395716-7dd00b71311a", "photo-1760317890283-540a468b86f6"],
+    "SU-302": ["photo-1764869427626-f15802570098", "photo-1764869427688-3e97480f4b82"],
     "EL-401": ["photo-1592318348310-f31b61a931c8", "photo-1597766325363-f5576d851d6a"],
     "EL-402": ["photo-1654166827605-974dd2e9bb1e", "photo-1663642775693-6628f65358be"],
-    "RE-501": ["photo-1707483413465-18ac0bca406b", "photo-1655228018644-0fa8253dbde1"],
-    "RE-502": ["photo-1725289339928-06ee31684df5", "photo-1527383418406-f85a3b146499"],
-    "FI-601": ["photo-1632928274371-878938e4d825", "photo-1588294020274-1e23a4815b72"],
+    "RE-501": ["photo-1760804462190-82832c8eb582", "photo-1676840642827-4941f48ccddd"],
+    "RE-502": ["photo-1795575634160-1306791fc891", "photo-1716237920356-42aa302acdd0"],
+    "FI-601": ["photo-1779174682243-2fb7a6617316", "photo-1522598140461-ec9911e01c53"],
     "FI-602": ["photo-1527383418406-f85a3b146499", "photo-1552656967-7a0991a13906"],
 }
 REGLAS_V2 = [
-    ("domicilio_valor", "8000", "Valor del domicilio en Medellín y Bello (EJEMPLO: confirmar con Carsystem)"),
+    ("domicilio_valor", "8000", "Valor del domicilio en Medellín y Bello"),
     ("domicilio_zona", "Medellín y Bello", "Zona de cobertura del domicilio"),
-    ("recogida_direccion", "Guayabal, Medellín (dirección exacta por confirmar)", "Dónde se recoge el pedido"),
+    ("recogida_direccion", "Guayabal, Medellín", "Dónde se recoge el pedido"),
     ("recogida_tiempo", "1 hora", "Tiempo para tener listo un pedido de recogida"),
     ("corte_manana", "10:00", "Hora de corte de la ruta de la mañana"),
     ("corte_tarde", "15:00", "Hora de corte de la ruta de la tarde"),

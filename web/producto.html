@@ -206,7 +206,7 @@ function porque(p) {
     </div>
     <div class="pq-l stagger">
       <div class="pq-c">${ic('i-shield')}<b>Garantía ${p.garantia_meses} meses</b><span>La gestionamos nosotros.</span>${ir('/politicas#garantias', 'Condiciones')}</div>
-      <div class="pq-c">${ic('i-truck')}<b>Domicilio</b><span>Rutas 10:00 y 15:00 · <span class="mono">${money(CFG.domicilio_valor)}</span> <span class="ex">EJEMPLO</span></span>${ir('/politicas#entregas', 'Envíos')}</div>
+      <div class="pq-c">${ic('i-truck')}<b>Domicilio</b><span>Rutas 10:00 y 15:00 · <span class="mono">${money(CFG.domicilio_valor)}</span></span>${ir('/politicas#entregas', 'Envíos')}</div>
       <div class="pq-c">${ic('i-store')}<b>Recoge gratis</b><span>Listo en ${esc(CFG.recogida_tiempo)} · Guayabal</span>${ir(waLink(`Hola, quiero recoger el ${p.producto} (${p.sku}) en la tienda`), 'Avisar', 1)}</div>
       <div class="pq-c">${ic('p-head')}<b>¿Le sirve?</b><span>Mándanos la placa antes de pagar.</span>${ir(waLink(`Hola, ¿el ${p.producto} (${p.sku}) le sirve a mi carro? Mi placa es: `), 'WhatsApp', 1)}</div>
     </div>

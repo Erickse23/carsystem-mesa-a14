@@ -166,13 +166,16 @@ def borrador_seguro(texto):
     return not re.search(r"\$\s?\d|\d[\d.,]*\s?(pesos|cop|mil|k)\b|descuento|rebaja|gratis|%|por\s?ciento", texto, re.I)
 
 
+def alerta_pendiente(evento, clave):
+    """True si esta alerta todavía no se ha enviado hoy."""
+    with conectar() as con:
+        return con.execute("SELECT 1 FROM notificaciones WHERE evento = ? AND cotizacion_id = ? AND fecha LIKE ?",
+                           (evento, clave, ahora()[:10] + "%")).fetchone() is None
+
+
 def alerta_unica(evento, clave, destino, datos):
     """Envía una alerta a Make como máximo una vez al día por clave (evita repetir la misma alerta cada 30 s)."""
-    hoy = ahora()[:10]
-    with conectar() as con:
-        ya = con.execute("SELECT 1 FROM notificaciones WHERE evento = ? AND cotizacion_id = ? AND fecha LIKE ?",
-                         (evento, clave, hoy + "%")).fetchone()
-    if ya:
+    if not alerta_pendiente(evento, clave):
         return None
     return avisar_make(evento, clave, destino, datos)
 
@@ -271,6 +274,16 @@ def correo_listo(evento, destino, d):
             texto=d.get("mensaje") or "",
             filas=[("Tipo de cliente", d.get("tipo") or ""), ("Vehículo", d.get("vehiculo") or "Sin vehículo")],
             boton=("Abrir el panel", f"{sitio}/panel"), nota="Respóndele pronto: cada hora cuenta para cerrar la venta."),
+        "resumen_alertas": dict(
+            asunto=f"📊 Resumen de alertas · {len(d.get('alertas') or [])} por revisar",
+            etiqueta="Resumen para gerencia", titulo="Esto necesita tu atención hoy",
+            texto="El sistema revisó inventario y campañas. Estas son las alertas abiertas:",
+            filas=[(f"Reordenar {a.get('producto')}", f"quedan {a.get('existencias')} · mínimo {a.get('minimo')}")
+                   if a.get("evento") == "alerta_reorden" else
+                   (f"ROAS {a.get('campana')} · {a.get('nombre')}", f"{a.get('roas')} (meta {a.get('umbral')})")
+                   for a in (d.get("alertas") or [])],
+            boton=("Ver el panel", f"{sitio}/panel#indicadores"),
+            nota="Las alertas nuevas que aparezcan durante el día te llegan una por una."),
         "alerta_reorden": dict(
             asunto=f"📦 Reordenar {d.get('producto')} ({d.get('sku')})",
             etiqueta="Inventario", titulo="Es momento de pedir al proveedor",

@@ -52,8 +52,9 @@ const LOGO = (() => {
   };
 })();
 (function favicon() {
-  const svg = LOGO.simbolo('dark', false).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-  const l = document.createElement('link'); l.rel = 'icon'; l.href = 'data:image/svg+xml,' + encodeURIComponent(svg); document.head.appendChild(l);
+  // Un solo ícono: el símbolo sobre fondo noche (web/favicon.svg), visible en pestañas claras y oscuras.
+  if (document.querySelector('link[rel="icon"]')) return;
+  const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = '/favicon.svg'; document.head.appendChild(l);
 })();
 
 /* ---------- íconos ---------- */

@@ -4,9 +4,17 @@ Power BI **no toca la base**: lee un endpoint **de solo lectura** de la API (la 
 
 ## Conectar (Power BI Desktop, Windows)
 1. Define `REPORTE_TOKEN` en `.env` (o en Render) y reinicia la API.
-2. Power BI → **Obtener datos → Web** → URL:
-   - Indicadores: `http://localhost:8000/api/reporte/kpis?token=TU_TOKEN`
-   - Tablas: `.../api/reporte/cotizaciones?token=…`, `ventas`, `campanas`, `productos`, `interacciones`, `pqr`
+2. **El token nunca va en la URL ni en la consulta** (el `.pbix` se sube al repositorio público y lo guardaría adentro). Se usa la credencial de Power BI:
+   - **Obtener datos → Consulta en blanco → Editor avanzado** y pega:
+     ```
+     let
+       Fuente = Json.Document(Web.Contents("https://carsystem-conecta.onrender.com/api/reporte/kpis", [ApiKeyName = "token"]))
+     in
+       Fuente
+     ```
+   - Power BI pide credenciales: elige **API web** y pega el token en **Clave**. Queda guardado en tu computador, no en el archivo.
+   - Tablas: igual, cambiando `kpis` por `cotizaciones`, `ventas`, `campanas`, `productos`, `interacciones` o `pqr`.
+   - Si ya tenías el token en la URL: **Transformar datos → Configuración del origen de datos → Borrar permisos**, corrige las consultas y vuelve a guardar.
 3. En Power Query: **A tabla → Expandir** columnas.
    - `/api/reporte/kpis` devuelve **una fila por indicador** con `id`, `indicador`, `linea_base`, `actual`, `meta`, `sentido` y `actualizado`: los 9 indicadores, con la conversión separada por segmento, el ROAS por campaña y el A/B por versión.
 4. Página **Operación**: tarjetas de tiempo de respuesta, cierre y canal con línea base y meta.

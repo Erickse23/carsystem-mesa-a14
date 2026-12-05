@@ -5,11 +5,18 @@ La API envía cada evento por **POST (JSON)** a un solo webhook de Make, definid
 Cada envío queda registrado en `notificaciones` con fecha, evento, destino y estado (`enviado`, `simulado` o `fallido`). Esa tabla es la evidencia para el jurado.
 
 ## Cómo montarlo (una vez)
-1. En Make: **Create scenario → Webhooks → Custom webhook** → copiar la URL.
-2. Ponerla en `MAKE_WEBHOOK_URL` y reiniciar la API.
-3. Después del webhook, agregar un **Router** con una ruta por cada `evento` (filtro: `evento` = valor de la tabla).
-4. En cada ruta, un módulo de correo (Gmail o Email) con los datos del evento.
+La API ya manda cada aviso **con el correo redactado**: `para` (destinatario), `asunto` y `cuerpo`. Por eso el escenario es corto:
+
+1. **Webhooks → Custom webhook** → copiar la URL → ponerla en `MAKE_WEBHOOK_URL` (Render → Environment).
+2. En Render, `CORREO_ASESOR` y `CORREO_GERENCIA`: los correos que reciben los avisos internos.
+3. Después del webhook, un **Router** con 3 rutas por `destino` (cliente, asesor y gerencia). Cada ruta lleva un filtro (`destino` = valor y `para` existe) y un módulo **Gmail → Send an email** con:
+   - **To:** `{{para}}`
+   - **Subject:** `{{asunto}}`
+   - **Content:** `{{cuerpo}}`
+4. Activar el escenario (**ON**, programación **Immediately**).
 5. Para la prueba del jurado: `SEGUIMIENTO_MINUTOS=2`, así el recordatorio sale a los 2 minutos.
+
+Si un cliente no dejó correo, `para` llega vacío y el filtro no envía nada: el aviso queda igual registrado en `notificaciones`.
 
 ## Eventos que envía la API
 
@@ -38,7 +45,10 @@ Cada envío queda registrado en `notificaciones` con fecha, evento, destino y es
   "producto": "Filtro de aire",
   "cantidad": 1,
   "total": 56100,
-  "vigencia_hasta": "2026-12-05 10:15"
+  "vigencia_hasta": "2026-12-05 10:15",
+  "para": "cliente@ejemplo.com",
+  "asunto": "Tu cotización Q-0097 · Filtro de aire",
+  "cuerpo": "Hola Ana, esta es tu cotización: ..."
 }
 ```
 

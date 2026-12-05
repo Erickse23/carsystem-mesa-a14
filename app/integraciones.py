@@ -158,10 +158,59 @@ def registrar(evento, cotizacion_id, destino, estado, detalle, con=None):
         con.execute(sql, fila)
 
 
+def _pesos(v):
+    try:
+        return "$" + f"{int(round(float(v))):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return ""
+
+
+def _sitio():
+    return (os.environ.get("BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+
+
+def correo_listo(evento, destino, d):
+    """Correo ya redactado para Make: para (destinatario), asunto y cuerpo.
+
+    Así el escenario de Make solo necesita un módulo de correo que use {{para}}, {{asunto}} y {{cuerpo}}.
+    Clientes: su correo (si lo dejó). Asesor y gerencia: CORREO_ASESOR y CORREO_GERENCIA (variables de entorno)."""
+    nombre = (d.get("nombre") or "").split(" ")[0] or "hola"
+    sitio = _sitio()
+    firma = "\n\nCarsystem · Repuestos automotrices"
+    c = {
+        "cotizacion_automatica": (f"Tu cotización {d.get('cotizacion_id')} · {d.get('producto')}",
+            f"Hola {nombre}, esta es tu cotización:\n\n{d.get('producto')} × {d.get('cantidad')}\nTotal: {_pesos(d.get('total'))}\n"
+            f"Precio vigente hasta: {str(d.get('vigencia_hasta') or '')[:16]}\n\nConsulta el estado en {sitio}/seguimiento"),
+        "respuesta_asesor": (f"Respuesta a tu cotización {d.get('cotizacion_id')}", f"{d.get('mensaje') or ''}\n\nConsulta el estado en {sitio}/seguimiento"),
+        "recordatorio_seguimiento": (f"Tu cotización {d.get('cotizacion_id')} sigue disponible", f"{d.get('texto') or ''}\n\n{d.get('baja') or ''}"),
+        "pedido_confirmado": (f"Pedido {d.get('cotizacion_id')} confirmado",
+            f"Hola {nombre}, recibimos tu pago de {_pesos(d.get('total'))}. Entrega: {d.get('entrega') or ''} · {d.get('cuando') or ''}.\n\n"
+            f"Sigue tu pedido aquí: {sitio}{d.get('seguimiento') or ''}"),
+        "recordatorio_compra": (f"Tu pedido {d.get('cotizacion_id')} está a un paso",
+            f"{d.get('texto') or ''} {sitio}{d.get('enlace') or ''}\n\n{d.get('baja') or ''}"),
+        "solicitud_para_asesor": (f"[{str(d.get('urgencia') or '').upper()}] Cotización por responder {d.get('cotizacion_id')}",
+            f"Llegó una solicitud sin existencias suficientes: {d.get('producto')} × {d.get('cantidad')}. Urgencia: {d.get('urgencia')}.\n"
+            f"El borrador de la IA está listo para revisar: {sitio}/panel#cotizaciones"),
+        "pedido_nuevo": (f"Pedido nuevo {d.get('cotizacion_id')} · {_pesos(d.get('total'))}",
+            f"Pago aprobado por {_pesos(d.get('total'))}. Entrega: {d.get('entrega') or ''}. {d.get('problema') or ''}\nAlístalo desde {sitio}/panel"),
+        "contacto_web": (f"Mensaje de la web · {d.get('nombre') or ''}",
+            f"{d.get('nombre') or ''} ({d.get('tipo') or ''}, {d.get('vehiculo') or 'sin vehículo'}) escribió:\n\n{d.get('mensaje') or ''}"),
+        "alerta_reorden": (f"Reordenar {d.get('producto')} ({d.get('sku')})",
+            f"Quedan {d.get('existencias')} unidades y el mínimo es {d.get('minimo')}. Es momento de pedir al proveedor."),
+        "alerta_roas": (f"ROAS bajo en la campaña {d.get('campana')}",
+            f"La campaña «{d.get('nombre')}» tiene ROAS {d.get('roas')}, por debajo de la meta {d.get('umbral')} "
+            f"(inversión {_pesos(d.get('inversion_cop'))}). Revisa el escenario de inversión en {sitio}/panel#indicadores"),
+    }
+    asunto, cuerpo = c.get(evento, (f"Aviso Carsystem: {evento}", json.dumps(d, ensure_ascii=False)))
+    para = d.get("correo") if destino == "cliente" else os.environ.get(f"CORREO_{destino.upper()}", "")
+    return {"para": para or "", "asunto": asunto, "cuerpo": cuerpo + firma}
+
+
 def avisar_make(evento, cotizacion_id, destino, datos):
     """Envía el evento al webhook de Make. Sin webhook configurado, queda registrado como 'simulado'."""
     url = os.environ.get("MAKE_WEBHOOK_URL")
     payload = {"evento": evento, "cotizacion_id": cotizacion_id, "destino": destino, "fecha": ahora(), **datos}
+    payload.update(correo_listo(evento, destino, payload))
     if not url:
         registrar(evento, cotizacion_id, destino, "simulado", json.dumps(payload, ensure_ascii=False)[:1500])
         return "simulado"

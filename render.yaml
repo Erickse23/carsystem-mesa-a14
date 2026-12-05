@@ -28,6 +28,11 @@ services:
         sync: false
       - key: MAKE_WEBHOOK_URL
         sync: false
+      # Correos que reciben los avisos internos de Make (asesor y gerencia)
+      - key: CORREO_ASESOR
+        sync: false
+      - key: CORREO_GERENCIA
+        sync: false
       - key: REPORTE_TOKEN
         sync: false
       - key: WOMPI_PUBLIC_KEY

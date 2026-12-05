@@ -1,0 +1,4 @@
+# iniciar.bat necesita fin de línea de Windows (CRLF): se guarda tal cual en el repositorio
+*.bat -text
+# iniciar.sh siempre con LF para Mac y Linux
+*.sh text eol=lf

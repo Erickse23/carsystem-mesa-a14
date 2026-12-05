@@ -30,9 +30,13 @@ Lectura del 4 de diciembre (captura en `evidencias/powerbi-datos.jpg`), con las 
 - Base de conocimiento (12 preguntas): `negocio/faq.csv`. La API la carga en la base, la muestra en Ayuda y se la pasa a Gemini como contexto. Revisada por Contenidos (Carolina Osorio).
 - Recordatorio A/B: textos en `app/main.py` (`TEXTOS_AB`).
 - Piezas (historias, carrusel, correo): imágenes en `negocio/piezas/` y en las láminas 24 a 27 de la presentación. Algunas imágenes las generó ChatGPT (ver `nota-ia.md`).
+- Plantillas del front: guía de estilo con las reglas para todas las pantallas y el diseño de cada una (inicio, tienda, producto, pagar, cotizar, seguimiento y panel) en [`diseno/wireframes.md`](diseno/wireframes.md); colores y tipografía de la identidad nueva en `web/assets/marca.css` y en la [lámina 4](https://carsystem-a14.netlify.app/#lamina-4).
+- Resultados de los retos de Contenidos y E-Commerce: [lámina 36](https://carsystem-a14.netlify.app/#lamina-36).
 
 ## 5. E-Commerce
-- Segmentos: Taller recurrente a crédito · Taller de contado · Particular de una compra.
+- Segmentos: Taller recurrente a crédito · Taller de contado · Particular de una compra. Regla por segmento en `data/reglas.csv`, aplicada por la API (`app/reglas.py`).
+- Cartera RFM y valor por segmento: `GET /api/rfm` (solo gerencia) y panel → Configuración → Cartera RFM: recencia, frecuencia y monto por cliente con su grupo (cuidar, crecer, reactivar). La conversión por segmento está en el tablero (panel → Indicadores).
+- Plantilla de la tarjeta de producto: [`diseno/wireframes.md`](diseno/wireframes.md) (sección Tienda) y su versión en la web (`/tienda`).
 - Oferta de inauguración: regla en `data/reglas.csv`, con vigencia, aplicada por la API y limitada por el margen mínimo del 20 %.
 - Punto de reorden (INV-01): stock ≤ mínimo → marcado en el panel y alerta `alerta_reorden` a gerencia por Make (una vez al día por referencia).
 - Metas en la tabla `reglas`: ROAS mínimo **4x** y tasa de cierre **60 %** salen del plan de Marketing. E-Commerce fijó las demás con los datos del expediente: conversión **taller 65 %** (antes 48,1 %) y **particular 55 %** (antes 42,9 %), que juntas dan el 60 % de cierre; **5 cotizaciones recuperadas** con recordatorio (cerca del 10 % de las 52 perdidas del trimestre) y **15 %** de solicitudes con venta cruzada (antes 0 %).

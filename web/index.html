@@ -21,6 +21,8 @@
 .hx::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(13,26,34,.55),rgba(13,26,34,0) 100%),linear-gradient(180deg,rgba(13,26,34,.35) 0%,rgba(13,26,34,.3) 45%,rgba(13,26,34,.82) 100%)}
 .hx-slide img{filter:saturate(1.12) contrast(1.06)}
 .hx .hx-t,.hx .sub,.hx .eyebrow{text-shadow:0 2px 18px rgba(8,14,18,.55)}
+/* las palabras con degradado no llevan sombra: se veía a través de la letra y las apagaba */
+.hx .hx-t em,.hx .hx-t em *{text-shadow:none}
 @keyframes vel{to{transform:translateX(-140px)}}
 .barrido{position:absolute;top:0;bottom:0;width:30%;left:0;z-index:-2;pointer-events:none;background:linear-gradient(102deg,transparent,rgba(92,220,234,.08),transparent);animation:barre 7s var(--ease) infinite;will-change:transform}
 /* se mueve con transform (lo hace la tarjeta gráfica), no con left (obligaba a recalcular la página cada cuadro) */

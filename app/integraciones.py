@@ -236,6 +236,45 @@ def _bloque_cotizacion(d, sitio, qid):
         else ("Ver mi cotización", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"))
 
 
+def _cotizacion_lista(d, hola, sitio):
+    """Un solo correo por solicitud: lo que ya tiene precio (con botón de pagar) y lo que revisa un asesor."""
+    cod = d.get("codigo") or ""
+    listos, pend = d.get("con_precio") or [], d.get("pendientes") or []
+    seguir = f"{sitio}/seguimiento?cotizacion={cod}"
+    para = lambda i: f" · {i['vehiculo']}" if i.get("vehiculo") else ""  # noqa: E731
+    productos = []
+    if listos:
+        productos += [dict(seccion="Ya tienen precio")] + [
+            dict(foto=_foto(i.get("sku")), nombre=i.get("producto"),
+                 detalle=f"Cantidad: {i.get('cantidad')} · {_pesos(i.get('precio_unitario'))} c/u{para(i)}", precio=_pesos(i.get("total")))
+            for i in listos]
+    if pend:
+        productos += [dict(seccion="Los revisa un asesor")] + [
+            dict(foto=_foto(i.get("sku")), nombre=i.get("producto"), detalle=f"Cantidad: {i.get('cantidad')}{para(i)}", precio="En revisión")
+            for i in pend]
+    if listos and not pend:
+        asunto, titulo = f"🔧 Tu cotización {cod} está lista · {_pesos(d.get('total'))}", "Tus repuestos ya tienen precio"
+        texto = f"{hola}, gracias por cotizar con Carsystem. Este es tu precio, apartado hasta la fecha de abajo."
+    elif listos:
+        asunto, titulo = f"🔧 Tu cotización {cod}: {len(listos)} con precio y {len(pend)} en revisión", "Parte de tu pedido ya tiene precio"
+        texto = (f"{hola}, gracias por cotizar con Carsystem. Lo que tenemos en bodega ya tiene precio y puedes pagarlo ya. "
+                 "Lo demás lo está revisando un asesor y te escribe en menos de 1 hora en horario de atención.")
+    else:
+        asunto, titulo = f"📋 Recibimos tu solicitud · código {cod}", "Ya estamos buscando tus repuestos"
+        texto = (f"{hola}, gracias por escribirnos. No los tenemos en bodega en este momento, así que un asesor los está revisando "
+                 "con el proveedor. Te respondemos en menos de 1 hora en horario de atención.")
+    filas = ([("Total con precio", _pesos(d.get("total"))), ("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16])] if listos else []) \
+        + ([("Respuesta del asesor", "En menos de 1 hora")] if pend else [])
+    return dict(
+        asunto=asunto, etiqueta="Tu cotización", titulo=titulo, texto=texto, icono="🔧" if listos else "🔎",
+        destacado=("Tu código de cotización", cod), pasos=None if listos and not pend else (["Recibida", "Asesor revisando", "Precio listo"], 1),
+        productos=productos, filas=filas,
+        boton=(f"Pagar {_pesos(d.get('total'))}", f"{sitio}{d.get('pagar')}") if listos and d.get("pagar") else ("Ver mi cotización", seguir),
+        boton2=("Ver el estado de mi cotización", seguir) if listos and d.get("pagar") else None,
+        nota="Guarda tu código: con él y los últimos 4 dígitos de tu celular ves el estado en cualquier momento."
+             + (" ¿Lo quieres hoy? Si pagas antes de las 10:00 a. m. sale en la ruta de la mañana." if listos else ""))
+
+
 def _medio(m):
     return {"CARD": "Tarjeta", "PSE": "PSE", "NEQUI": "Nequi", "BANCOLOMBIA_TRANSFER": "Transferencia Bancolombia",
             "SIMULADO": "Pago de prueba"}.get(str(m or "").upper(), m or "Wompi")
@@ -275,6 +314,7 @@ def correo_listo(evento, destino, d):
                             precio=_pesos(d.get("total")))],
             boton=("Ver mi cotización", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
             nota="¿Lo quieres hoy? Si pagas antes de las 10:00 a. m. sale en la ruta de la mañana."),
+        "cotizacion_lista": dict(**_cotizacion_lista(d, hola, sitio)),
         "solicitud_recibida": dict(
             asunto=f"📋 Recibimos tu solicitud · código {d.get('codigo')}",
             etiqueta="Solicitud recibida", titulo="Ya estamos buscando tu repuesto",
@@ -339,10 +379,13 @@ def correo_listo(evento, destino, d):
             texto=d.get("texto") or "", filas=[("Pedido", qid), ("Total", _pesos(d.get("total")))],
             boton=("Terminar el pago", f"{sitio}{d.get('enlace') or ''}"), nota=baja),
         "solicitud_para_asesor": dict(
-            asunto=f"{ {'alta': '🔴', 'media': '🟠'}.get(urg, '🟢') } [{urg.upper()}] Cotización por responder {qid}",
+            asunto=f"{ {'alta': '🔴', 'media': '🟠'}.get(urg, '🟢') } [{urg.upper()}] "
+                   + (f"{len(d['items'])} repuestos por cotizar · {d.get('codigo')}" if len(d.get("items") or []) > 1 else f"Cotización por responder {qid}"),
             etiqueta=f"Urgencia {urg}", titulo="Llegó una cotización por responder", icono="🧾",
             texto="No hay existencias suficientes, así que la responde una persona. El borrador de la IA ya está listo para revisar.",
-            filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Urgencia", urg.capitalize()), ("Código", qid)],
+            filas=([(f"{i.get('producto')} × {i.get('cantidad')}", f"{i.get('vehiculo') or 'Sin carro'} · {str(i.get('urgencia') or '').capitalize()}")
+                    for i in d["items"]] + [("Código de la solicitud", d.get("codigo") or qid)]) if d.get("items") else
+                  [("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Urgencia", urg.capitalize()), ("Código", qid)],
             boton=("Responder en el panel", f"{sitio}/panel#cotizaciones"),
             nota="Promesa al cliente: respuesta en menos de 1 hora en horario de atención."),
         "pedido_nuevo": dict(
@@ -385,8 +428,9 @@ def correo_listo(evento, destino, d):
     }.get(evento) or dict(asunto=f"Aviso Carsystem: {evento}", etiqueta="Aviso", titulo="Aviso del sistema",
                           texto=json.dumps(d, ensure_ascii=False), filas=[], boton=None, nota="")
     para = d.get("correo") if destino == "cliente" else os.environ.get(f"CORREO_{destino.upper()}", "")
-    if c.get("boton") and not c["boton"][1].startswith("http"):
-        c["boton"] = None  # sin dirección pública (pruebas locales) no se pone un botón roto
+    for k in ("boton", "boton2"):
+        if c.get(k) and not c[k][1].startswith("http"):
+            c[k] = None  # sin dirección pública (pruebas locales) no se pone un botón roto
     return {"para": para or "", "asunto": c["asunto"], "cuerpo": _html(c, urg if evento == "solicitud_para_asesor" else None),
             "cuerpo_texto": _texto(c)}
 
@@ -397,7 +441,10 @@ _VERDE, _ROJO = "#3FB37F", "#E5484D"
 
 def _texto(c):
     filas = "\n".join(f"{k}: {v}" for k, v in ([c["destacado"]] if c.get("destacado") else []) + c["filas"] if v)
-    boton = f"\n\n{c['boton'][0]}: {c['boton'][1]}" if c.get("boton") else ""
+    prods = "".join(f"\n\n{p['seccion']}:" if p.get("seccion") else f"\n- {p.get('nombre')} ({p.get('detalle')}) {p.get('precio') or ''}".rstrip()
+                    for p in c.get("productos") or [])
+    filas = prods.strip() + ("\n\n" if prods else "") + filas
+    boton = "".join(f"\n\n{c[k][0]}: {c[k][1]}" for k in ("boton", "boton2") if c.get(k))
     nota = f"\n\n{c['nota']}" if c.get("nota") else ""
     return f"{c['titulo']}\n\n{c['texto']}\n\n{filas}{boton}{nota}\n\nCarsystem · Repuestos automotrices"
 
@@ -418,6 +465,9 @@ def _html(c, urgencia=None):
         boton = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:{_AMARILLO};border-radius:4px">'
                  f'<a href="{e(c["boton"][1])}" style="display:inline-block;padding:14px 26px;font:bold 15px Arial,sans-serif;color:{_NOCHE};'
                  f'text-decoration:none;text-transform:uppercase;letter-spacing:.04em">{e(c["boton"][0])} &rarr;</a></td></tr></table>')
+    if c.get("boton2"):
+        boton += (f'<p style="margin:14px 0 0;font:bold 14px Arial,sans-serif"><a href="{e(c["boton2"][1])}" style="color:#0B7A8A">'
+                  f'{e(c["boton2"][0])} &rarr;</a></p>')
     icono = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>'
              f'<td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;border-radius:32px;background:{color}22;'
              f'border:2px solid {color};font:30px/64px Arial,sans-serif">{c["icono"]}</td></tr></table>') if c.get("icono") else ""
@@ -450,6 +500,10 @@ def _html(c, urgencia=None):
         pasos = f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr>{celdas}</tr></table>'
     productos = ""
     for pr in c.get("productos") or []:
+        if pr.get("seccion"):
+            productos += (f'<tr><td colspan="3" style="padding:18px 0 4px;font:bold 11px Arial,sans-serif;letter-spacing:.14em;'
+                          f'text-transform:uppercase;color:#B97A0E">{e(pr["seccion"])}</td></tr>')
+            continue
         img = (f'<img src="{e(pr["foto"])}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border-radius:10px;object-fit:cover">'
                if pr.get("foto") else f'<div style="width:64px;height:64px;border-radius:10px;background:#E6EBEE;font:28px/64px Arial;text-align:center">🔩</div>')
         productos += (f'<tr><td width="64" style="padding:10px 14px 10px 0;border-bottom:1px solid #E6EBEE">{img}</td>'
@@ -464,7 +518,7 @@ def _html(c, urgencia=None):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden">
 <tr><td style="background:{_NOCHE};padding:22px 28px">
   <span style="font:900 24px Arial,sans-serif;color:#FFFFFF;letter-spacing:-.02em">Car<span style="color:{_CIAN}">system</span></span>
-  <span style="float:right;font:bold 11px Arial,sans-serif;color:{_AMARILLO};letter-spacing:.14em;text-transform:uppercase;line-height:30px">Repuestos desde 2009</span>
+  <span style="float:right;font:bold 11px Arial,sans-serif;color:#FFFFFF;letter-spacing:.14em;text-transform:uppercase;line-height:30px">Repuestos <span style="color:{_AMARILLO}">&middot;</span> desde 2009</span>
 </td></tr>
 <tr><td style="height:6px;background:{color};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:30px 28px 32px">

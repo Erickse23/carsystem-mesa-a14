@@ -199,7 +199,7 @@ async function pintarCot(rows, codigo, tel4) {
       <p>${listo ? 'Puedes pagar en línea mientras la cotización esté vigente.' : 'Te escribimos por WhatsApp en menos de 1 hora (horario de atención).'}</p>
       ${pagable.length ? `<div class="acc"><a class="btn btn-amar" href="/pagar?cotizacion=${codigo}" id="pagarCot">${ic('i-lock')}Pagar ${money(tot)}</a></div>` : ''}</div>
     ${rows.map((c, i) => { const p = cat.find(x => x.sku === c.sku); const [txt, cls] = EST[c.estado] || [c.estado, 'bad'];
-      return `<div class="qi sombra" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>
+      return `<div class="qi sombra" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>${c.vehiculo ? `<small>Para: ${esc(c.vehiculo)}</small>` : ''}
         ${c.total ? `<span class="pr">${money(c.total)}</span>` : '<small>Precio en revisión</small>'}
         ${c.estado === 'Enviada' && c.vigencia_hasta ? `<span class="vence">${ic('p-clock')}${esc(vence(c.vigencia_hasta))}</span>` : ''}</div>
         <span class="pill ${cls}"><i></i>${esc(txt)}</span>${c.respuesta_enviada ? `<div class="burbuja">${esc(c.respuesta_enviada)}</div>` : ''}</div>`; }).join('')}

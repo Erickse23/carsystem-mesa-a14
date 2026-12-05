@@ -94,6 +94,28 @@ body{background:#EDE9E2}
 .cp .ok,.cp .duda{font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .cp .ok{color:var(--ok)}.cp .duda{color:#A8730F}
 .cp svg{width:16px;height:16px}
+/* varios carros: un carro por repuesto (talleres) */
+.modo-v{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.modo-v button{background:var(--blanco);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;text-align:left;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:background .3s var(--ease),color .3s,transform .3s var(--ease)}
+.modo-v button:hover{transform:translateY(-2px)}
+.modo-v svg{width:26px;height:26px;color:var(--petroleo);flex:0 0 auto}
+.modo-v b{display:block;font-size:15px}.modo-v small{color:var(--acero);font-size:13px}
+.modo-v button[aria-pressed=true]{background:var(--noche);color:var(--blanco)}.modo-v button[aria-pressed=true] svg{color:var(--azafran)}.modo-v button[aria-pressed=true] small{color:#A9B8C1}
+.multi{display:grid;gap:8px;margin-bottom:6px}
+.multi .mi{display:flex;align-items:center;gap:12px;background:var(--blanco);border-radius:12px;padding:10px 14px;text-align:left;box-shadow:0 1px 2px rgba(40,30,20,.04);border:2px solid transparent;transition:border-color .25s,box-shadow .25s;animation:sube .4s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+.multi .mi img{width:40px;height:50px;object-fit:cover;border-radius:8px}
+.multi .mi .t{flex:1;min-width:0;font-size:14px}.multi .mi .t small{display:block;color:var(--acero);font-size:13px}
+.multi .mi .t small.si{color:var(--petroleo);font-weight:700}
+.multi .mi[aria-pressed=true]{border-color:var(--azafran);box-shadow:0 8px 20px rgba(240,168,48,.18)}
+.multi .mi .ed{font-size:13px;font-weight:700;color:#A8730F;white-space:nowrap}
+.multi .mi .ok,.multi .mi .duda{font-size:12px;font-weight:700;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.multi .mi .ok{color:var(--ok)}.multi .mi .duda{color:#A8730F}.multi .mi svg{width:14px;height:14px}
+.editando{font-size:14px;margin:14px 0 10px;color:var(--pizarra)}.editando b{color:var(--noche)}
+.res li .para{color:var(--cian)}
+.codigo .cop{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.codigo .cop button{font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--niebla);display:inline-flex;gap:6px;align-items:center;transition:background .25s}
+.codigo .cop button:hover{background:#FFF3DE}.codigo .cop svg{width:14px;height:14px}
+.fin .aviso-m{color:var(--acero);font-size:14px;margin:4px 0 0}
 .extra{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
 .foto{position:relative;background:var(--blanco);border:2px dashed #D9D2C7;border-radius:14px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;cursor:pointer;transition:border-color .25s,background .25s;overflow:hidden}
 .foto:hover,.foto.drag{border-color:var(--azafran);background:#FFFBF3}
@@ -161,7 +183,7 @@ body.bn .wa-f{bottom:96px}
 .ir .pr{font-family:var(--mono);font-size:20px;display:block;margin-top:2px}
 .acc-f{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (max-width:900px){.p3{grid-template-columns:1fr}.res{position:static}.extra{grid-template-columns:1fr}.pasos{min-width:0;width:100%}}
-@media (max-width:560px){.prods{grid-template-columns:1fr 1fr;gap:10px}.tipos,.f2{grid-template-columns:1fr}.marcas-v{grid-template-columns:repeat(3,1fr);gap:8px}.mv{padding:16px 8px;font-size:15px}.barra-n .info small{display:none}.barra-n .btn{padding:0 18px}.pasos li{width:64px}}
+@media (max-width:560px){.modo-v{grid-template-columns:1fr}.prods{grid-template-columns:1fr 1fr;gap:10px}.tipos,.f2{grid-template-columns:1fr}.marcas-v{grid-template-columns:repeat(3,1fr);gap:8px}.mv{padding:16px 8px;font-size:15px}.barra-n .info small{display:none}.barra-n .btn{padding:0 18px}.pasos li{width:64px}}
 </style>
 </head>
 <body>
@@ -188,7 +210,13 @@ body.bn .wa-f{bottom:96px}
 
   <!-- PASO 2 -->
   <section class="paso" data-paso="2" aria-label="Paso 2: tu carro">
-    <div class="pt"><span class="n">PASO 2</span><h2>¿Para qué carro es?</h2></div>
+    <div class="pt"><span class="n">PASO 2</span><h2 id="t2">¿Para qué carro es?</h2></div>
+    <div class="modo-v" id="modoV" role="group" aria-label="¿Para cuántos carros?" hidden>
+      <button type="button" data-v="0" aria-pressed="true"><svg><use href="#i-car"/></svg><span><b>Todo para un carro</b><small>Eliges el carro una vez</small></span></button>
+      <button type="button" data-v="1" aria-pressed="false"><svg><use href="#i-tool"/></svg><span><b>Para varios carros</b><small>Ideal para talleres: un carro por repuesto</small></span></button>
+    </div>
+    <div class="multi" id="multi" hidden></div>
+    <p class="editando" id="editando" hidden></p>
     <div class="marcas-v" id="vm" role="group" aria-label="Marca"></div>
     <div id="vl"></div><div id="va"></div>
     <div class="compat" id="compat"></div>
@@ -240,7 +268,11 @@ body.bn .wa-f{bottom:96px}
 iniciar({ activo: 'cotizar' });
 $('#waNo').href = waLink('Hola, necesito cotizar un repuesto y no sé cuál es. Te envío foto.');
 const qs = new URLSearchParams(location.search);
-let CAT = [], VEH = {}, paso = 1, cat = '', SEL = [], tipo = 'Particular', veh = { marca: '', linea: '', anio: '' }, fotoFile = null;
+let CAT = [], VEH = {}, paso = 1, cat = '', SEL = [], tipo = 'Particular', veh1 = { marca: '', linea: '', anio: '' }, fotoFile = null;
+// varios carros: cada repuesto guarda su propio carro (VEHS[sku]); «activo» es el repuesto al que se le está eligiendo carro
+let varios = false, VEHS = {}, activo = '';
+const vehDe = sku => varios ? (VEHS[sku] || (VEHS[sku] = { marca: '', linea: '', anio: '' })) : veh1;
+const vehAct = () => vehDe(activo || (SEL[0] && SEL[0].sku));
 const P = sku => CAT.find(p => p.sku === sku);
 const ic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -262,7 +294,8 @@ function ir(n, atras = false) {
 function barra() {
   const n = SEL.reduce((a, s) => a + s.cantidad, 0), tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0);
   const txt = { 1: [`${SEL.length} ${SEL.length === 1 ? 'repuesto elegido' : 'repuestos elegidos'}`, `${n} ${n === 1 ? 'unidad' : 'unidades'} · desde ${money(tot)}`],
-    2: [veh.marca ? nomVeh() : 'Elige tu carro', veh.marca ? 'Puedes seguir aunque no sepas el año' : 'O sigue sin elegir: el asesor te pregunta'],
+    2: varios ? [`${SEL.filter(s => vehDe(s.sku).marca).length} de ${SEL.length} con carro`, 'Puedes dejar alguno sin carro: el asesor te pregunta']
+      : [veh1.marca ? nomVeh(veh1) : 'Elige tu carro', veh1.marca ? 'Puedes seguir aunque no sepas el año' : 'O sigue sin elegir: el asesor te pregunta'],
     3: ['Último paso', 'Revisa y envía'] }[paso] || ['', ''];
   $('#info').innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>`;
   $('#sig').innerHTML = paso === 3 ? `${ic('i-check')}Enviar y ver mi precio` : `Siguiente${'<svg class="fl"><use href="#i-arrow"/></svg>'}`;
@@ -318,28 +351,47 @@ $('#prods').addEventListener('input', e => { if (e.target.matches('.qn') && e.ta
 $('#prods').addEventListener('keydown', e => { const c = e.target.closest('.pc'); if (e.target.matches('.qn')) { if (e.key === 'Enter') e.target.blur(); return; } if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(c.dataset.sku); } });
 
 /* ---------- paso 2 ---------- */
+const badge = (p, v) => { const r = encaja(p, v); return r === true ? `<span class="ok">${ic('i-check')}Le sirve</span>` : `<span class="duda">${ic('p-help')}${r === false ? 'No aparece para ese carro' : 'El asesor lo confirma'}</span>`; };
 function pintarVeh() {
+  if (varios && !SEL.some(s => s.sku === activo)) activo = SEL[0] ? SEL[0].sku : '';
+  const veh = vehAct();
+  $('#modoV').hidden = SEL.length < 2;
+  $$('#modoV [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (varios ? '1' : '0'))));
+  $('#t2').textContent = varios ? '¿Para qué carro es cada repuesto?' : '¿Para qué carro es?';
+  $('#multi').hidden = !varios; $('#editando').hidden = !varios;
+  if (varios) {
+    $('#multi').innerHTML = SEL.map((s, i) => { const p = P(s.sku), v = vehDe(s.sku), n = nomVeh(v);
+      return `<button type="button" class="mi" style="--i:${i}" data-sku="${s.sku}" aria-pressed="${s.sku === activo}"><img src="${fotoP(p, 120)}" alt=""><span class="t">${esc(p.producto)} × ${s.cantidad}<small class="${n ? 'si' : ''}">${n ? esc(n) : 'Sin carro todavía'}</small></span>${v.marca ? badge(p, v) : `<span class="ed">Elegir carro</span>`}</button>`; }).join('');
+    const p = P(activo);
+    $('#editando').innerHTML = p ? `Eligiendo el carro para: <b>${esc(p.producto)}</b>` : '';
+  }
   $('#vm').innerHTML = Object.keys(VEH).map(m => `<button type="button" class="mv" data-m="${esc(m)}" aria-pressed="${veh.marca === m}">${LOGOS[m] || ic('i-car')}${esc(m)}</button>`).join('')
     + `<button type="button" class="mv" data-m="" aria-pressed="${veh.marca === '' && veh.saltar ? 'true' : 'false'}">${ic('p-help')}Otro / no sé</button>`;
   const ls = VEH[veh.marca] || [];
   $('#vl').innerHTML = ls.length ? `<span class="sub-t">Línea</span><div class="chips">${ls.map((l, i) => `<button type="button" style="--i:${i}" data-l="${esc(l.linea)}" aria-pressed="${veh.linea === l.linea}">${esc(l.linea)}</button>`).join('')}</div>` : '';
   const li = ls.find(l => l.linea === veh.linea);
   $('#va').innerHTML = li && li.anios.length ? `<span class="sub-t">Año</span><div class="chips">${li.anios.map((a, i) => `<button type="button" style="--i:${i}" data-a="${a}" aria-pressed="${String(veh.anio) === String(a)}">${a}</button>`).join('')}</div>` : '';
-  // ¿le sirve?
-  $('#compat').innerHTML = veh.marca ? `<span class="sub-t" style="margin:0">¿Le sirve a tu carro?</span>` + SEL.map(s => { const p = P(s.sku); const sirve = encaja(p);
-    return `<div class="cp"><img src="${fotoP(p, 120)}" alt=""><span>${esc(p.producto)}</span>${sirve === true ? `<span class="ok">${ic('i-check')}Le sirve</span>` : `<span class="duda">${ic('p-help')}${sirve === false ? 'No aparece para tu carro' : 'El asesor lo confirma'}</span>`}</div>`; }).join('') : '';
+  // ¿le sirve? (con un solo carro; con varios, cada fila ya lo dice)
+  $('#compat').innerHTML = !varios && veh.marca ? `<span class="sub-t" style="margin:0">¿Le sirve a tu carro?</span>` + SEL.map(s => { const p = P(s.sku);
+    return `<div class="cp"><img src="${fotoP(p, 120)}" alt=""><span>${esc(p.producto)}</span>${badge(p, veh)}</div>`; }).join('') : '';
   barra();
 }
-function encaja(p) {
+function encaja(p, veh) {
   if (!p.compatibilidad.length) return null;
   const c = p.compatibilidad.filter(c => c.marca === veh.marca && (!veh.linea || c.linea === veh.linea));
   if (!c.length) return false;
   if (!veh.anio) return true;
   return c.some(x => !x.anio_desde || (x.anio_desde <= +veh.anio && +veh.anio <= x.anio_hasta)) ? true : false;
 }
-$('#vm').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; veh = { marca: b.dataset.m, linea: '', anio: '', saltar: !b.dataset.m }; pintarVeh(); };
-$('#vl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; veh.linea = b.dataset.l; veh.anio = ''; pintarVeh(); };
-$('#va').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; veh.anio = b.dataset.a; pintarVeh(); };
+// al terminar de elegir el año, pasa solo al siguiente repuesto sin carro
+const siguienteSinCarro = () => { const s = SEL.find(x => x.sku !== activo && !vehDe(x.sku).marca); if (s) activo = s.sku; };
+$('#modoV').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; varios = b.dataset.v === '1';
+  if (varios) { SEL.forEach(s => { if (!VEHS[s.sku] && veh1.marca) VEHS[s.sku] = { ...veh1 }; }); activo = SEL[0] ? SEL[0].sku : ''; }
+  pintarVeh(); };
+$('#multi').onclick = e => { const b = e.target.closest('[data-sku]'); if (!b) return; activo = b.dataset.sku; pintarVeh(); };
+$('#vm').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; Object.assign(vehAct(), { marca: b.dataset.m, linea: '', anio: '', saltar: !b.dataset.m }); if (varios && !b.dataset.m) siguienteSinCarro(); pintarVeh(); };
+$('#vl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; Object.assign(vehAct(), { linea: b.dataset.l, anio: '' }); pintarVeh(); };
+$('#va').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; vehAct().anio = b.dataset.a; if (varios) siguienteSinCarro(); pintarVeh(); };
 // foto con vista previa y arrastrar
 function ponerFoto(f) {
   if (!f) return;
@@ -358,8 +410,8 @@ $('#fotoBox').addEventListener('click', e => { if (e.target.closest('.quitar')) 
 $$('.tp').forEach(b => b.onclick = () => { tipo = b.dataset.tipo; $$('.tp').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarResumen(); });
 $('#masMail').onclick = () => { $('#mailBox').hidden = false; $('#masMail').hidden = true; $('#mail').focus(); };
 function pintarResumen() {
-  const tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0), vt = nomVeh();
-  $('#resumen').innerHTML = `<h3>${ic('i-doc')}Tu cotización</h3><ul>${SEL.map(s => { const p = P(s.sku); return `<li><img src="${fotoP(p, 120)}" alt=""><div>${esc(p.producto)}<small>${p.existencias >= s.cantidad ? 'En bodega · precio al instante' : 'Bajo pedido · te responde un asesor'}</small></div><span class="m">× ${s.cantidad}</span></li>`; }).join('')}</ul>
+  const tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0), vt = varios ? '' : nomVeh(veh1);
+  $('#resumen').innerHTML = `<h3>${ic('i-doc')}Tu cotización</h3><ul>${SEL.map(s => { const p = P(s.sku), n = varios ? nomVeh(vehDe(s.sku)) : ''; return `<li><img src="${fotoP(p, 120)}" alt=""><div>${esc(p.producto)}${n ? `<small class="para">Para: ${esc(n)}</small>` : ''}<small>${p.existencias >= s.cantidad ? 'En bodega · precio al instante' : 'Bajo pedido · te responde un asesor'}</small></div><span class="m">× ${s.cantidad}</span></li>`; }).join('')}</ul>
     ${vt ? `<div class="veh">${ic('i-car')}${esc(vt)}</div>` : ''}${fotoFile ? `<div class="veh">${ic('i-camera')}Con foto adjunta</div>` : ''}
     <div class="tot"><small>${tipo === 'Taller' ? 'Precio público de referencia' : 'Precio de referencia'}</small><b>${money(tot)}</b><small>${tipo === 'Taller' ? 'Tu precio de taller se calcula al enviar.' : 'El precio final se confirma al enviar.'}</small></div>`;
 }
@@ -378,24 +430,28 @@ async function enviar() {
   if (!Object.values(chk).map(f => f()).every(Boolean)) { m.textContent = 'Revisa los campos marcados en rojo.'; $('.fld.err .inp')?.focus(); return; }
   if (!$('#aut').checked) { m.textContent = 'Necesitamos tu autorización para responderte.'; return; }
   const b = $('#sig'); b.disabled = true; b.innerHTML = 'Calculando tu precio…';
-  const vt = nomVeh();
+  const vt = varios ? '' : nomVeh(veh1);
   try {
-    const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify({ nombre: $('#nom').value.trim(), tipo_cliente: tipo, telefono: telN(), correo: $('#mail').value.trim() || null, canal: 'Web', campana: CAMPANA, vehiculo: vt || null, mensaje: $('#msg').value.trim() || null, items: SEL.map(s => ({ sku: s.sku, cantidad: s.cantidad })), acepta_datos: true, acepta_seguimiento: $('#rec').checked }) });
+    const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify({ nombre: $('#nom').value.trim(), tipo_cliente: tipo, telefono: telN(), correo: $('#mail').value.trim() || null, canal: 'Web', campana: CAMPANA, vehiculo: vt || null, mensaje: $('#msg').value.trim() || null, items: SEL.map(s => ({ sku: s.sku, cantidad: s.cantidad, vehiculo: varios ? (nomVeh(vehDe(s.sku)) || null) : null })), acepta_datos: true, acepta_seguimiento: $('#rec').checked }) });
     let fotoMsg = '';
     if (fotoFile) { const fd = new FormData(); fd.append('tel4', r.telefono_final); fd.append('foto', fotoFile); try { await api(`/api/solicitudes/${r.codigo}/foto`, { method: 'POST', body: fd }); fotoMsg = `<p class="alerta a-ok" style="margin-top:12px">${'Recibimos tu foto. El asesor la revisa con tu solicitud.'}</p>`; } catch (err) { fotoMsg = `<p class="alerta a-err" style="margin-top:12px">No pudimos subir la foto: ${esc(err.message)}. Envíala por WhatsApp con tu código.</p>`; } }
     try { sessionStorage.setItem('cs-cot', JSON.stringify({ codigo: r.codigo, tel4: r.telefono_final })); sessionStorage.setItem('cs-datos', JSON.stringify({ ...JSON.parse(sessionStorage.getItem('cs-datos') || '{}'), nombre: $('#nom').value.trim(), telefono: telN(), correo: $('#mail').value.trim() || undefined, tipo })); } catch {}
     if (qs.get('desde') === 'carrito') Carrito.vaciar();
     const auto = r.cotizaciones.filter(c => c.tipo === 'automatica'), tot = auto.reduce((a, c) => a + c.total, 0);
+    const enlace = `${location.origin}/seguimiento?cotizacion=${r.codigo}`;
     $('#fin').innerHTML = `<svg class="chk-a" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg>
       <h2>${auto.length === r.cotizaciones.length ? '¡Listo! Ya tienes tu precio' : '¡Listo! Recibimos tu solicitud'}</h2>
-      <div class="codigo"><small>TU CÓDIGO DE CONSULTA</small><b>${esc(r.codigo)}</b><small>+ últimos 4 de tu celular · ${esc(r.telefono_final)}</small></div>
-      <div class="items-r">${r.cotizaciones.map((c, i) => { const p = P(c.sku); return `<div class="ir" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>${c.tipo === 'automatica'
+      <div class="codigo"><small>TU CÓDIGO DE COTIZACIÓN</small><b>${esc(r.codigo)}</b><small>+ últimos 4 de tu celular · ${esc(r.telefono_final)}</small>
+        <div class="cop"><button type="button" data-copiar="${esc(r.codigo)}">${ic('i-doc')}Copiar código</button><button type="button" data-copiar="${esc(enlace)}">${ic('i-arrow')}Copiar enlace</button></div></div>
+      <p class="aviso-m">${$('#mail').value.trim() ? `Te enviamos todo en <b>un solo correo</b> a ${esc($('#mail').value.trim())}.` : 'Guarda el código o el enlace para ver el estado cuando quieras.'}</p>
+      <div class="items-r">${r.cotizaciones.map((c, i) => { const p = P(c.sku); return `<div class="ir" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>${c.vehiculo ? `<small>Para: ${esc(c.vehiculo)}</small>` : ''}${c.tipo === 'automatica'
         ? `<span class="pr">${money(c.total)}</span><small>${money(c.precio_unitario)} c/u · ${esc(c.regla)} · garantía ${c.garantia_meses} meses · vigente hasta ${esc(c.vigencia_hasta.slice(0, 16))}</small></div><span class="eq si">Precio listo</span>`
         : `<small>No hay suficientes unidades en bodega. Un asesor te escribe con alternativa y tiempo de llegada en menos de 1 hora (en horario de atención; si es de noche o festivo, a primera hora del siguiente día hábil).</small></div><span class="eq no">Asesor en camino</span>`}</div>`; }).join('')}</div>
       ${fotoMsg}
       <div class="acc-f">${auto.length ? `<a class="btn btn-amar" href="/pagar?cotizacion=${r.codigo}">${ic('i-lock')}Pagar ${money(tot)}</a>` : ''}
         <a class="btn btn-sec" href="/seguimiento?cotizacion=${r.codigo}">${ic('i-truck')}Ver el estado</a>
         <a class="btn btn-sec" href="${waLink(`Hola, acabo de pedir la cotización ${r.codigo}`)}" target="_blank" rel="noopener">${ic('i-wa')}Escribir por WhatsApp</a></div>`;
+    $$('#fin [data-copiar]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); toast('Copiado'); } catch { toast(b.dataset.copiar); } });
     ir(4);
   } catch (err) { m.textContent = err.message; b.disabled = false; barra(); }
   b.disabled = false;
@@ -403,7 +459,7 @@ async function enviar() {
 
 /* ---------- arranque ---------- */
 // «Mazda» + «Mazda 2» → «Mazda 2 2018», sin repetir la marca
-function nomVeh() { const l = veh.linea || ''; return [l.toLowerCase().startsWith((veh.marca || '').toLowerCase() + ' ') ? '' : veh.marca, l, veh.anio].filter(Boolean).join(' '); }
+function nomVeh(v = veh1) { const l = v.linea || ''; return [l.toLowerCase().startsWith((v.marca || '').toLowerCase() + ' ') ? '' : v.marca, l, v.anio].filter(Boolean).join(' '); }
 Promise.all([catalogo(), vehiculos()]).then(([c, v]) => {
   CAT = c; VEH = v;
   if (qs.get('desde') === 'carrito') SEL = Carrito.items().slice(0, 5).map(i => ({ sku: i.sku, cantidad: i.cantidad })).filter(s => P(s.sku));

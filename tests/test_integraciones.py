@@ -56,6 +56,34 @@ class GeminiCaido(unittest.TestCase):
         self.assertEqual(r["cotizaciones"][0]["tipo"], "asesor")
 
 
+class UnSoloCorreo(unittest.TestCase):
+    """Varios repuestos en una solicitud → un correo al cliente y uno al asesor, con el carro de cada repuesto."""
+
+    @classmethod
+    def setUpClass(cls):
+        db.inicializar()
+
+    def test_un_correo_por_solicitud_y_carro_por_repuesto(self):
+        s = main.Solicitud(nombre="Taller Ruta 65", tipo_cliente="Taller", telefono="3000000011", correo="taller@ejemplo.com",
+                           items=[{"sku": "FI-601", "cantidad": 1, "vehiculo": "Mazda 2 2018"},
+                                  {"sku": "EL-402", "cantidad": 28, "vehiculo": "Renault Logan 2019"}], acepta_datos=True)
+        env = {k: v for k, v in os.environ.items() if k not in ("GEMINI_API_KEY", "MAKE_WEBHOOK_URL")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            r = main.crear_solicitud(s)
+        cod = r["codigo"]
+        ids = [c["cotizacion_id"] for c in r["cotizaciones"]]
+        with db.conectar() as con:
+            cliente = con.execute("SELECT evento, detalle FROM notificaciones WHERE destino = 'cliente' AND cotizacion_id IN (?,?,?)",
+                                  (cod, *ids)).fetchall()
+            asesor = con.execute("SELECT evento FROM notificaciones WHERE destino = 'asesor' AND cotizacion_id IN (?,?,?)",
+                                 (cod, *ids)).fetchall()
+            carros = {f["sku"]: f["vehiculo"] for f in con.execute("SELECT sku, vehiculo FROM cotizaciones WHERE grupo = ?", (cod,))}
+        self.assertEqual([f["evento"] for f in cliente], ["cotizacion_lista"])
+        self.assertIn("1 con precio y 1 en revisión", cliente[0]["detalle"])
+        self.assertEqual([f["evento"] for f in asesor], ["solicitud_para_asesor"])
+        self.assertEqual(carros, {"FI-601": "Mazda 2 2018", "EL-402": "Renault Logan 2019"})
+
+
 class _Resp:
     def __init__(self, datos):
         self.datos = datos

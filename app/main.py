@@ -109,6 +109,15 @@ def siguiente_id(con, tabla, campo, prefijo, inicio):
 class Item(BaseModel):
     sku: str = Field(pattern=r"^[A-Z]{2}-\d{3}$")
     cantidad: int = Field(ge=1, le=50)
+    vehiculo: Optional[str] = Field(None, max_length=80)  # un taller cotiza repuestos para carros distintos
+
+    @field_validator("vehiculo")
+    @classmethod
+    def limpio(cls, v):
+        if v is None:
+            return v
+        v = re.sub(r"[<>]", "", v).strip()
+        return v or None
 
 
 class Solicitud(BaseModel):
@@ -290,13 +299,23 @@ def redactar_con_ia(caso):
 
 
 def despues_de_solicitud(resultados, para_ia, cliente):
-    """Segundo plano: borradores de Gemini y avisos a Make. El cliente ya tiene su código."""
-    # sin existencias: el cliente recibe de una vez (antes de esperar a Gemini) su código y la promesa de respuesta (si dejó correo)
+    """Segundo plano: un solo correo al cliente y uno al asesor por solicitud, y los borradores de Gemini.
+
+    El cliente recibe de una vez su código, lo que ya tiene precio (con botón de pagar) y lo que revisa un asesor."""
+    codigo = cliente.get("codigo")
+    con_precio = [r for r in resultados if r["tipo"] == "automatica"]
     pendientes = [r for r in resultados if r["tipo"] != "automatica"]
-    if pendientes and cliente.get("correo"):
-        avisar_make("solicitud_recibida", cliente.get("codigo"), "cliente",
-                    {**cliente, "productos": ", ".join(f"{r['producto']} × {r['cantidad']}" for r in pendientes),
-                     "cotizaciones": ", ".join(r["cotizacion_id"] for r in pendientes)})
+    if cliente.get("correo"):
+        pagar = ""
+        if con_precio:
+            from .tienda import firma_cotizacion
+            with conectar() as con:
+                pagar = f"/pagar?cotizacion={codigo}&k={firma_cotizacion(con, codigo)}"
+        avisar_make("cotizacion_lista", codigo, "cliente", {
+            **cliente, "pagar": pagar, "total": sum(r["total"] for r in con_precio),
+            "vigencia_hasta": min((r["vigencia_hasta"] for r in con_precio), default=""),
+            "con_precio": [{k: r.get(k) for k in ("sku", "producto", "cantidad", "precio_unitario", "total", "vehiculo")} for r in con_precio],
+            "pendientes": [{k: r.get(k) for k in ("sku", "producto", "cantidad", "vehiculo")} for r in pendientes]})
     urgencias = {}
     for caso in para_ia:
         qid = caso["cotizacion_id"]
@@ -304,15 +323,13 @@ def despues_de_solicitud(resultados, para_ia, cliente):
             urgencias[qid] = redactar_con_ia(caso)
         except Exception as e:  # noqa: BLE001 - si la IA falla, queda el borrador por reglas
             print("IA en segundo plano:", e, flush=True)
-    for r in resultados:
-        if r["tipo"] == "automatica":
-            avisar_make("cotizacion_automatica", r["cotizacion_id"], "cliente",
-                        {**cliente, "sku": r["sku"], "producto": r["producto"], "cantidad": r["cantidad"],
-                         "total": r["total"], "vigencia_hasta": r["vigencia_hasta"]})
-        else:
-            avisar_make("solicitud_para_asesor", r["cotizacion_id"], "asesor",
-                        {"producto": r["producto"], "cantidad": r["cantidad"],
-                         "urgencia": urgencias.get(r["cotizacion_id"]) or r["urgencia"]})
+    if pendientes:
+        items = [{"cotizacion_id": r["cotizacion_id"], "producto": r["producto"], "cantidad": r["cantidad"], "vehiculo": r.get("vehiculo"),
+                  "urgencia": urgencias.get(r["cotizacion_id"]) or r["urgencia"]} for r in pendientes]
+        mayor = min((i["urgencia"] for i in items), key=lambda u: ORDEN_URG.get(u, 1))
+        avisar_make("solicitud_para_asesor", pendientes[0]["cotizacion_id"] if len(pendientes) == 1 else codigo, "asesor",
+                    {"codigo": codigo, "urgencia": mayor, "items": items,
+                     "producto": items[0]["producto"], "cantidad": items[0]["cantidad"]})
 
 
 @app.post("/api/solicitudes", status_code=201)
@@ -351,7 +368,7 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
             version = random.choice("AB") if s.acepta_seguimiento else None
             precio = cotizar(con, p, it.cantidad, segmento)
             base = dict(cotizacion_id=qid, origen_registro="mvp", fecha=ahora_txt, cliente_id=cid, sku=it.sku, cantidad=it.cantidad, canal=canal,
-                        campana_id=campana_id, grupo=grupo, vehiculo=s.vehiculo, mensaje_cliente=s.mensaje, version_recordatorio=version)
+                        campana_id=campana_id, grupo=grupo, vehiculo=it.vehiculo or s.vehiculo, mensaje_cliente=s.mensaje, version_recordatorio=version)
             if p["stock"] >= it.cantidad:
                 # Rama 1: hay existencias → respuesta automática en segundos
                 respondida = ahora()
@@ -364,7 +381,7 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
                 resultados.append({"cotizacion_id": qid, "sku": it.sku, "producto": p["producto"], "cantidad": it.cantidad,
                                    "tipo": "automatica", "precio_unitario": precio["precio_unitario"], "precio_lista": precio["precio_lista"],
                                    "total": precio["total"], "regla": precio["regla"], "vigencia_hasta": precio["vigencia_hasta"],
-                                   "garantia_meses": p["garantia_meses"], "respondida_en": respondida})
+                                   "garantia_meses": p["garantia_meses"], "respondida_en": respondida, "vehiculo": it.vehiculo or s.vehiculo})
             else:
                 # Rama 2: sin existencias → IA clasifica y redacta; el asesor revisa y envía
                 # Primero queda con urgencia y borrador por reglas; Gemini lo mejora en segundo plano (ver redactar_con_ia)
@@ -372,13 +389,13 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
                 borrador, fuente = borrador_por_reglas(s.nombre, p, it.cantidad), "reglas"
                 para_ia.append({"cotizacion_id": qid, "segmento": segmento, "producto": p["producto"], "sku": p["sku"],
                                 "cantidad": it.cantidad, "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
-                                "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": saludo(s.nombre).removeprefix("Hola").strip()})
+                                "vehiculo": it.vehiculo or s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": saludo(s.nombre).removeprefix("Hola").strip()})
                 base.update(estado="Pendiente asesor", tipo_respuesta=None, urgencia=urg, urgencia_motivo=motivo,
                             borrador_ia=borrador, ia_fuente=fuente)
                 cols = ",".join(base)
                 con.execute(f"INSERT INTO cotizaciones ({cols}) VALUES ({','.join('?' * len(base))})", list(base.values()))
                 resultados.append({"cotizacion_id": qid, "sku": it.sku, "producto": p["producto"], "cantidad": it.cantidad,
-                                   "tipo": "asesor", "urgencia": urg})
+                                   "tipo": "asesor", "urgencia": urg, "vehiculo": it.vehiculo or s.vehiculo})
         auditar(con, f"cliente:{cid}", "solicitud_cotizacion", "grupo", grupo, None, ",".join(r["cotizacion_id"] for r in resultados))
     datos_cliente = {"correo": s.correo, "nombre": s.nombre, "codigo": grupo}
     if tareas is not None:
@@ -393,7 +410,7 @@ def seguimiento(codigo: str, tel4: str = Query(..., pattern=r"^\d{4}$")):
     with conectar() as con:
         rows = con.execute(
             """SELECT c.cotizacion_id, c.estado, c.cantidad, c.precio_unitario, c.total, c.vigencia_hasta, c.respondida_en,
-                      c.respuesta_enviada, c.tipo_respuesta, p.producto, p.sku, cl.telefono
+                      c.respuesta_enviada, c.tipo_respuesta, c.vehiculo, p.producto, p.sku, cl.telefono
                FROM cotizaciones c JOIN productos p ON p.sku = c.sku JOIN clientes cl ON cl.cliente_id = c.cliente_id
                WHERE c.grupo = ?""", (codigo.upper(),)).fetchall()
     if not rows or not (rows[0]["telefono"] or "").endswith(tel4):

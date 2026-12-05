@@ -22,8 +22,8 @@ Si un cliente no dejó correo, `para` llega vacío y el filtro no envía nada: e
 
 | `evento` | Destino | Cuándo | Datos principales | Acción en Make |
 |---|---|---|---|---|
-| `cotizacion_automatica` | cliente | Con existencias: precio calculado en segundos | correo, nombre, producto, cantidad, total, vigencia_hasta | Correo al cliente con precio y vigencia |
-| `solicitud_para_asesor` | asesor | Sin existencias: borrador de IA listo | cotización, urgencia | Aviso al asesor (correo o Slack) |
+| `cotizacion_lista` | cliente | Al enviar la solicitud: **un solo correo** con lo que ya tiene precio (botón de pagar) y lo que revisa un asesor | código, con_precio, pendientes (con el carro de cada repuesto), total, vigencia_hasta, pagar | Correo al cliente |
+| `solicitud_para_asesor` | asesor | Sin existencias: **un aviso por solicitud** con todos los repuestos pendientes y su carro | código, items, urgencia (la mayor) | Aviso al asesor (correo o Slack) |
 | `respuesta_asesor` | cliente | El asesor confirmó la respuesta | correo, nombre, mensaje | Correo al cliente |
 | `recordatorio_seguimiento` | cliente | Seguimiento autorizado (máximo 2) | versión A/B, texto, correo, baja | Correo con el texto de la versión |
 | `pedido_confirmado` | cliente | Pago aprobado en la tienda | correo, nombre, total | Correo de confirmación |

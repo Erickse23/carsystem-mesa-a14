@@ -15,7 +15,7 @@
 - Con `OCULTAR_MUESTRAS=1` (ya en `render.yaml`) las páginas de trabajo `/muestras` y `/_v1` responden 404 en la versión publicada.
 
 ## Cómo se publicó (paso a paso)
-1. Repositorio en GitHub: `carsystem-mesa-04`.
+1. Repositorio en GitHub: `carsystem-mesa-a14`.
 2. En Render: **New → Web Service** → conectar el repositorio.
    - Build command: `pip install -r requirements.txt`
    - Start command: `python app/servidor.py`

@@ -1,7 +1,7 @@
-Mesa: A-14 (repositorio: carsystem-mesa-04)
+Mesa: A-14 (repositorio: carsystem-mesa-a14)
 URL del MVP: https://carsystem-conecta.onrender.com
 URL de la API: https://carsystem-conecta.onrender.com/api/docs
-Repositorio: https://github.com/Erickse23/carsystem-mesa-04
+Repositorio: https://github.com/Erickse23/carsystem-mesa-a14
 
 Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |

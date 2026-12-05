@@ -36,6 +36,41 @@ def _presupuesto_ok():
     return _llamadas["n"] < limite
 
 
+_API = "https://generativelanguage.googleapis.com/v1beta/models"
+_MODELO = {"nombre": None}
+_EXCLUIR = ("image", "tts", "audio", "live", "embedding", "vision", "lite", "robotics", "computer")
+
+
+def _generar(modelo, cuerpo, clave):
+    req = urllib.request.Request(f"{_API}/{modelo}:generateContent", data=json.dumps(cuerpo).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": clave})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.loads(r.read())
+
+
+def _modelo_vigente(clave, descubrir=False):
+    """GEMINI_MODEL si está definido; si no, el último usado; si no, uno 'flash' vigente según la lista de Google."""
+    if os.environ.get("GEMINI_MODEL"):
+        return os.environ["GEMINI_MODEL"]
+    if _MODELO["nombre"]:
+        return _MODELO["nombre"]
+    if not descubrir:
+        return "gemini-flash-latest"
+    req = urllib.request.Request(f"{_API}?pageSize=200", headers={"x-goog-api-key": clave})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        modelos = json.loads(r.read()).get("models", [])
+    nombres = [m["name"].split("/")[-1] for m in modelos if "generateContent" in m.get("supportedGenerationMethods", [])]
+    flash = [n for n in nombres if "flash" in n and not any(x in n for x in _EXCLUIR)]
+
+    def orden(n):
+        version = re.findall(r"gemini-(\d+(?:\.\d+)?)", n)
+        return ("latest" in n, "preview" not in n and "exp" not in n, float(version[0]) if version else 0)
+
+    elegido = max(flash, key=orden) if flash else (nombres[0] if nombres else "gemini-flash-latest")
+    _MODELO["nombre"] = elegido
+    return elegido
+
+
 def gemini_borrador(caso, con=None):
     """Devuelve (urgencia, motivo, borrador, fuente) o None si no hay IA disponible.
 
@@ -47,20 +82,27 @@ def gemini_borrador(caso, con=None):
     if not _presupuesto_ok():
         registrar("alerta_presupuesto_ia", None, "gerencia", "omitido", "Se alcanzó el límite diario de llamadas a Gemini", con)
         return None
-    modelo = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     cuerpo = {
         "systemInstruction": {"parts": [{"text": INSTRUCCIONES_IA}]},
         "contents": [{"role": "user", "parts": [{"text": "DATOS DEL CASO (JSON):\n" + json.dumps(caso, ensure_ascii=False)}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3, "maxOutputTokens": 400},
+        # Margen amplio: en los modelos que "piensan", ese razonamiento también cuenta dentro del límite
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3, "maxOutputTokens": 2048},
     }
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-        data=json.dumps(cuerpo).encode(), method="POST",
-        headers={"Content-Type": "application/json", "x-goog-api-key": clave})
     try:
         _llamadas["n"] += 1
-        with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read())
+        modelo = _modelo_vigente(clave)
+        try:
+            data = _generar(modelo, cuerpo, clave)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            # Google retira versiones de Gemini: si el modelo ya no existe, se busca uno vigente y se reintenta una vez
+            _MODELO["nombre"] = None
+            nuevo = _modelo_vigente(clave, descubrir=True)
+            if nuevo == modelo:
+                raise
+            print(f"Gemini: el modelo {modelo} ya no existe; se usa {nuevo}", flush=True)
+            data = _generar(nuevo, cuerpo, clave)
         texto = data["candidates"][0]["content"]["parts"][0]["text"]
         out = json.loads(texto)
         urg = str(out.get("urgencia", "media")).lower()
@@ -74,7 +116,7 @@ def gemini_borrador(caso, con=None):
     except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as e:
         detalle = str(e)[:300]
         if isinstance(e, urllib.error.HTTPError):
-            detalle = f"HTTP {e.code}: " + e.read().decode(errors="ignore")[:250]
+            detalle = f"HTTP {e.code}: " + " ".join(e.read().decode(errors="ignore").split())[:250]
         print("Gemini no respondió:", detalle, flush=True)
         registrar("error_ia", None, "sistema", "fallido", detalle, con)
         return None

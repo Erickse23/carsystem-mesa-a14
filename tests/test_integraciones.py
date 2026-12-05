@@ -2,6 +2,8 @@
 
 Regresión: el error se anotaba con una conexión nueva mientras la solicitud tenía la base ocupada → «database is locked».
 """
+import io
+import json
 import os
 import sys
 import tempfile
@@ -34,6 +36,49 @@ class GeminiCaido(unittest.TestCase):
         self.assertEqual(fila["ia_fuente"], "reglas")
         self.assertTrue(fila["borrador_ia"])
         self.assertEqual(errores, 1)
+
+
+class _Resp:
+    def __init__(self, datos):
+        self.datos = datos
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return json.dumps(self.datos).encode()
+
+
+class ModeloRetirado(unittest.TestCase):
+    def test_si_el_modelo_ya_no_existe_busca_uno_vigente(self):
+        from app import integraciones as ia
+        ia._MODELO["nombre"] = None
+        pedidos = []
+
+        def falso(req, timeout=None):
+            url = req.full_url
+            pedidos.append(url)
+            if url.endswith("gemini-flash-latest:generateContent"):
+                raise urllib.error.HTTPError(url, 404, "no existe", {}, io.BytesIO(b'{"error":"not found"}'))
+            if "pageSize" in url:
+                return _Resp({"models": [
+                    {"name": "models/gemini-9.0-flash-image", "supportedGenerationMethods": ["generateContent"]},
+                    {"name": "models/gemini-9.0-flash", "supportedGenerationMethods": ["generateContent"]},
+                    {"name": "models/gemini-8.0-flash", "supportedGenerationMethods": ["generateContent"]},
+                    {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]}]})
+            texto = json.dumps({"urgencia": "alta", "motivo": "Lo necesita hoy", "borrador": "Hola Ana, lo conseguimos en 3 días."})
+            return _Resp({"candidates": [{"content": {"parts": [{"text": texto}]}}]})
+
+        env = {k: v for k, v in os.environ.items() if k != "GEMINI_MODEL"}
+        env["GEMINI_API_KEY"] = "clave-de-prueba"
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen", side_effect=falso):
+            r = ia.gemini_borrador({"nombre": "Ana"})
+        self.assertEqual(r[0], "alta")
+        self.assertTrue(r[3].startswith("gemini-v"))
+        self.assertTrue(pedidos[-1].endswith("gemini-9.0-flash:generateContent"), pedidos)
 
 
 if __name__ == "__main__":

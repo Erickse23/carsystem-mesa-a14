@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carsystem · Repuestos con precio en segundos | Medellín</title>
-<meta name="description" content="Repuestos para Chevrolet, Renault y Mazda con precio en segundos. Frenos, motor, suspensión y baterías con domicilio el mismo día en Medellín y Bello.">
-<meta property="og:title" content="Carsystem · El repuesto exacto, con precio en segundos">
+<title>Carsystem · Tu repuesto cotizado en menos de 5 minutos | Medellín</title>
+<meta name="description" content="Repuestos para Chevrolet, Renault y Mazda, cotizados en menos de 5 minutos. Frenos, motor, suspensión y baterías con domicilio el mismo día en Medellín y Bello.">
+<meta property="og:title" content="Carsystem · El repuesto exacto, cotizado en menos de 5 minutos">
 <meta property="og:description" content="Elige tu vehículo, ve solo lo que le sirve y paga con PSE, Nequi o tarjeta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -277,7 +277,7 @@ body.sin-cta .foot-cta{display:none}
         <div class="hx-txt on">
           <p class="eyebrow">Frenos · Motor · Suspensión · Eléctrico</p>
           <h1 class="hx-t">El repuesto exacto para tu <em id="rot">Chevrolet</em></h1>
-          <p class="sub">Con precio en segundos. Si está en bodega, compras ya; si no, te cotizamos en menos de 1 hora.</p>
+          <p class="sub">Tu cotización en menos de 5 minutos.<br><small style="font-size:.78em;opacity:.8">Si no hay en bodega, un asesor te responde en menos de 1 hora en horario de atención.</small></p>
         </div>
         <div class="hx-txt">
           <p class="eyebrow">Para talleres</p>
@@ -526,7 +526,7 @@ const FAQ = [
   ['¿Cuándo me llega el pedido?', 'Si pagas antes de las 10:00 a. m., sale en la ruta de la mañana; antes de las 3:00 p. m., en la de la tarde. También puedes recogerlo gratis en la tienda.'],
   ['¿Tengo que crear una cuenta?', 'No. Compras como invitado y sigues tu pedido con un enlace o con tu número de pedido y los últimos 4 dígitos de tu celular.'],
   ['¿Cómo puedo pagar?', 'Con PSE, Nequi o tarjeta en la página segura de Wompi. Carsystem nunca ve ni guarda los datos de tu tarjeta.'],
-  ['¿Cuánto se demoran en cotizar?', 'Si está en bodega, ves el precio al instante. Si no, un asesor te responde en menos de 1 hora en horario de atención.'],
+  ['¿Cuánto se demoran en cotizar?', 'Menos de 5 minutos: si está en bodega, ves el precio al instante. Si no, un asesor te responde en menos de 1 hora en horario de atención; fuera de horario, a primera hora del siguiente día hábil.'],
   ['¿Cómo funciona la garantía?', 'Cada repuesto tiene hasta 12 meses. Nos escribes con tu número de pedido y nosotros gestionamos el caso con el proveedor.']];
 $('#faq').innerHTML = FAQ.map(([q, a], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(q)}<i aria-hidden="true">+</i></summary><p>${esc(a)}</p></details>`).join('');
 $('#faq').addEventListener('toggle', e => { if (e.target.open) $$('#faq details').forEach(d => { if (d !== e.target) d.open = false; }); }, true);

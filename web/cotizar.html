@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedir cotización · Carsystem</title>
-<meta name="description" content="Cotiza tu repuesto en 3 pasos. Si está en bodega ves el precio al instante; si no, un asesor te responde en menos de 1 hora.">
+<meta name="description" content="Cotiza tu repuesto en menos de 5 minutos. Si no hay en bodega, un asesor te responde en menos de 1 hora en horario de atención.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/marca.css">
@@ -74,6 +74,7 @@ body{background:#F5F3EF}
 .nose{margin-top:18px;display:flex;align-items:center;gap:14px;background:var(--noche);color:var(--blanco);border-radius:14px;padding:18px 20px;flex-wrap:wrap}
 .nose svg.big{width:34px;height:34px;color:var(--azafran);flex:0 0 auto}
 .nose div{flex:1;min-width:200px}.nose b{font-size:17px;display:block}.nose span{color:#A9B8C1;font-size:14px}
+.letra-p{display:inline-block;margin-top:6px;font-size:13px;color:var(--acero);line-height:1.45}
 /* paso 2: vehículo */
 .marcas-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .mv{background:var(--blanco);border-radius:14px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:17px;box-shadow:0 1px 2px rgba(40,30,20,.04),0 4px 14px rgba(40,30,20,.05);transition:all .3s var(--ease)}
@@ -168,7 +169,7 @@ body.bn .wa-f{bottom:96px}
 <main class="wrap cz">
   <div class="cz-h">
     <div><nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><span>Pedir cotización</span></nav>
-      <h1 style="margin-top:10px">Cotiza en <em>3 pasos</em></h1><p>Si está en bodega ves el precio al instante. Si no, un asesor te responde en menos de 1 hora.</p></div>
+      <h1 style="margin-top:10px">Cotiza en <em>3 pasos</em></h1><p>Tu cotización en <b>menos de 5 minutos</b>.<br><small class="letra-p">Si no hay en bodega, un asesor te responde en menos de 1 hora en horario de atención (<span data-hor-c></span>).</small></p></div>
     <ol class="pasos" id="pasos" aria-label="Pasos">
       <li data-p="1"><span class="bola"><svg><use href="#i-box"/></svg></span>Repuesto</li><li class="ln" aria-hidden="true"><i></i></li>
       <li data-p="2"><span class="bola"><svg><use href="#i-car"/></svg></span>Tu carro</li><li class="ln" aria-hidden="true"><i></i></li>
@@ -281,6 +282,7 @@ const LOGOS = {
   Mazda: '<svg class="lg" viewBox="0 0 100 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="40" rx="45" ry="35"/><path d="M14 50C28 33 40 26 50 52C60 26 72 33 86 50"/></g></svg>',
   Renault: '<svg class="lg" viewBox="0 0 64 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M32 4L60 50L32 96L4 50Z"/><path d="M32 26L46 50L32 74L18 50Z"/></g></svg>'
 };
+document.querySelectorAll('[data-hor-c]').forEach(e => e.textContent = (CS.horario || '').toLowerCase());
 function pintarProds() {
   const q = $('#q').value.trim().toLowerCase();
   const l = CAT.filter(p => (!cat || p.categoria === cat) && (!q || coincide(p, q)));
@@ -389,7 +391,7 @@ async function enviar() {
       <div class="codigo"><small>TU CÓDIGO DE CONSULTA</small><b>${esc(r.codigo)}</b><small>+ últimos 4 de tu celular · ${esc(r.telefono_final)}</small></div>
       <div class="items-r">${r.cotizaciones.map((c, i) => { const p = P(c.sku); return `<div class="ir" style="--i:${i}"><img src="${p ? fotoP(p, 160) : ''}" alt=""><div><b>${esc(c.producto)} × ${c.cantidad}</b>${c.tipo === 'automatica'
         ? `<span class="pr">${money(c.total)}</span><small>${money(c.precio_unitario)} c/u · ${esc(c.regla)} · garantía ${c.garantia_meses} meses · vigente hasta ${esc(c.vigencia_hasta.slice(0, 16))}</small></div><span class="eq si">Precio listo</span>`
-        : `<small>No hay suficientes unidades en bodega. Un asesor te escribe con alternativa y tiempo de llegada en menos de 1 hora.</small></div><span class="eq no">Asesor en camino</span>`}</div>`; }).join('')}</div>
+        : `<small>No hay suficientes unidades en bodega. Un asesor te escribe con alternativa y tiempo de llegada en menos de 1 hora (en horario de atención; si es de noche o festivo, a primera hora del siguiente día hábil).</small></div><span class="eq no">Asesor en camino</span>`}</div>`; }).join('')}</div>
       ${fotoMsg}
       <div class="acc-f">${auto.length ? `<a class="btn btn-amar" href="/pagar?cotizacion=${r.codigo}">${ic('i-lock')}Pagar ${money(tot)}</a>` : ''}
         <a class="btn btn-sec" href="/seguimiento?cotizacion=${r.codigo}">${ic('i-truck')}Ver el estado</a>

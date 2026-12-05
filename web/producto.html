@@ -250,7 +250,7 @@ function pintar() {
       </div>`}
       <div class="alt">${agot ? '' : `<button id="abrirCot">${ic('i-doc')}Prefiero que me coticen</button>`}<a href="${waLink(`Hola, ¿el ${p.producto} (${p.sku}) le sirve a mi carro?`)}" target="_blank" rel="noopener">${ic('i-wa')}¿Le sirve a mi carro?</a><a href="/ficha/${p.sku}" target="_blank" rel="noopener">${ic('i-down')}Ficha PDF</a></div>
       <form class="cotiza" id="cotiza" novalidate>
-        <b style="display:block;font-size:18px;margin-bottom:4px">Cotiza este repuesto</b><p style="color:var(--acero);font-size:14px;margin-bottom:14px">Si hay en bodega, ves el precio al instante.</p>
+        <b style="display:block;font-size:18px;margin-bottom:4px">Cotiza este repuesto</b><p style="color:var(--acero);font-size:14px;margin-bottom:14px">Cotización en menos de 5 minutos. Si no hay en bodega, un asesor te responde en menos de 1 hora (horario de atención).</p>
         <div class="f2"><div class="fld"><label for="cCant">Cantidad</label><input class="inp" id="cCant" type="number" min="1" max="50" value="1" inputmode="numeric"></div>
           <div class="fld"><label for="cVeh">Tu vehículo</label><input class="inp" id="cVeh" maxlength="80" placeholder="Ej: Mazda 3 2017"></div>
           <div class="fld"><label for="cNom">Nombre</label><input class="inp" id="cNom" maxlength="80" autocomplete="name"><span class="msg"></span></div>

@@ -390,7 +390,7 @@ function buscador() {
 function pie() {
   const host = $('[data-footer]'); if (!host) return;
   host.outerHTML = `<footer class="foot"><div class="hz hz-abs" aria-hidden="true"></div><div class="wrap">
-    <div class="foot-cta"><div><h2>El repuesto exacto para tu carro, <em>con precio en segundos.</em></h2><p>Elige tu vehículo, compra en línea o pídenos una cotización. Te respondemos rápido y te lo llevamos el mismo día.</p></div>
+    <div class="foot-cta"><div><h2>El repuesto exacto para tu carro, <em>cotizado en menos de 5 minutos.</em></h2><p>Elige tu vehículo, compra en línea o pídenos una cotización. Te respondemos rápido y te lo llevamos el mismo día.</p></div>
       <div class="bt"><a class="btn btn-cian" href="${waLink()}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a><a class="btn btn-out" href="/tienda">Ver la tienda</a></div></div>
     <div class="foot-g">
       <div><a href="/" class="lg" aria-label="Carsystem">${LOGO.abierto('dark')}</a><p class="desc">Repuestos para talleres y conductores en Medellín y Bello. Frenos, motor, suspensión, eléctrico, refrigeración y filtros.</p>

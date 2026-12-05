@@ -135,7 +135,7 @@ const ic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const TEMAS = [
   { id: 'compras', t: 'Compras y pagos', d: 'Cómo comprar, medios de pago y seguridad', i: 'i-card', k: /pag|cuenta|compr|wompi|tarjeta|nequi|pse/i },
   { id: 'entregas', t: 'Envíos y entregas', d: 'Domicilio, rutas y recoger en tienda', i: 'i-truck', k: /llega|domicilio|recoger|entrega|ruta|tienda/i },
-  { id: 'cotiza', t: 'Cotizaciones', d: 'Precio al instante, vigencia y fotos', i: 'i-doc', k: /cotiz|referencia|vencimiento|vigen|precio/i },
+  { id: 'cotiza', t: 'Cotizaciones', d: 'En menos de 5 minutos, vigencia y fotos', i: 'i-doc', k: /cotiz|referencia|vencimiento|vigen|precio/i },
   { id: 'garantia', t: 'Garantías y cambios', d: 'Cómo hacer válida tu garantía', i: 'i-shield', k: /garant|cambio|devol/i },
   { id: 'compat', t: '¿Le sirve a mi carro?', d: 'Compatibilidad por marca, línea y año', i: 'i-car', k: /sirve|carro|compatib|placa/i },
   { id: 'taller', t: 'Para talleres', d: 'Precio especial y rutas para tu taller', i: 'i-tool', k: /taller/i },
@@ -144,7 +144,7 @@ const TEMAS = [
 ];
 const GUIAS = {
   compras: ['Comprar en 3 pasos', ['Busca por vehículo o categoría', 'Agrega al carrito y elige domicilio o recoger', 'Paga en la página segura de Wompi'], '/tienda', 'Ir a la tienda'],
-  cotiza: ['Cotizar sin saber la referencia', ['Elige el repuesto más parecido por la foto', 'Sube una foto de la pieza o la placa', 'Un asesor te confirma en menos de 1 hora'], '/cotizar', 'Pedir cotización'],
+  cotiza: ['Cotizar sin saber la referencia', ['Elige el repuesto más parecido por la foto', 'Sube una foto de la pieza o la placa', 'Un asesor te confirma en menos de 1 hora (horario de atención)'], '/cotizar', 'Pedir cotización'],
   garantia: ['Hacer válida la garantía', ['Ten a mano tu número de pedido', 'Abre un caso aquí o escríbenos por WhatsApp', 'Nosotros lo gestionamos con el proveedor'], '#caso', 'Abrir un caso'],
   pedido: ['Consultar tu pedido', ['Ve a "Mi pedido"', 'Escribe el número y los 4 últimos de tu celular', 'Mira en qué paso va'], '/seguimiento', 'Ir a Mi pedido'],
 };

@@ -9,7 +9,7 @@ import statistics
 from datetime import date, datetime
 from typing import List, Literal, Optional
 
-from fastapi import Body, Cookie, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, Body, Cookie, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -268,32 +268,52 @@ def oferta():
 
 
 # ---------- solicitud de cotización (pública) ----------
+def redactar_con_ia(caso):
+    """Pide a Gemini urgencia y borrador para una cotización ya guardada y la actualiza si el asesor aún no respondió."""
+    with conectar() as con:
+        caso = {**caso, "base_conocimiento": [dict(f) for f in con.execute("SELECT pregunta, respuesta FROM faq ORDER BY id LIMIT 12").fetchall()]}
+    qid = caso.pop("cotizacion_id")
+    ia = gemini_borrador(caso)  # sin conexión abierta: mientras la IA piensa, la base queda libre
+    if not ia:
+        return None
+    urg, motivo, borrador, fuente = ia
+    with conectar() as con:
+        con.execute("""UPDATE cotizaciones SET urgencia = ?, urgencia_motivo = ?, borrador_ia = COALESCE(?, borrador_ia), ia_fuente = ?
+                       WHERE cotizacion_id = ? AND estado = 'Pendiente asesor' AND ia_fuente = 'reglas'""",
+                    (urg, motivo, borrador, fuente, qid))
+    return urg
+
+
+def despues_de_solicitud(resultados, para_ia, cliente):
+    """Segundo plano: borradores de Gemini y avisos a Make. El cliente ya tiene su código."""
+    urgencias = {}
+    for caso in para_ia:
+        qid = caso["cotizacion_id"]
+        try:
+            urgencias[qid] = redactar_con_ia(caso)
+        except Exception as e:  # noqa: BLE001 - si la IA falla, queda el borrador por reglas
+            print("IA en segundo plano:", e, flush=True)
+    for r in resultados:
+        if r["tipo"] == "automatica":
+            avisar_make("cotizacion_automatica", r["cotizacion_id"], "cliente",
+                        {**cliente, "producto": r["producto"], "cantidad": r["cantidad"],
+                         "total": r["total"], "vigencia_hasta": r["vigencia_hasta"]})
+        else:
+            avisar_make("solicitud_para_asesor", r["cotizacion_id"], "asesor",
+                        {"producto": r["producto"], "cantidad": r["cantidad"],
+                         "urgencia": urgencias.get(r["cotizacion_id"]) or r["urgencia"]})
+
+
 @app.post("/api/solicitudes", status_code=201)
-def crear_solicitud(s: Solicitud):
+def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
     if not s.acepta_datos:
         raise HTTPException(422, "Para cotizar necesitamos tu autorización de tratamiento de datos (Ley 1581 de 2012)")
     campana_id, canal_campana = leer_campana(s.campana)
     canal = canal_campana or s.canal
     ahora_txt = ahora()
     resultados = []
-    # 1) Gemini se consulta ANTES de abrir la escritura: si tarda, la base queda libre para los demás
-    #    (SQLite admite un solo escritor; esperar a la IA con la base ocupada bloqueaba otras solicitudes).
-    ia_previa = {}
-    with conectar() as con:
-        cli0 = con.execute("SELECT segmento FROM clientes WHERE telefono = ?", (s.telefono,)).fetchone()
-        seg0 = cli0["segmento"] if cli0 else s.tipo_cliente
-        faq = [dict(f) for f in con.execute("SELECT pregunta, respuesta FROM faq ORDER BY id LIMIT 12").fetchall()]
-        casos = []
-        for it in s.items:
-            p = con.execute("SELECT * FROM productos WHERE sku = ?", (it.sku,)).fetchone()
-            if p and p["stock"] < it.cantidad:
-                casos.append((it.sku, {"segmento": seg0, "producto": p["producto"], "sku": p["sku"], "cantidad": it.cantidad,
-                                       "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
-                                       "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0],
-                                       "base_conocimiento": faq}))
-    for sku, caso in casos:
-        ia_previa[sku] = gemini_borrador(caso)
-    # 2) Escritura corta: cliente, cotizaciones y auditoría en una sola transacción
+    para_ia = []  # cotizaciones sin existencias: Gemini redacta su borrador después de responder al cliente
+    # Escritura corta: cliente, cotizaciones y auditoría en una sola transacción. El cliente recibe su código al instante.
     with conectar() as con:
         cli = con.execute("SELECT * FROM clientes WHERE telefono = ?", (s.telefono,)).fetchone()
         if cli:
@@ -336,12 +356,12 @@ def crear_solicitud(s: Solicitud):
                                    "garantia_meses": p["garantia_meses"], "respondida_en": respondida})
             else:
                 # Rama 2: sin existencias → IA clasifica y redacta; el asesor revisa y envía
-                ia = ia_previa.get(it.sku)
-                if ia and ia[2]:
-                    urg, motivo, borrador, fuente = ia
-                else:
-                    urg, motivo = (ia[0], ia[1]) if ia else urgencia_por_reglas(segmento, s.mensaje, condicion)
-                    borrador, fuente = borrador_por_reglas(s.nombre, p, it.cantidad), (ia[3] if ia else "reglas")
+                # Primero queda con urgencia y borrador por reglas; Gemini lo mejora en segundo plano (ver redactar_con_ia)
+                urg, motivo = urgencia_por_reglas(segmento, s.mensaje, condicion)
+                borrador, fuente = borrador_por_reglas(s.nombre, p, it.cantidad), "reglas"
+                para_ia.append({"cotizacion_id": qid, "segmento": segmento, "producto": p["producto"], "sku": p["sku"],
+                                "cantidad": it.cantidad, "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
+                                "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0]})
                 base.update(estado="Pendiente asesor", tipo_respuesta=None, urgencia=urg, urgencia_motivo=motivo,
                             borrador_ia=borrador, ia_fuente=fuente)
                 cols = ",".join(base)
@@ -349,14 +369,11 @@ def crear_solicitud(s: Solicitud):
                 resultados.append({"cotizacion_id": qid, "sku": it.sku, "producto": p["producto"], "cantidad": it.cantidad,
                                    "tipo": "asesor", "urgencia": urg})
         auditar(con, f"cliente:{cid}", "solicitud_cotizacion", "grupo", grupo, None, ",".join(r["cotizacion_id"] for r in resultados))
-    for r in resultados:
-        if r["tipo"] == "automatica":
-            avisar_make("cotizacion_automatica", r["cotizacion_id"], "cliente",
-                        {"correo": s.correo, "nombre": s.nombre, "producto": r["producto"], "cantidad": r["cantidad"],
-                         "total": r["total"], "vigencia_hasta": r["vigencia_hasta"]})
-        else:
-            avisar_make("solicitud_para_asesor", r["cotizacion_id"], "asesor",
-                        {"producto": r["producto"], "cantidad": r["cantidad"], "urgencia": r["urgencia"]})
+    datos_cliente = {"correo": s.correo, "nombre": s.nombre}
+    if tareas is not None:
+        tareas.add_task(despues_de_solicitud, resultados, para_ia, datos_cliente)  # corre después de responder
+    else:
+        despues_de_solicitud(resultados, para_ia, datos_cliente)
     return {"codigo": grupo, "cliente_id": cid, "telefono_final": s.telefono[-4:], "cotizaciones": resultados}
 
 

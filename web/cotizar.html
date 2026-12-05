@@ -262,7 +262,7 @@ function ir(n, atras = false) {
 function barra() {
   const n = SEL.reduce((a, s) => a + s.cantidad, 0), tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0);
   const txt = { 1: [`${SEL.length} ${SEL.length === 1 ? 'repuesto elegido' : 'repuestos elegidos'}`, `${n} ${n === 1 ? 'unidad' : 'unidades'} · desde ${money(tot)}`],
-    2: [veh.marca ? [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ') : 'Elige tu carro', veh.marca ? 'Puedes seguir aunque no sepas el año' : 'O sigue sin elegir: el asesor te pregunta'],
+    2: [veh.marca ? nomVeh() : 'Elige tu carro', veh.marca ? 'Puedes seguir aunque no sepas el año' : 'O sigue sin elegir: el asesor te pregunta'],
     3: ['Último paso', 'Revisa y envía'] }[paso] || ['', ''];
   $('#info').innerHTML = `<b>${esc(txt[0])}</b><small>${esc(txt[1])}</small>`;
   $('#sig').innerHTML = paso === 3 ? `${ic('i-check')}Enviar y ver mi precio` : `Siguiente${'<svg class="fl"><use href="#i-arrow"/></svg>'}`;
@@ -358,7 +358,7 @@ $('#fotoBox').addEventListener('click', e => { if (e.target.closest('.quitar')) 
 $$('.tp').forEach(b => b.onclick = () => { tipo = b.dataset.tipo; $$('.tp').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarResumen(); });
 $('#masMail').onclick = () => { $('#mailBox').hidden = false; $('#masMail').hidden = true; $('#mail').focus(); };
 function pintarResumen() {
-  const tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0), vt = [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ');
+  const tot = SEL.reduce((a, s) => a + precioVigente(P(s.sku)) * s.cantidad, 0), vt = nomVeh();
   $('#resumen').innerHTML = `<h3>${ic('i-doc')}Tu cotización</h3><ul>${SEL.map(s => { const p = P(s.sku); return `<li><img src="${fotoP(p, 120)}" alt=""><div>${esc(p.producto)}<small>${p.existencias >= s.cantidad ? 'En bodega · precio al instante' : 'Bajo pedido · te responde un asesor'}</small></div><span class="m">× ${s.cantidad}</span></li>`; }).join('')}</ul>
     ${vt ? `<div class="veh">${ic('i-car')}${esc(vt)}</div>` : ''}${fotoFile ? `<div class="veh">${ic('i-camera')}Con foto adjunta</div>` : ''}
     <div class="tot"><small>${tipo === 'Taller' ? 'Precio público de referencia' : 'Precio de referencia'}</small><b>${money(tot)}</b><small>${tipo === 'Taller' ? 'Tu precio de taller se calcula al enviar.' : 'El precio final se confirma al enviar.'}</small></div>`;
@@ -378,7 +378,7 @@ async function enviar() {
   if (!Object.values(chk).map(f => f()).every(Boolean)) { m.textContent = 'Revisa los campos marcados en rojo.'; $('.fld.err .inp')?.focus(); return; }
   if (!$('#aut').checked) { m.textContent = 'Necesitamos tu autorización para responderte.'; return; }
   const b = $('#sig'); b.disabled = true; b.innerHTML = 'Calculando tu precio…';
-  const vt = [veh.marca, veh.linea, veh.anio].filter(Boolean).join(' ');
+  const vt = nomVeh();
   try {
     const r = await api('/api/solicitudes', { method: 'POST', body: JSON.stringify({ nombre: $('#nom').value.trim(), tipo_cliente: tipo, telefono: telN(), correo: $('#mail').value.trim() || null, canal: 'Web', campana: CAMPANA, vehiculo: vt || null, mensaje: $('#msg').value.trim() || null, items: SEL.map(s => ({ sku: s.sku, cantidad: s.cantidad })), acepta_datos: true, acepta_seguimiento: $('#rec').checked }) });
     let fotoMsg = '';
@@ -402,6 +402,8 @@ async function enviar() {
 }
 
 /* ---------- arranque ---------- */
+// «Mazda» + «Mazda 2» → «Mazda 2 2018», sin repetir la marca
+function nomVeh() { const l = veh.linea || ''; return [l.toLowerCase().startsWith((veh.marca || '').toLowerCase() + ' ') ? '' : veh.marca, l, veh.anio].filter(Boolean).join(' '); }
 Promise.all([catalogo(), vehiculos()]).then(([c, v]) => {
   CAT = c; VEH = v;
   if (qs.get('desde') === 'carrito') SEL = Carrito.items().slice(0, 5).map(i => ({ sku: i.sku, cantidad: i.cantidad })).filter(s => P(s.sku));

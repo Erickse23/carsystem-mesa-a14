@@ -212,7 +212,7 @@ function pintar() {
   const lista = CAT.filter(p => pasa(p));
   const o = { menor: (a, b) => precioVigente(a) - precioVigente(b), mayor: (a, b) => precioVigente(b) - precioVigente(a), stock: (a, b) => b.existencias - a.existencias, vendidos: (a, b) => b.vendidos - a.vendidos }[F.orden];
   lista.sort(o);
-  const veh = [F.marca, F.linea, F.anio].filter(Boolean).join(' ');
+  const veh = [F.linea.toLowerCase().startsWith(F.marca.toLowerCase() + ' ') ? '' : F.marca, F.linea, F.anio].filter(Boolean).join(' ');
   $('#res').textContent = `${lista.length} ${lista.length === 1 ? 'repuesto' : 'repuestos'}${veh ? ' para ' + veh : ''}`;
   const tt = F.cats.length === 1 ? F.cats[0] : (veh ? `Repuestos para ${veh}` : 'Todos los repuestos');
   if ($('#titulo').dataset.t !== tt) { $('#titulo').dataset.t = tt; $('#titulo').textContent = tt; $('#titulo').classList.remove('in'); partirPalabras($('#titulo')); requestAnimationFrame(() => $('#titulo').classList.add('in')); }

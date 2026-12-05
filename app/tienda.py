@@ -333,15 +333,24 @@ def aplicar_pago(con, p, estado_wompi, tx_id=None, metodo=None, usuario="wompi")
 
 
 def _avisar_pago(pid):
+    """Correos al cambiar el pago: comprobante al cliente y aviso al asesor si se aprobó; reintento si se rechazó."""
     with conectar() as con:
         p = con.execute("SELECT * FROM pedidos WHERE pedido_id = ?", (pid,)).fetchone()
-        if p and p["estado"] == "Pagado":
-            info = pedido_publico(con, p)
-    if p and p["estado"] == "Pagado":
-        avisar_make("pedido_confirmado", pid, "cliente", {"correo": p["correo"], "nombre": p["nombre"], "total": p["total"],
-                                                           "entrega": p["entrega"], "cuando": info["cuando"],
-                                                           "seguimiento": f"/seguimiento?pedido={pid}&t={p['token']}"})
-        avisar_make("pedido_nuevo", pid, "asesor", {"total": p["total"], "entrega": p["entrega"], "problema": p["problema"]})
+        if not p or p["estado"] not in ("Pagado", "Rechazado"):
+            return
+        info = pedido_publico(con, p)
+    if p["estado"] == "Rechazado":
+        avisar_make("pago_rechazado", pid, "cliente", {"correo": p["correo"], "nombre": p["nombre"], "total": p["total"],
+                                                        "enlace": f"/pagar?pedido={pid}&t={p['token']}"})
+        return
+    avisar_make("pedido_confirmado", pid, "cliente", {"correo": p["correo"], "nombre": p["nombre"], "total": p["total"],
+                                                       "subtotal": p["subtotal"], "ahorro": p["ahorro"], "envio": p["envio"],
+                                                       "metodo": p["metodo_pago"], "pagado_en": p["pagado_en"],
+                                                       "items": [{"sku": i["sku"], "foto": i["foto"], "producto": i["producto"], "cantidad": i["cantidad"], "total": i["total"]}
+                                                                 for i in info["items"]],
+                                                       "entrega": p["entrega"], "cuando": info["cuando"],
+                                                       "seguimiento": f"/seguimiento?pedido={pid}&t={p['token']}"})
+    avisar_make("pedido_nuevo", pid, "asesor", {"total": p["total"], "entrega": p["entrega"], "problema": p["problema"]})
 
 
 @router.get("/api/pedidos/{pid}")
@@ -354,7 +363,7 @@ def ver_pedido(pid: str, request: Request, t: str = Query(..., max_length=40), t
             if data and data.get("reference") == p["referencia"] and int(data.get("amount_in_cents", 0)) == p["total"] * 100:
                 antes = p["estado"]
                 nuevo = aplicar_pago(con, p, data.get("status"), tx, data.get("payment_method_type"))
-                cambio = nuevo == "Pagado" and antes != "Pagado"
+                cambio = nuevo in ("Pagado", "Rechazado") and antes != nuevo
                 p = con.execute("SELECT * FROM pedidos WHERE pedido_id = ?", (pid,)).fetchone()
         out = pedido_publico(con, p)
         if p["estado"] in ("Pendiente pago", "Rechazado"):
@@ -383,8 +392,9 @@ def simular_pago(pid: str, t: str = Body(..., max_length=40), resultado: Literal
         raise HTTPException(403, "Con Wompi configurado el pago se confirma solo en Wompi")
     with conectar() as con:
         p = _cargar(con, pid, t)
+        antes = p["estado"]
         nuevo = aplicar_pago(con, p, resultado, f"SIM-{secrets.token_hex(4)}", "SIMULADO", "simulador")
-    if nuevo == "Pagado":
+    if nuevo in ("Pagado", "Rechazado") and antes != nuevo:
         _avisar_pago(pid)
     return {"estado": nuevo}
 
@@ -410,7 +420,7 @@ async def eventos_wompi(request: Request):
         if p and int(tx.get("amount_in_cents", 0)) == p["total"] * 100:
             antes = p["estado"]
             nuevo = aplicar_pago(con, p, tx.get("status"), tx.get("id"), tx.get("payment_method_type"))
-            cambio = p["pedido_id"] if nuevo == "Pagado" and antes != "Pagado" else None
+            cambio = p["pedido_id"] if nuevo in ("Pagado", "Rechazado") and antes != nuevo else None
     if cambio:
         _avisar_pago(cambio)
     return {"ok": True}

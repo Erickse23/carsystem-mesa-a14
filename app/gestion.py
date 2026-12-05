@@ -123,6 +123,9 @@ def cambiar_estado(pid: str, datos: CambioEstado, u=Depends(requiere("asesor", "
         auditar(con, u["usuario"], "estado_pedido", "pedido", pid, p["estado"], datos.estado)
         texto = MENSAJES[datos.estado].format(n=(p["nombre"] or "").split(" ")[0], id=pid, cuando=ruta_entrega(p["entrega"], con),
                                               dir=regla(con, "recogida_direccion", str, "la tienda"))
+    if p["correo"]:
+        avisar_make("estado_pedido", pid, "cliente", {"correo": p["correo"], "nombre": p["nombre"], "estado": datos.estado, "texto": texto, "entrega": p["entrega"],
+                                                      "seguimiento": f"/seguimiento?pedido={pid}&t={p['token']}"})
     return {"ok": True, "whatsapp": wa_link(p["telefono"], texto), "mensaje": texto}
 
 

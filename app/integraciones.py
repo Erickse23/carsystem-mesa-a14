@@ -197,6 +197,32 @@ def _pesos(v):
         return ""
 
 
+def _foto(sku=None, url=None):
+    """Miniatura absoluta del repuesto para el correo (las del catálogo vienen de Unsplash o de /fotos)."""
+    if not url and sku:
+        try:
+            with conectar() as con:
+                f = con.execute("SELECT fotos FROM productos WHERE sku = ?", (sku,)).fetchone()
+            url = (json.loads(f["fotos"] or "[]") or [None])[0] if f else None
+        except Exception:  # noqa: BLE001 - sin foto el correo igual sale
+            url = None
+    if not url:
+        return None
+    if url.startswith("/"):
+        url = _sitio() + url if _sitio() else None
+    return url and re.sub(r"([?&])w=\d+", r"\1w=160&h=160", url)
+
+
+def _medio(m):
+    return {"CARD": "Tarjeta", "PSE": "PSE", "NEQUI": "Nequi", "BANCOLOMBIA_TRANSFER": "Transferencia Bancolombia",
+            "SIMULADO": "Pago de prueba"}.get(str(m or "").upper(), m or "Wompi")
+
+
+def _entrega(e, cuando):
+    base = {"domicilio": "A domicilio", "recoger": "Recoger en tienda"}.get(e, e or "")
+    return f"{base} · {cuando}" if cuando else base
+
+
 def _sitio():
     return (os.environ.get("BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
 
@@ -212,6 +238,8 @@ def correo_listo(evento, destino, d):
     qid = d.get("cotizacion_id") or ""
     baja = d.get("baja") or ""
     urg = str(d.get("urgencia") or "media").lower()
+    est = d.get("estado") or ""
+    ruta = ["Pagado", "Alistado", "Listo para recoger" if d.get("entrega") == "recoger" else "En camino", "Entregado"]
     # cada aviso: asunto, etiqueta, título, texto, filas (dato, valor), botón (texto, enlace), nota final
     c = {
         "cotizacion_automatica": dict(
@@ -220,6 +248,9 @@ def correo_listo(evento, destino, d):
             texto=f"{hola}, gracias por cotizar con Carsystem. Esto es lo que pediste:",
             filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Total", _pesos(d.get("total"))),
                    ("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16]), ("Código de seguimiento", d.get("codigo") or qid)],
+            icono="🔧", destacado=("Total de tu cotización", _pesos(d.get("total"))),
+            productos=[dict(foto=_foto(d.get("sku"), d.get("foto")), nombre=d.get("producto"), detalle=f"Cantidad: {d.get('cantidad')}",
+                            precio=_pesos(d.get("total")))],
             boton=("Ver mi cotización", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
             nota="¿Lo quieres hoy? Si pagas antes de las 10:00 a. m. sale en la ruta de la mañana."),
         "solicitud_recibida": dict(
@@ -229,54 +260,86 @@ def correo_listo(evento, destino, d):
                   "con el proveedor. Te respondemos en menos de 1 hora en horario de atención.",
             filas=[("Código de seguimiento", d.get("codigo") or ""), ("Lo que pediste", d.get("productos") or ""),
                    ("Cotizaciones", d.get("cotizaciones") or "")],
+            icono="🔎", destacado=("Tu código de seguimiento", d.get("codigo") or ""),
+            pasos=(["Recibida", "Asesor revisando", "Precio listo"], 1),
             boton=("Seguir mi solicitud", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
             nota="Para ver el estado te pedimos este código y los últimos 4 dígitos de tu celular."),
         "respuesta_asesor": dict(
             asunto=f"💬 Te respondimos sobre tu cotización {qid}",
             etiqueta="Respuesta de tu asesor", titulo="Ya tenemos respuesta para ti",
-            texto=d.get("mensaje") or "", filas=[("Código", qid)],
+            texto=d.get("mensaje") or "", filas=[("Código", qid)], icono="💬",
             boton=("Ver el estado", f"{sitio}/seguimiento"), nota="Si tienes dudas, responde este correo o escríbenos por WhatsApp."),
         "recordatorio_seguimiento": dict(
             asunto=f"⏰ Tu cotización {qid} sigue disponible",
             etiqueta="Recordatorio", titulo="Tu repuesto te sigue esperando",
-            texto=d.get("texto") or "", filas=[("Código", qid)],
+            texto=d.get("texto") or "", filas=[("Código", qid)], icono="⏰",
             boton=("Ver mi cotización", f"{sitio}/seguimiento"), nota=baja),
         "pedido_confirmado": dict(
-            asunto=f"✅ Pedido {qid} confirmado",
-            etiqueta="Pago recibido", titulo="¡Listo! Tu pedido va en camino",
-            texto=f"{hola}, recibimos tu pago. Ya estamos alistando tu repuesto.",
-            filas=[("Pedido", qid), ("Total pagado", _pesos(d.get("total"))), ("Entrega", d.get("entrega") or ""),
-                   ("Cuándo", d.get("cuando") or "")],
+            asunto=f"✅ Pago recibido · comprobante del pedido {qid}",
+            etiqueta="Comprobante de pago", titulo="¡Pago recibido! Gracias por tu compra",
+            texto=f"{hola}, tu pago quedó aprobado y ya estamos alistando tu pedido. Este es tu comprobante:",
+            filas=[("Pedido", qid), ("Fecha de pago", str(d.get("pagado_en") or "")[:16]), ("Medio de pago", _medio(d.get("metodo")))]
+                  + ([("Subtotal", _pesos(d.get("subtotal")))] if d.get("items") else [])
+                  + ([("Ahorro", "− " + _pesos(d.get("ahorro")))] if d.get("ahorro") else [])
+                  + [("Domicilio", _pesos(d.get("envio")) if d.get("envio") else "Gratis"), ("Total pagado", _pesos(d.get("total"))),
+                     ("Entrega", _entrega(d.get("entrega"), d.get("cuando")))],
+            icono="✅", color=_VERDE, destacado=("Total pagado", _pesos(d.get("total"))), pasos=(ruta, 1),
+            productos=[dict(foto=_foto(i.get("sku"), i.get("foto")), nombre=i.get("producto"), detalle=f"Cantidad: {i.get('cantidad')}",
+                            precio=_pesos(i.get("total"))) for i in (d.get("items") or [])],
             boton=("Seguir mi pedido", f"{sitio}{d.get('seguimiento') or ''}"),
-            nota="La garantía la gestionamos nosotros: guarda este número de pedido."),
+            nota="Guarda este correo: con el número de pedido gestionamos tu garantía. "
+                 "Es un comprobante de pago, no una factura electrónica (proyecto académico, pagos de prueba)."),
+        "pago_rechazado": dict(
+            asunto=f"⚠️ Tu pago del pedido {qid} no pasó",
+            etiqueta="Pago no aprobado", titulo="Tu pago no se pudo completar",
+            texto=f"{hola}, el banco o Wompi no aprobó el pago y no se hizo ningún cobro. Tu pedido sigue separado: "
+                  "puedes intentarlo otra vez con otro medio (PSE, Nequi o tarjeta).",
+            filas=[("Pedido", qid)], icono="⚠️", color=_ROJO, destacado=("Total por pagar", _pesos(d.get("total"))),
+            boton=("Intentar de nuevo", f"{sitio}{d.get('enlace') or ''}"),
+            nota="¿Sigue fallando? Escríbenos por WhatsApp y te ayudamos a terminar la compra."),
+        "estado_pedido": dict(
+            asunto=f"{ {'Alistado': '📦', 'En camino': '🚚', 'Listo para recoger': '🏁', 'Entregado': '🎉'}.get(d.get('estado'), 'ℹ️') } "
+                   f"Pedido {qid}: {str(d.get('estado') or '').lower()}",
+            etiqueta=f"Pedido {str(d.get('estado') or '').lower()}",
+            titulo={"Alistado": "Tu pedido ya está alistado", "En camino": "Tu pedido va en camino",
+                    "Listo para recoger": "Tu pedido te espera en la tienda", "Entregado": "¡Entregado! Que lo disfrutes",
+                    "Cancelado": "Tu pedido fue cancelado"}.get(d.get("estado"), "Novedad de tu pedido"),
+            texto=d.get("texto") or "", filas=[("Pedido", qid)],
+            icono={"Alistado": "📦", "En camino": "🚚", "Listo para recoger": "🏁", "Entregado": "🎉", "Cancelado": "✖️"}.get(est, "ℹ️"),
+            color=_ROJO if est == "Cancelado" else _VERDE if est == "Entregado" else None,
+            pasos=None if est == "Cancelado" or est not in ruta else (ruta, ruta.index(est)),
+            boton=("Seguir mi pedido", f"{sitio}{d.get('seguimiento') or ''}"),
+            nota="Si algo no está bien con tu repuesto, responde este correo con tu número de pedido."
+                 if d.get("estado") == "Entregado" else "¿Dudas? Escríbenos por WhatsApp con tu número de pedido."),
         "recordatorio_compra": dict(
             asunto=f"🛒 Tu pedido {qid} está a un paso",
-            etiqueta="Pedido pendiente", titulo="Te falta solo el pago",
+            etiqueta="Pedido pendiente", titulo="Te falta solo el pago", icono="🛒",
             texto=d.get("texto") or "", filas=[("Pedido", qid), ("Total", _pesos(d.get("total")))],
             boton=("Terminar el pago", f"{sitio}{d.get('enlace') or ''}"), nota=baja),
         "solicitud_para_asesor": dict(
             asunto=f"{ {'alta': '🔴', 'media': '🟠'}.get(urg, '🟢') } [{urg.upper()}] Cotización por responder {qid}",
-            etiqueta=f"Urgencia {urg}", titulo="Llegó una cotización por responder",
+            etiqueta=f"Urgencia {urg}", titulo="Llegó una cotización por responder", icono="🧾",
             texto="No hay existencias suficientes, así que la responde una persona. El borrador de la IA ya está listo para revisar.",
             filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Urgencia", urg.capitalize()), ("Código", qid)],
             boton=("Responder en el panel", f"{sitio}/panel#cotizaciones"),
             nota="Promesa al cliente: respuesta en menos de 1 hora en horario de atención."),
         "pedido_nuevo": dict(
             asunto=f"📦 Pedido nuevo {qid} · {_pesos(d.get('total'))}",
-            etiqueta="Pedido pagado", titulo="Hay un pedido para alistar",
+            etiqueta="Pedido pagado", titulo="Hay un pedido para alistar", icono="📦", destacado=("Total", _pesos(d.get("total"))),
             texto="El pago quedó aprobado. A alistarlo para la próxima ruta.",
             filas=[("Pedido", qid), ("Total", _pesos(d.get("total"))), ("Entrega", d.get("entrega") or ""),
                    ("Observación", d.get("problema") or "—")],
             boton=("Alistar en el panel", f"{sitio}/panel"), nota=""),
         "contacto_web": dict(
             asunto=f"💬 Mensaje de la web · {d.get('nombre') or ''}",
-            etiqueta="Contacto web", titulo=f"{d.get('nombre') or 'Alguien'} escribió desde la página",
+            etiqueta="Contacto web", icono="💬", titulo=f"{d.get('nombre') or 'Alguien'} escribió desde la página",
             texto=d.get("mensaje") or "",
             filas=[("Tipo de cliente", d.get("tipo") or ""), ("Vehículo", d.get("vehiculo") or "Sin vehículo")],
             boton=("Abrir el panel", f"{sitio}/panel"), nota="Respóndele pronto: cada hora cuenta para cerrar la venta."),
         "resumen_alertas": dict(
             asunto=f"📊 Resumen de alertas · {len(d.get('alertas') or [])} por revisar",
-            etiqueta="Resumen para gerencia", titulo="Esto necesita tu atención hoy",
+            etiqueta="Resumen para gerencia", titulo="Esto necesita tu atención hoy", icono="📊",
+            destacado=("Alertas por revisar", str(len(d.get("alertas") or []))),
             texto="El sistema revisó inventario y campañas. Estas son las alertas abiertas:",
             filas=[(f"Reordenar {a.get('producto')}", f"quedan {a.get('existencias')} · mínimo {a.get('minimo')}")
                    if a.get("evento") == "alerta_reorden" else
@@ -286,13 +349,13 @@ def correo_listo(evento, destino, d):
             nota="Las alertas nuevas que aparezcan durante el día te llegan una por una."),
         "alerta_reorden": dict(
             asunto=f"📦 Reordenar {d.get('producto')} ({d.get('sku')})",
-            etiqueta="Inventario", titulo="Es momento de pedir al proveedor",
+            etiqueta="Inventario", titulo="Es momento de pedir al proveedor", icono="📦",
             texto=f"{d.get('producto')} llegó a su nivel mínimo. Si se agota, esas ventas pasan a esperar días.",
             filas=[("Referencia", d.get("sku") or ""), ("Quedan", f"{d.get('existencias')} unidades"), ("Mínimo", f"{d.get('minimo')} unidades")],
             boton=("Ver inventario", f"{sitio}/panel"), nota=""),
         "alerta_roas": dict(
             asunto=f"📉 ROAS bajo en la campaña {d.get('campana')}",
-            etiqueta="Campañas", titulo="Una campaña está vendiendo menos de lo que cuesta",
+            etiqueta="Campañas", titulo="Una campaña está vendiendo menos de lo que cuesta", icono="📉", color=_ROJO,
             texto=f"«{d.get('nombre')}» está por debajo de la meta. Vale la pena revisarla antes de seguir invirtiendo.",
             filas=[("Campaña", d.get("campana") or ""), ("ROAS actual", str(d.get("roas"))), ("Meta", str(d.get("umbral"))),
                    ("Inversión", _pesos(d.get("inversion_cop")))],
@@ -307,6 +370,7 @@ def correo_listo(evento, destino, d):
 
 
 _NOCHE, _AMARILLO, _CIAN, _PIZARRA = "#0D1A22", "#F0A830", "#5CDCEA", "#4A5A66"
+_VERDE, _ROJO = "#3FB37F", "#E5484D"
 
 
 def _texto(c):
@@ -319,7 +383,7 @@ def _texto(c):
 def _html(c, urgencia=None):
     """Correo con la marca: tablas y estilos en línea (así se ve bien en Gmail, Outlook y el celular)."""
     e = html.escape
-    color = {"alta": "#E5484D", "media": _AMARILLO, "baja": "#3FB37F"}.get(urgencia, _AMARILLO)
+    color = {"alta": _ROJO, "media": _AMARILLO, "baja": _VERDE}.get(urgencia) or c.get("color") or _AMARILLO
     texto = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" style="color:#0B7A8A">\1</a>', e(c["texto"])).replace("\n", "<br>")
     filas = "".join(
         f'<tr><td style="padding:10px 0;border-bottom:1px solid #E6EBEE;font:13px Arial,sans-serif;color:{_PIZARRA}">{e(k)}</td>'
@@ -332,6 +396,46 @@ def _html(c, urgencia=None):
         boton = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:{_AMARILLO};border-radius:4px">'
                  f'<a href="{e(c["boton"][1])}" style="display:inline-block;padding:14px 26px;font:bold 15px Arial,sans-serif;color:{_NOCHE};'
                  f'text-decoration:none;text-transform:uppercase;letter-spacing:.04em">{e(c["boton"][0])} &rarr;</a></td></tr></table>')
+    icono = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>'
+             f'<td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;border-radius:32px;background:{color}22;'
+             f'border:2px solid {color};font:30px/64px Arial,sans-serif">{c["icono"]}</td></tr></table>') if c.get("icono") else ""
+    destacado = ""
+    if c.get("destacado") and c["destacado"][1]:
+        destacado = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;background:{_NOCHE};border-radius:12px">'
+                     f'<tr><td style="padding:18px 22px;border-left:6px solid {color};border-radius:12px">'
+                     f'<div style="font:bold 11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9FB0BA">{e(c["destacado"][0])}</div>'
+                     f'<div style="margin-top:4px;font:900 32px/1.1 \'Courier New\',monospace;color:{_AMARILLO};letter-spacing:.04em">{e(str(c["destacado"][1]))}</div>'
+                     f'</td></tr></table>')
+    pasos = ""
+    if c.get("pasos"):
+        nombres, actual = c["pasos"]
+        celdas = ""
+        for i, n in enumerate(nombres):
+            hecho, ahora_ = i < actual, i == actual
+            fondo = _VERDE if hecho else (color if ahora_ else "#E6EBEE")
+            marca = "&#10003;" if hecho else str(i + 1)
+            letra = "#FFFFFF" if (hecho or ahora_) else "#8A99A3"
+            linea_izq = (_VERDE if i <= actual else "#E6EBEE") if i else "transparent"
+            linea_der = (_VERDE if i < actual else "#E6EBEE") if i < len(nombres) - 1 else "transparent"
+            celdas += (f'<td width="{100 // len(nombres)}%" align="center" valign="top" style="padding:0">'
+                       f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+                       f'<td style="width:50%;padding:0"><div style="height:3px;background:{linea_izq};font-size:0">&nbsp;</div></td>'
+                       f'<td style="padding:0"><div style="width:30px;height:30px;border-radius:15px;background:{fondo};color:{letra};'
+                       f'font:bold 14px/30px Arial,sans-serif;text-align:center">{marca}</div></td>'
+                       f'<td style="width:50%;padding:0"><div style="height:3px;background:{linea_der};font-size:0">&nbsp;</div></td>'
+                       f'</tr></table>'
+                       f'<div style="margin-top:6px;font:{"bold " if ahora_ else ""}12px/1.3 Arial,sans-serif;color:{_NOCHE if (hecho or ahora_) else "#8A99A3"}">{e(n)}</div></td>')
+        pasos = f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr>{celdas}</tr></table>'
+    productos = ""
+    for pr in c.get("productos") or []:
+        img = (f'<img src="{e(pr["foto"])}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border-radius:10px;object-fit:cover">'
+               if pr.get("foto") else f'<div style="width:64px;height:64px;border-radius:10px;background:#E6EBEE;font:28px/64px Arial;text-align:center">🔩</div>')
+        productos += (f'<tr><td width="64" style="padding:10px 14px 10px 0;border-bottom:1px solid #E6EBEE">{img}</td>'
+                      f'<td style="padding:10px 0;border-bottom:1px solid #E6EBEE;font:bold 15px/1.3 Arial,sans-serif;color:{_NOCHE}">{e(str(pr.get("nombre") or ""))}'
+                      f'<div style="font:13px Arial,sans-serif;color:{_PIZARRA};margin-top:3px">{e(str(pr.get("detalle") or ""))}</div></td>'
+                      f'<td align="right" style="padding:10px 0;border-bottom:1px solid #E6EBEE;font:bold 15px Arial,sans-serif;color:{_NOCHE};white-space:nowrap">{e(str(pr.get("precio") or ""))}</td></tr>')
+    if productos:
+        productos = f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0">{productos}</table>'
     nota = (f'<p style="margin:18px 0 0;font:13px/1.5 Arial,sans-serif;color:{_PIZARRA}">{e(c["nota"])}</p>') if c.get("nota") else ""
     return f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#EDE9E2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDE9E2;padding:24px 12px"><tr><td align="center">
@@ -342,10 +446,11 @@ def _html(c, urgencia=None):
 </td></tr>
 <tr><td style="height:6px;background:{color};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:30px 28px 32px">
+  {icono}
   <p style="margin:0 0 10px;font:bold 11px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B97A0E">{e(c['etiqueta'])}</p>
   <h1 style="margin:0 0 14px;font:900 26px/1.15 Arial,sans-serif;color:{_NOCHE}">{e(c['titulo'])}</h1>
   <p style="margin:0;font:16px/1.6 Arial,sans-serif;color:#24323C">{texto}</p>
-  {tabla}{boton}{nota}
+  {pasos}{destacado}{productos}{tabla}{boton}{nota}
 </td></tr>
 <tr><td style="background:{_NOCHE};padding:18px 28px;font:12px/1.6 Arial,sans-serif;color:#9FB0BA">
   <b style="color:#FFFFFF">Carsystem</b> · Repuestos Chevrolet, Mazda y Renault en Medellín<br>

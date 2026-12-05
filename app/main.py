@@ -307,7 +307,7 @@ def despues_de_solicitud(resultados, para_ia, cliente):
     for r in resultados:
         if r["tipo"] == "automatica":
             avisar_make("cotizacion_automatica", r["cotizacion_id"], "cliente",
-                        {**cliente, "producto": r["producto"], "cantidad": r["cantidad"],
+                        {**cliente, "sku": r["sku"], "producto": r["producto"], "cantidad": r["cantidad"],
                          "total": r["total"], "vigencia_hasta": r["vigencia_hasta"]})
         else:
             avisar_make("solicitud_para_asesor", r["cotizacion_id"], "asesor",

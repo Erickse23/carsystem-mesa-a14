@@ -1,7 +1,20 @@
 Mesa: A-14 (repositorio: carsystem-mesa-a14)
-URL del MVP: https://carsystem-conecta.onrender.com
+URL del MVP (página web): https://carsystem-conecta.onrender.com
+Panel del equipo (asesor y gerencia): https://carsystem-conecta.onrender.com/panel
 URL de la API: https://carsystem-conecta.onrender.com/api/docs
-Repositorio: https://github.com/Erickse23/carsystem-mesa-a14
+Repositorio (público, no pide cuenta): https://github.com/Erickse23/carsystem-mesa-a14
+Presentación de marketing: https://carsystem-a14.netlify.app
+
+Nota: el MVP está en Render gratis. Si lleva 15 minutos sin visitas, la primera carga tarda unos 30 a 60 segundos y la base vuelve a los datos del expediente (se borran las pruebas anteriores). Ver README, sección "Versión publicada".
+
+Dónde está cada entregable
+- Instrucciones de prueba y arranque con un comando: README.md (iniciar.sh / iniciar.bat)
+- Despliegue: docs/despliegue.md
+- Ocho controles de seguridad: docs/seguridad.md (evidencias en docs/evidencias/)
+- Tablero Power BI: docs/carsystem.pbix (guía en docs/powerbi.md)
+- Informe de negocio: docs/negocio.md (piezas en docs/negocio/piezas/)
+- Nota de IA: docs/nota-ia.md
+- Aportes: la tabla de abajo
 
 Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |

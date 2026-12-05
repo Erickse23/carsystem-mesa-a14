@@ -372,7 +372,7 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
                 borrador, fuente = borrador_por_reglas(s.nombre, p, it.cantidad), "reglas"
                 para_ia.append({"cotizacion_id": qid, "segmento": segmento, "producto": p["producto"], "sku": p["sku"],
                                 "cantidad": it.cantidad, "existencias": p["stock"], "tiempo_reposicion_dias": p["tiempo_reposicion_dias"],
-                                "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": s.nombre.split()[0]})
+                                "vehiculo": s.vehiculo, "mensaje_cliente": s.mensaje, "nombre": saludo(s.nombre).removeprefix("Hola").strip()})
                 base.update(estado="Pendiente asesor", tipo_respuesta=None, urgencia=urg, urgencia_motivo=motivo,
                             borrador_ia=borrador, ia_fuente=fuente)
                 cols = ",".join(base)

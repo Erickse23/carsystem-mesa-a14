@@ -326,7 +326,9 @@ function encabezado({ activo = '' } = {}) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') busca(false); if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); busca(true); } });
   const qq = new URLSearchParams(location.search).get('q'); if (qq) { $('#hq').value = qq; }
   $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-close]')) dw(false); });
-  buscador();
+  buscador($('#hq'), $('#sugg'), '.hsearch');
+  /* buscadores dentro de la página (hero del inicio): mismas sugerencias en vivo */
+  $$('form.hx-search').forEach(f => { const b = document.createElement('div'); b.className = 'sugg'; b.setAttribute('role', 'listbox'); f.setAttribute('autocomplete', 'off'); f.append(b); buscador($('input', f), b, 'form.hx-search'); });
   /* el menú se esconde al bajar y aparece al subir; las columnas fijas (filtros, resumen) se acomodan debajo */
   const mh = $('#mh'); let yAnt = scrollY, tick = false, altoMh = mh.offsetHeight, altoPag = 1;
   const medirPag = () => { altoMh = mh.offsetHeight; altoPag = document.documentElement.scrollHeight - innerHeight; };
@@ -370,8 +372,8 @@ function menus(cat, veh, activo) {
   vL.onchange = () => { const l = (veh[vM.value] || []).find(x => x.linea === vL.value); vA.disabled = !(l && l.anios.length); vA.innerHTML = '<option value="">3 · Año</option>' + (l ? l.anios.map(a => `<option>${a}</option>`).join('') : ''); };
   $('#vGo').onclick = () => { if (!vM.value) { toast('Elige la marca de tu carro'); vM.focus(); return; } const q = new URLSearchParams({ marca: vM.value }); if (vL.value) q.set('linea', vL.value); if (vA.value) q.set('anio', vA.value); location.href = '/tienda?' + q; };
 }
-function buscador() {
-  const inp = $('#hq'), box = $('#sugg'); let sel = -1;
+function buscador(inp, box, zona) {
+  let sel = -1;
   inp.addEventListener('input', async () => {
     const q = inp.value.toLowerCase().trim(); sel = -1;
     if (q.length < 2) { box.classList.remove('on'); return; }
@@ -385,7 +387,8 @@ function buscador() {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.classList.toggle('act', i === sel)); }
     if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); location.href = opts[sel].href; }
   });
-  document.addEventListener('click', e => { if (!e.target.closest('.hsearch')) box.classList.remove('on'); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('on'); });
+  document.addEventListener('click', e => { if (!e.target.closest(zona)) box.classList.remove('on'); });
 }
 
 /* ---------- pie de página ---------- */

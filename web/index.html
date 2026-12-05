@@ -30,7 +30,7 @@
 .hx .eyebrow{color:var(--azafran);display:flex;align-items:center;justify-content:center;gap:10px}
 .hx .hx-t{font-size:clamp(40px,5.6vw,76px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:16px 0 18px}
 .hx .hx-t em{font-style:normal;color:var(--azafran)}
-.hx .sub{font-size:clamp(16px,1.5vw,19px);color:var(--gris-t);max-width:56ch;margin:0 auto 26px}
+.hx .sub{font-size:clamp(17px,1.6vw,20px);color:#E4ECF0;max-width:56ch;margin:0 auto 26px}
 .hx-search{display:flex;align-items:center;gap:10px;width:100%;max-width:600px;background:rgba(13,26,34,.85);border:1px solid var(--pizarra);border-radius:10px;padding:6px 6px 6px 16px;color:#9FB3BD;box-shadow:0 20px 50px rgba(0,0,0,.4);margin-bottom:18px;}
 .hx-search:focus-within{border-color:var(--azafran)}
 .hx-search svg{width:20px;height:20px;flex:0 0 auto}
@@ -184,7 +184,7 @@
 .fil button[aria-pressed=true] img{filter:invert(1);opacity:1}
 .fil .n{font-family:var(--mono);font-size:12px;opacity:.7}
 #top .card{animation:aparece .5s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
-@keyframes aparece{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none;filter:none}}
 .mas{display:flex;justify-content:center;margin-top:28px}
 /* ===== preguntas frecuentes ===== */
 .faq-g{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
@@ -194,7 +194,7 @@
 .acc summary::-webkit-details-marker{display:none}
 .acc summary i{flex:0 0 34px;height:34px;border-radius:50%;background:var(--niebla);display:grid;place-items:center;font-style:normal;color:var(--petroleo);font-size:20px;transition:transform .35s var(--ease),background .2s,color .2s}
 .acc details[open] summary i{transform:rotate(45deg);background:var(--petroleo);color:var(--blanco)}
-.acc details p{color:var(--pizarra);padding:0 50px 18px 0;animation:aparece .45s var(--ease)}
+.acc details p{color:var(--pizarra);padding:0 50px 18px 0;animation:aparece .25s ease-out}
 @media (max-width:860px){.faq-g{grid-template-columns:1fr;gap:20px}.faq-g .lado{position:static}}
 /* ===== contacto ===== */
 .ct-s{position:relative;color:var(--blanco);overflow:hidden;isolation:isolate}
@@ -258,7 +258,7 @@ body.sin-cta .foot-cta{display:none}
 .mq a.r{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.6)}
 .mq a:hover{color:var(--azafran);-webkit-text-stroke-color:var(--azafran)}
 .mq i{color:var(--azafran);font-style:normal;font-size:12px}
-.mq small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--cian);text-transform:uppercase;white-space:nowrap}
+.mq small{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.14em;color:#8FEAF3;text-transform:uppercase;white-space:nowrap}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.mq{animation:none}}
 @media (max-width:600px){.marcas{padding:12px 0}.marcas::before,.marcas::after{width:40px}.mq-g{gap:16px;padding-right:16px}}
@@ -286,8 +286,8 @@ body.sin-cta .foot-cta{display:none}
         </div>
         <div class="hx-txt">
           <p class="eyebrow">Garantía real</p>
-          <p class="hx-t">Hasta 12 meses de garantía, <em>la gestionamos nosotros</em></p>
-          <p class="sub">Si algo falla, nos escribes con tu número de pedido y nosotros hablamos con el proveedor.</p>
+          <p class="hx-t">Hasta <em>12 meses</em> de garantía</p>
+          <p class="sub">La gestionamos nosotros: si algo falla, nos escribes con tu número de pedido y hablamos con el proveedor.</p>
         </div>
         <form class="hx-search" action="/tienda" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="hs">Buscar repuesto</label>
           <input id="hs" name="q" type="search" placeholder="Ej: pastillas Mazda 3, FR-101, batería…"><button class="btn btn-amar" type="submit">Buscar</button></form>

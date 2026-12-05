@@ -400,7 +400,7 @@ function pie() {
       <div><h5>Carsystem</h5><ul><li><a href="/nosotros">Nosotros</a></li><li><a href="/ayuda">Preguntas frecuentes</a></li><li><a href="/politicas#garantias">Garantías</a></li><li><a href="/politicas#datos">Tratamiento de datos</a></li><li><a href="/panel">Acceso equipo</a></li></ul></div>
       <div class="ct"><h5>Contacto</h5><b>${esc(CS.telefono)}</b><small>WhatsApp · lunes a sábado</small><b>${esc(CS.correo)}</b><small>Respondemos en horario hábil</small><b>${esc(CS.direccion)}</b><small><a class="link" href="/nosotros#visitanos">Cómo llegar</a></small></div>
     </div>
-    <div class="foot-b"><span>© ${new Date().getFullYear()} Carsystem · Repuestos desde 2009</span><span>Pagos procesados por Wompi · Carsystem no guarda datos de tarjetas · Las marcas de vehículos se usan solo para indicar compatibilidad.</span></div>
+    <div class="foot-b"><span>© ${new Date().getFullYear()} Carsystem · Repuestos desde 2009</span><span>Pago seguro con Wompi · modo de prueba · Carsystem no guarda datos de tarjetas · Las marcas de vehículos se usan solo para indicar compatibilidad.</span></div>
   </div></footer>`;
 }
 
@@ -429,6 +429,11 @@ function contar(el) {
   const paso = t => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(desde + (fin - desde) * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.plain !== undefined ? String(v) : v.toLocaleString('es-CO'); if (k < 1) requestAnimationFrame(paso); };
   requestAnimationFrame(paso);
 }
+// fotos de producto: aparecen con un fundido cuando terminan de cargar (o si fallan, para no dejar el hueco)
+const _fotoOk = e => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.ph')) t.classList.add('ok'); };
+document.addEventListener('load', _fotoOk, true); document.addEventListener('error', _fotoOk, true);
+function fotosListas() { document.querySelectorAll('.ph img:not(.ok)').forEach(i => { if (i.complete) i.classList.add('ok'); }); }
+new MutationObserver(fotosListas).observe(document.documentElement, { childList: true, subtree: true });
 const _io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
   if (!en.isIntersecting) return;
   en.target.classList.add('in');

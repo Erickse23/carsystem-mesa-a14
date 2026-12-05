@@ -2,7 +2,7 @@
 
 | # | Control | Cómo se cumple | Evidencia / cómo verificarlo |
 |---|---|---|---|
-| 1 | **Autenticación con hash** | Contraseñas con PBKDF2-SHA256 (210.000 iteraciones) y sal única. Sesión en cookie `httpOnly` y `SameSite=Strict`, 8 horas. Bloqueo de 10 min tras 5 intentos fallidos. | `app/seguridad.py`. En la base, la tabla `usuarios` solo tiene `hash` y `salt`. Probar 6 claves malas → "Demasiados intentos". |
+| 1 | **Autenticación con hash** | Contraseñas con PBKDF2-SHA256 (210.000 iteraciones) y sal única. Sesión en cookie `httpOnly`, `SameSite=Strict` y `Secure` en producción, 8 horas. Bloqueo de 10 min tras 5 intentos fallidos **desde la misma IP** (así un intruso no bloquea al asesor ni al jurado); además, 30 fallos de una cuenta desde cualquier IP la bloquean 30 min. | `app/seguridad.py`. En la base, la tabla `usuarios` solo tiene `hash` y `salt`. Probar 6 claves malas → "Demasiados intentos". |
 | 2 | **Rol verificado en la API; solo gerencia cambia precios** | Cada ruta interna usa `requiere("asesor","gerencia")` o `requiere("gerencia")`. La pantalla no decide permisos. | Con sesión de asesor: `PATCH /api/productos/FR-101` → **403**. Con gerencia → 200 (y queda en auditoría). |
 | 3 | **Validación y consultas parametrizadas** | Pydantic valida tipos, largos, celular colombiano, correo, SKU y cantidades. Todo SQL usa `?`. Se quitan `<` y `>` del texto libre. | `app/main.py` (modelos), `app/db.py`. Probar celular "123" → 422. |
 | 4 | **Claves en variables de entorno** | Gemini, Make, token de Power BI y contraseñas de prueba solo en `.env` (fuera del repositorio por `.gitignore`) o en el panel de Render. | `.env.example` sin valores; `git log -p` no muestra claves. |
@@ -17,6 +17,7 @@
 - Un pedido solo pasa a "Pagado" si Wompi lo confirma: consulta de la transacción (referencia y monto deben coincidir) o evento con **checksum verificado** (`WOMPI_EVENTS_SECRET`). Un evento repetido no descuenta existencias dos veces (prueba `tests/test_tienda.py`).
 - Sin llaves, el pago es **simulado** y la ruta de simulación se desactiva sola cuando se configuran las llaves.
 - Seguimiento sin cuenta: enlace con token aleatorio o número de pedido + últimos 4 dígitos del celular.
+- Límite de intentos (`app/seguridad.py`): las consultas con los últimos 4 dígitos del celular (seguimiento de pedido o de cotización, baja y fotos) se frenan tras 10 fallos por IP en 10 min o 10 fallos sobre el mismo pedido en 1 hora → **429**. Así no se pueden probar las 10.000 combinaciones para ver la dirección de un cliente. Los formularios públicos tienen tope por IP: 20 cotizaciones, 10 mensajes de contacto y 30 compras por hora (protege la cuota de Gemini y de Make).
 - Fotos subidas: solo JPG/PNG/WEBP verificados por contenido, máximo 4 MB. Las fotos de clientes (cotizaciones) no son públicas: solo las ve el equipo con sesión.
 
 ## Al publicar

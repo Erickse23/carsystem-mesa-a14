@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, field_validator
 from .db import ahora, auditar, conectar, regla
 from .integraciones import avisar_make
 from .reglas import cotizar
+from .seguridad import fallo_consulta, frenar_envios, revisar_consulta
 
 router = APIRouter()
 ESTADOS = ["Pendiente pago", "Pagado", "Alistado", "En camino", "Listo para recoger", "Entregado", "Rechazado", "Cancelado"]
@@ -235,6 +236,7 @@ def _items_de_cotizacion(con, ref):
 
 @router.post("/api/checkout", status_code=201)
 def checkout(c: Checkout, request: Request):
+    frenar_envios(request, "checkout", 30)
     if not c.acepta_datos:
         raise HTTPException(422, "Necesitamos tu autorización de datos para entregarte el pedido (Ley 1581 de 2012)")
     if c.entrega == "domicilio" and (not c.direccion or len(c.direccion) < 6):
@@ -434,11 +436,16 @@ def _dig(d, ruta):
 
 # ---------- seguimiento sin iniciar sesión ----------
 @router.get("/api/seguimiento-pedido/{pid}")
-def seguimiento_pedido(pid: str, t: Optional[str] = Query(None, max_length=40), tel4: Optional[str] = Query(None, pattern=r"^\d{4}$")):
+def seguimiento_pedido(pid: str, request: Request, t: Optional[str] = Query(None, max_length=40),
+                       tel4: Optional[str] = Query(None, pattern=r"^\d{4}$")):
+    if not t:  # con el enlace de la confirmación (token) no hay límite; con los 4 dígitos del celular sí
+        revisar_consulta(request, "ped:" + pid.upper())
     with conectar() as con:
         p = con.execute("SELECT * FROM pedidos WHERE pedido_id = ?", (pid.upper(),)).fetchone()
         ok = p and ((t and hmac.compare_digest(p["token"], t)) or (tel4 and (p["telefono"] or "").endswith(tel4)))
         if not ok:
+            if not t:
+                fallo_consulta(request, "ped:" + pid.upper())
             raise HTTPException(404, "No encontramos un pedido con esos datos")
         return pedido_publico(con, p)
 

@@ -20,7 +20,8 @@ from . import db
 from .db import ahora, auditar, conectar, regla
 from .integraciones import alerta_pendiente, alerta_unica, avisar_make, gemini_borrador, registrar
 from .reglas import borrador_por_reglas, bajo_reorden, cotizar, precio_minimo, saludo, urgencia_por_reglas
-from .seguridad import COOKIE, HORAS_SESION, cerrar_sesion, iniciar_sesion, requiere, usuario_actual
+from .seguridad import (COOKIE, HORAS_SESION, cerrar_sesion, fallo_consulta, frenar_envios, iniciar_sesion, ip_cliente,
+                        requiere, revisar_consulta, usuario_actual)
 
 BASE = db.BASE
 app = FastAPI(title="Carsystem Conecta API", version="1.0", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
@@ -338,7 +339,9 @@ def despues_de_solicitud(resultados, para_ia, cliente):
 
 
 @app.post("/api/solicitudes", status_code=201)
-def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
+def crear_solicitud(s: Solicitud, request: Request = None, tareas: BackgroundTasks = None):
+    if request is not None:  # las pruebas llaman la función directo, sin petición HTTP
+        frenar_envios(request, "solicitud", 20)
     if not s.acepta_datos:
         raise HTTPException(422, "Para cotizar necesitamos tu autorización de tratamiento de datos (Ley 1581 de 2012)")
     campana_id, canal_campana = leer_campana(s.campana)
@@ -411,7 +414,8 @@ def crear_solicitud(s: Solicitud, tareas: BackgroundTasks = None):
 
 
 @app.get("/api/seguimiento/{codigo}")
-def seguimiento(codigo: str, tel4: str = Query(..., pattern=r"^\d{4}$")):
+def seguimiento(codigo: str, request: Request, tel4: str = Query(..., pattern=r"^\d{4}$")):
+    revisar_consulta(request, "sol:" + codigo.upper())
     with conectar() as con:
         rows = con.execute(
             """SELECT c.cotizacion_id, c.estado, c.cantidad, c.precio_unitario, c.total, c.vigencia_hasta, c.respondida_en,
@@ -419,16 +423,19 @@ def seguimiento(codigo: str, tel4: str = Query(..., pattern=r"^\d{4}$")):
                FROM cotizaciones c JOIN productos p ON p.sku = c.sku JOIN clientes cl ON cl.cliente_id = c.cliente_id
                WHERE c.grupo = ?""", (codigo.upper(),)).fetchall()
     if not rows or not (rows[0]["telefono"] or "").endswith(tel4):
+        fallo_consulta(request, "sol:" + codigo.upper())
         raise HTTPException(404, "No encontramos una solicitud con esos datos")
     return [{k: r[k] for k in r.keys() if k != "telefono"} for r in rows]
 
 
 @app.post("/api/baja")
-def baja(codigo: str = Body(...), tel4: str = Body(..., pattern=r"^\d{4}$")):
+def baja(request: Request, codigo: str = Body(...), tel4: str = Body(..., pattern=r"^\d{4}$")):
+    revisar_consulta(request, "sol:" + codigo.upper())
     with conectar() as con:
         r = con.execute("""SELECT cl.cliente_id, cl.telefono FROM cotizaciones c JOIN clientes cl ON cl.cliente_id = c.cliente_id
                            WHERE c.grupo = ? LIMIT 1""", (codigo.upper(),)).fetchone()
         if not r or not (r["telefono"] or "").endswith(tel4):
+            fallo_consulta(request, "sol:" + codigo.upper())
             raise HTTPException(404, "No encontramos una solicitud con esos datos")
         con.execute("UPDATE clientes SET autoriza_seguimiento = 0 WHERE cliente_id = ?", (r["cliente_id"],))
         auditar(con, f"cliente:{r['cliente_id']}", "baja_seguimiento", "cliente", r["cliente_id"])
@@ -437,8 +444,8 @@ def baja(codigo: str = Body(...), tel4: str = Body(..., pattern=r"^\d{4}$")):
 
 # ---------- sesión ----------
 @app.post("/api/login")
-def login(datos: Login, response: Response):
-    token, info = iniciar_sesion(datos.usuario.strip(), datos.clave)
+def login(datos: Login, request: Request, response: Response):
+    token, info = iniciar_sesion(datos.usuario.strip(), datos.clave, ip_cliente(request))
     if not token:
         raise HTTPException(401, info)
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", max_age=HORAS_SESION * 3600,

@@ -10,13 +10,13 @@ from datetime import date, datetime, timedelta
 from typing import Literal, Optional
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .db import BASE, ahora, auditar, conectar, regla
 from .reglas import precio_minimo
-from .seguridad import requiere
+from .seguridad import fallo_consulta, frenar_envios, requiere, revisar_consulta
 from .tienda import PAGADOS, firma_cotizacion, pedido_publico, ruta_entrega
 
 router = APIRouter()
@@ -295,12 +295,14 @@ def ver_adjunto(aid: int, u=Depends(requiere("asesor", "gerencia"))):
 
 
 @router.post("/api/solicitudes/{codigo}/foto", status_code=201)
-def foto_solicitud(codigo: str, tel4: str = Form(..., pattern=r"^\d{4}$"), foto: UploadFile = File(...)):
+def foto_solicitud(codigo: str, request: Request, tel4: str = Form(..., pattern=r"^\d{4}$"), foto: UploadFile = File(...)):
     """El cliente adjunta la foto de la pieza o de la placa (opcional). Solo la ve el equipo con sesión."""
+    revisar_consulta(request, "sol:" + codigo.upper())
     with conectar() as con:
         r = con.execute("""SELECT cl.telefono FROM cotizaciones c JOIN clientes cl ON cl.cliente_id = c.cliente_id
                            WHERE c.grupo = ? LIMIT 1""", (codigo.upper(),)).fetchone()
         if not r or not (r["telefono"] or "").endswith(tel4):
+            fallo_consulta(request, "sol:" + codigo.upper())
             raise HTTPException(404, "No encontramos esa solicitud")
         if con.execute("SELECT COUNT(*) FROM adjuntos WHERE grupo = ?", (codigo.upper(),)).fetchone()[0] >= 3:
             raise HTTPException(409, "Ya adjuntaste 3 fotos a esta solicitud")
@@ -347,7 +349,8 @@ class Contacto(BaseModel):
 
 
 @router.post("/api/contacto", status_code=201)
-def contacto(c: Contacto):
+def contacto(c: Contacto, request: Request):
+    frenar_envios(request, "contacto", 10)
     if not c.acepta_datos:
         raise HTTPException(422, "Necesitamos tu autorización de datos para responderte")
     with conectar() as con:

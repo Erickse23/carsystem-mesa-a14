@@ -199,49 +199,137 @@ def _sitio():
 
 
 def correo_listo(evento, destino, d):
-    """Correo ya redactado para Make: para (destinatario), asunto y cuerpo.
+    """Correo ya redactado para Make: para (destinatario), asunto, cuerpo (HTML con la marca) y cuerpo_texto.
 
     Así el escenario de Make solo necesita un módulo de correo que use {{para}}, {{asunto}} y {{cuerpo}}.
     Clientes: su correo (si lo dejó). Asesor y gerencia: CORREO_ASESOR y CORREO_GERENCIA (variables de entorno)."""
-    nombre = (d.get("nombre") or "").split(" ")[0] or "hola"
+    nombre = (d.get("nombre") or "").split(" ")[0] or ""
+    hola = f"Hola {nombre}" if nombre else "Hola"
     sitio = _sitio()
-    firma = "\n\nCarsystem · Repuestos automotrices"
+    qid = d.get("cotizacion_id") or ""
+    baja = d.get("baja") or ""
+    urg = str(d.get("urgencia") or "media").lower()
+    # cada aviso: asunto, etiqueta, título, texto, filas (dato, valor), botón (texto, enlace), nota final
     c = {
-        "cotizacion_automatica": (f"Tu cotización {d.get('cotizacion_id')} · {d.get('producto')}",
-            f"Hola {nombre}, esta es tu cotización:\n\n{d.get('producto')} × {d.get('cantidad')}\nTotal: {_pesos(d.get('total'))}\n"
-            f"Precio vigente hasta: {str(d.get('vigencia_hasta') or '')[:16]}\n\nConsulta el estado en {sitio}/seguimiento"),
-        "respuesta_asesor": (f"Respuesta a tu cotización {d.get('cotizacion_id')}", f"{d.get('mensaje') or ''}\n\nConsulta el estado en {sitio}/seguimiento"),
-        "recordatorio_seguimiento": (f"Tu cotización {d.get('cotizacion_id')} sigue disponible", f"{d.get('texto') or ''}\n\n{d.get('baja') or ''}"),
-        "pedido_confirmado": (f"Pedido {d.get('cotizacion_id')} confirmado",
-            f"Hola {nombre}, recibimos tu pago de {_pesos(d.get('total'))}. Entrega: {d.get('entrega') or ''} · {d.get('cuando') or ''}.\n\n"
-            f"Sigue tu pedido aquí: {sitio}{d.get('seguimiento') or ''}"),
-        "recordatorio_compra": (f"Tu pedido {d.get('cotizacion_id')} está a un paso",
-            f"{d.get('texto') or ''} {sitio}{d.get('enlace') or ''}\n\n{d.get('baja') or ''}"),
-        "solicitud_para_asesor": (f"[{str(d.get('urgencia') or '').upper()}] Cotización por responder {d.get('cotizacion_id')}",
-            f"Llegó una solicitud sin existencias suficientes: {d.get('producto')} × {d.get('cantidad')}. Urgencia: {d.get('urgencia')}.\n"
-            f"El borrador de la IA está listo para revisar: {sitio}/panel#cotizaciones"),
-        "pedido_nuevo": (f"Pedido nuevo {d.get('cotizacion_id')} · {_pesos(d.get('total'))}",
-            f"Pago aprobado por {_pesos(d.get('total'))}. Entrega: {d.get('entrega') or ''}. {d.get('problema') or ''}\nAlístalo desde {sitio}/panel"),
-        "contacto_web": (f"Mensaje de la web · {d.get('nombre') or ''}",
-            f"{d.get('nombre') or ''} ({d.get('tipo') or ''}, {d.get('vehiculo') or 'sin vehículo'}) escribió:\n\n{d.get('mensaje') or ''}"),
-        "alerta_reorden": (f"Reordenar {d.get('producto')} ({d.get('sku')})",
-            f"Quedan {d.get('existencias')} unidades y el mínimo es {d.get('minimo')}. Es momento de pedir al proveedor."),
-        "alerta_roas": (f"ROAS bajo en la campaña {d.get('campana')}",
-            f"La campaña «{d.get('nombre')}» tiene ROAS {d.get('roas')}, por debajo de la meta {d.get('umbral')} "
-            f"(inversión {_pesos(d.get('inversion_cop'))}). Revisa el escenario de inversión en {sitio}/panel#indicadores"),
-    }
-    asunto, cuerpo = c.get(evento, (f"Aviso Carsystem: {evento}", json.dumps(d, ensure_ascii=False)))
+        "cotizacion_automatica": dict(
+            asunto=f"🔧 Tu cotización {qid} está lista",
+            etiqueta="Cotización lista", titulo="Tu repuesto ya tiene precio",
+            texto=f"{hola}, gracias por cotizar con Carsystem. Esto es lo que pediste:",
+            filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Total", _pesos(d.get("total"))),
+                   ("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16]), ("Código", qid)],
+            boton=("Ver mi cotización", f"{sitio}/seguimiento"),
+            nota="¿Lo quieres hoy? Si pagas antes de las 10:00 a. m. sale en la ruta de la mañana."),
+        "respuesta_asesor": dict(
+            asunto=f"💬 Te respondimos sobre tu cotización {qid}",
+            etiqueta="Respuesta de tu asesor", titulo="Ya tenemos respuesta para ti",
+            texto=d.get("mensaje") or "", filas=[("Código", qid)],
+            boton=("Ver el estado", f"{sitio}/seguimiento"), nota="Si tienes dudas, responde este correo o escríbenos por WhatsApp."),
+        "recordatorio_seguimiento": dict(
+            asunto=f"⏰ Tu cotización {qid} sigue disponible",
+            etiqueta="Recordatorio", titulo="Tu repuesto te sigue esperando",
+            texto=d.get("texto") or "", filas=[("Código", qid)],
+            boton=("Ver mi cotización", f"{sitio}/seguimiento"), nota=baja),
+        "pedido_confirmado": dict(
+            asunto=f"✅ Pedido {qid} confirmado",
+            etiqueta="Pago recibido", titulo="¡Listo! Tu pedido va en camino",
+            texto=f"{hola}, recibimos tu pago. Ya estamos alistando tu repuesto.",
+            filas=[("Pedido", qid), ("Total pagado", _pesos(d.get("total"))), ("Entrega", d.get("entrega") or ""),
+                   ("Cuándo", d.get("cuando") or "")],
+            boton=("Seguir mi pedido", f"{sitio}{d.get('seguimiento') or ''}"),
+            nota="La garantía la gestionamos nosotros: guarda este número de pedido."),
+        "recordatorio_compra": dict(
+            asunto=f"🛒 Tu pedido {qid} está a un paso",
+            etiqueta="Pedido pendiente", titulo="Te falta solo el pago",
+            texto=d.get("texto") or "", filas=[("Pedido", qid), ("Total", _pesos(d.get("total")))],
+            boton=("Terminar el pago", f"{sitio}{d.get('enlace') or ''}"), nota=baja),
+        "solicitud_para_asesor": dict(
+            asunto=f"{ {'alta': '🔴', 'media': '🟠'}.get(urg, '🟢') } [{urg.upper()}] Cotización por responder {qid}",
+            etiqueta=f"Urgencia {urg}", titulo="Llegó una cotización por responder",
+            texto="No hay existencias suficientes, así que la responde una persona. El borrador de la IA ya está listo para revisar.",
+            filas=[("Repuesto", f"{d.get('producto')} × {d.get('cantidad')}"), ("Urgencia", urg.capitalize()), ("Código", qid)],
+            boton=("Responder en el panel", f"{sitio}/panel#cotizaciones"),
+            nota="Promesa al cliente: respuesta en menos de 1 hora en horario de atención."),
+        "pedido_nuevo": dict(
+            asunto=f"📦 Pedido nuevo {qid} · {_pesos(d.get('total'))}",
+            etiqueta="Pedido pagado", titulo="Hay un pedido para alistar",
+            texto="El pago quedó aprobado. A alistarlo para la próxima ruta.",
+            filas=[("Pedido", qid), ("Total", _pesos(d.get("total"))), ("Entrega", d.get("entrega") or ""),
+                   ("Observación", d.get("problema") or "—")],
+            boton=("Alistar en el panel", f"{sitio}/panel"), nota=""),
+        "contacto_web": dict(
+            asunto=f"💬 Mensaje de la web · {d.get('nombre') or ''}",
+            etiqueta="Contacto web", titulo=f"{d.get('nombre') or 'Alguien'} escribió desde la página",
+            texto=d.get("mensaje") or "",
+            filas=[("Tipo de cliente", d.get("tipo") or ""), ("Vehículo", d.get("vehiculo") or "Sin vehículo")],
+            boton=("Abrir el panel", f"{sitio}/panel"), nota="Respóndele pronto: cada hora cuenta para cerrar la venta."),
+        "alerta_reorden": dict(
+            asunto=f"📦 Reordenar {d.get('producto')} ({d.get('sku')})",
+            etiqueta="Inventario", titulo="Es momento de pedir al proveedor",
+            texto=f"{d.get('producto')} llegó a su nivel mínimo. Si se agota, esas ventas pasan a esperar días.",
+            filas=[("Referencia", d.get("sku") or ""), ("Quedan", f"{d.get('existencias')} unidades"), ("Mínimo", f"{d.get('minimo')} unidades")],
+            boton=("Ver inventario", f"{sitio}/panel"), nota=""),
+        "alerta_roas": dict(
+            asunto=f"📉 ROAS bajo en la campaña {d.get('campana')}",
+            etiqueta="Campañas", titulo="Una campaña está vendiendo menos de lo que cuesta",
+            texto=f"«{d.get('nombre')}» está por debajo de la meta. Vale la pena revisarla antes de seguir invirtiendo.",
+            filas=[("Campaña", d.get("campana") or ""), ("ROAS actual", str(d.get("roas"))), ("Meta", str(d.get("umbral"))),
+                   ("Inversión", _pesos(d.get("inversion_cop")))],
+            boton=("Ver indicadores", f"{sitio}/panel#indicadores"), nota="ROAS = ventas ÷ inversión. Por debajo de 1, la campaña pierde plata."),
+    }.get(evento) or dict(asunto=f"Aviso Carsystem: {evento}", etiqueta="Aviso", titulo="Aviso del sistema",
+                          texto=json.dumps(d, ensure_ascii=False), filas=[], boton=None, nota="")
     para = d.get("correo") if destino == "cliente" else os.environ.get(f"CORREO_{destino.upper()}", "")
-    texto = cuerpo + firma
-    return {"para": para or "", "asunto": asunto, "cuerpo": _html(texto), "cuerpo_texto": texto}
+    if c.get("boton") and not c["boton"][1].startswith("http"):
+        c["boton"] = None  # sin dirección pública (pruebas locales) no se pone un botón roto
+    return {"para": para or "", "asunto": c["asunto"], "cuerpo": _html(c, urg if evento == "solicitud_para_asesor" else None),
+            "cuerpo_texto": _texto(c)}
 
 
-def _html(texto):
-    """El módulo de Gmail de Make envía HTML: se escapa el texto, los enlaces quedan clicables y los saltos de línea se respetan."""
-    t = html.escape(texto)
-    t = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', t)
-    return ('<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#0D1A22">'
-            + t.replace("\n", "<br>") + "</div>")
+_NOCHE, _AMARILLO, _CIAN, _PIZARRA = "#0D1A22", "#F0A830", "#5CDCEA", "#4A5A66"
+
+
+def _texto(c):
+    filas = "\n".join(f"{k}: {v}" for k, v in c["filas"] if v)
+    boton = f"\n\n{c['boton'][0]}: {c['boton'][1]}" if c.get("boton") else ""
+    nota = f"\n\n{c['nota']}" if c.get("nota") else ""
+    return f"{c['titulo']}\n\n{c['texto']}\n\n{filas}{boton}{nota}\n\nCarsystem · Repuestos automotrices"
+
+
+def _html(c, urgencia=None):
+    """Correo con la marca: tablas y estilos en línea (así se ve bien en Gmail, Outlook y el celular)."""
+    e = html.escape
+    color = {"alta": "#E5484D", "media": _AMARILLO, "baja": "#3FB37F"}.get(urgencia, _AMARILLO)
+    texto = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" style="color:#0B7A8A">\1</a>', e(c["texto"])).replace("\n", "<br>")
+    filas = "".join(
+        f'<tr><td style="padding:10px 0;border-bottom:1px solid #E6EBEE;font:13px Arial,sans-serif;color:{_PIZARRA}">{e(k)}</td>'
+        f'<td style="padding:10px 0;border-bottom:1px solid #E6EBEE;font:bold 15px Arial,sans-serif;color:{_NOCHE};text-align:right">{e(str(v))}</td></tr>'
+        for k, v in c["filas"] if v)
+    tabla = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;background:#F6F8F9;'
+             f'border-radius:12px;padding:6px 18px">{filas}</table>') if filas else ""
+    boton = ""
+    if c.get("boton"):
+        boton = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:{_AMARILLO};border-radius:4px">'
+                 f'<a href="{e(c["boton"][1])}" style="display:inline-block;padding:14px 26px;font:bold 15px Arial,sans-serif;color:{_NOCHE};'
+                 f'text-decoration:none;text-transform:uppercase;letter-spacing:.04em">{e(c["boton"][0])} &rarr;</a></td></tr></table>')
+    nota = (f'<p style="margin:18px 0 0;font:13px/1.5 Arial,sans-serif;color:{_PIZARRA}">{e(c["nota"])}</p>') if c.get("nota") else ""
+    return f"""<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#EDE9E2">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDE9E2;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden">
+<tr><td style="background:{_NOCHE};padding:22px 28px">
+  <span style="font:900 24px Arial,sans-serif;color:#FFFFFF;letter-spacing:-.02em">Car<span style="color:{_CIAN}">system</span></span>
+  <span style="float:right;font:bold 11px Arial,sans-serif;color:{_AMARILLO};letter-spacing:.14em;text-transform:uppercase;line-height:30px">Repuestos desde 2009</span>
+</td></tr>
+<tr><td style="height:6px;background:{color};font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:30px 28px 32px">
+  <p style="margin:0 0 10px;font:bold 11px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B97A0E">{e(c['etiqueta'])}</p>
+  <h1 style="margin:0 0 14px;font:900 26px/1.15 Arial,sans-serif;color:{_NOCHE}">{e(c['titulo'])}</h1>
+  <p style="margin:0;font:16px/1.6 Arial,sans-serif;color:#24323C">{texto}</p>
+  {tabla}{boton}{nota}
+</td></tr>
+<tr><td style="background:{_NOCHE};padding:18px 28px;font:12px/1.6 Arial,sans-serif;color:#9FB0BA">
+  <b style="color:#FFFFFF">Carsystem</b> · Repuestos Chevrolet, Mazda y Renault en Medellín<br>
+  Envíos el mismo día · Rutas 10:00 y 15:00
+</td></tr>
+</table></td></tr></table></body></html>"""
 
 
 def avisar_make(evento, cotizacion_id, destino, datos):

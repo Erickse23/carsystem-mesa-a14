@@ -22,4 +22,5 @@ Capturas tomadas el 4 de diciembre de 2026 sobre el sistema publicado. Los datos
 - [powerbi-datos.jpg](powerbi-datos.jpg): tablero de Javier Campuzano actualizado desde la API el 4 de diciembre a las 23:19, después de crear cotizaciones en la página. El tiempo de respuesta pasó de 4 h (línea base) a 0 h con las respuestas automáticas (75 %, meta 60 %) y el 100 % de las cotizaciones tienen canal y origen.
 
 ## Pruebas
+- [prueba-urgencia-gemini.md](prueba-urgencia-gemini.md): 10 mensajes de urgencia con Gemini real, 9 de 10 aciertos; el error («sin afán» → alta) quedó corregido con su prueba.
 - [pruebas-automaticas.md](pruebas-automaticas.md): resultado de las pruebas automáticas.

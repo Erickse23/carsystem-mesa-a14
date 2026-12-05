@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 
 from .db import regla
 
+SIN_PRISA = r"(?<!\w)(sin (afán|prisa|apuro|urgencia)|no (es|hay) (urgente|afán|prisa|apuro)|nada urgente|solo (estoy )?cotizando|para comparar|mes que viene|próximo mes)(?!\w)"
 URGENTES = ("hoy", "urgente", "ya", "varado", "inmediato", "lo antes posible", "carro parado", "esta tarde", "mañana", "rápido", "afán")
 
 
@@ -53,9 +54,13 @@ def cotizar(con, producto, cantidad, segmento, hoy=None):
 def urgencia_por_reglas(segmento, mensaje, condicion_pago=None):
     """Respaldo si Gemini no está disponible: clasificación simple y explicable."""
     m = (mensaje or "").lower()
-    # palabras completas: "ya!" o "mañana." cuentan, pero "yate" no
-    if any(re.search(rf"(?<!\w){re.escape(p)}(?!\w)", m) for p in URGENTES):
-        return "alta", "El cliente indica que lo necesita pronto"
+    # palabras completas: "ya!" o "mañana." cuentan, pero "yate" no; "sin afán" o "no es urgente" no cuentan
+    for p in URGENTES:
+        for x in re.finditer(rf"(?<!\w){re.escape(p)}(?!\w)", m):
+            if not re.search(r"(?<!\w)(sin|nada|no(\s+(es|hay|tan|muy))?)\s+$", m[:x.start()]):
+                return "alta", "El cliente indica que lo necesita pronto"
+    if re.search(SIN_PRISA, m):
+        return "baja", "El cliente indica que no tiene prisa"
     if segmento == "Taller":
         return "alta" if (condicion_pago or "").startswith("Crédito") else "media", "Cliente taller: suele tener un vehículo esperando"
     return "media", "Particular sin indicación de urgencia"

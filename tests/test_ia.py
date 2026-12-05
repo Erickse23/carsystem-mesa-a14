@@ -52,6 +52,12 @@ class CasosIA(unittest.TestCase):
         self.assertEqual(urgencia_por_reglas("Particular", "lo necesito urgente hoy")[0], "alta")
         self.assertEqual(urgencia_por_reglas("Taller", "", "Crédito 30 días")[0], "alta")
         self.assertEqual(urgencia_por_reglas("Particular", "cuando puedan")[0], "media")
+        # caso 7 de las pruebas de PQR: "sin afán" no es urgencia (antes salía alta por la palabra "afán")
+        self.assertEqual(urgencia_por_reglas("Taller", "Es para mantenimiento del mes que viene, sin afán")[0], "baja")
+        self.assertEqual(urgencia_por_reglas("Particular", "no es urgente, cuando puedan")[0], "baja")
+        self.assertEqual(urgencia_por_reglas("Particular", "Solo estoy cotizando para comparar precios")[0], "baja")
+        self.assertEqual(urgencia_por_reglas("Taller", "con afán, el carro está varado")[0], "alta")
+        self.assertEqual(urgencia_por_reglas("Particular", "sin afán, pero si llega hoy mejor")[0], "alta")
 
 
 if __name__ == "__main__":

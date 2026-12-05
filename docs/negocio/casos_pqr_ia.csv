@@ -1,1 +1,11 @@
-caso,mensaje_del_cliente,urgencia_esperada,urgencia_ia,acierta_si_no,comentario
+caso,pqr_expediente,sku,mensaje_del_cliente,urgencia_esperada,urgencia_ia,acierta_si_no,comentario
+1,PQR-01,EL-401,"Una de las cuatro baterías que compré no sostiene la carga, la instalé hace dos días",alta,,,Pendiente: correr con Gemini
+2,PQR-02,EL-402,"El alternador que me entregaron tiene un conector diferente al de mi carro, el vehículo sigue en el taller",alta,,,Pendiente: correr con Gemini
+3,PQR-03,FI-601,"No me informaron el valor del domicilio antes de enviar el pedido",baja,,,Pendiente: correr con Gemini
+4,PQR-04,RE-501,"Confirmé dos radiadores y en la entrega llegó solo uno",alta,,,Pendiente: correr con Gemini
+5,PQR-05,FI-601,"Necesito que me reexpidan la factura electrónica con otro número de documento",baja,,,Pendiente: correr con Gemini
+6,PQR-06,MO-202,"Me prometieron el pedido para la ruta de la mañana y llegó a las 4:10 p. m.; el carro quedó un día más en el taller",media,,,Pendiente: correr con Gemini
+7,PQR-07,EL-401,"La batería se descarga muy rápido",media,,,Pendiente: correr con Gemini
+8,PQR-08,FI-602,"¿El filtro que compré sirve también para otro carro de la familia?",baja,,,Pendiente: correr con Gemini
+9,PQR-09,RE-502,"Escribí el sábado después del cierre y me respondieron al otro día; ya lo resolví con otro proveedor",media,,,Pendiente: correr con Gemini
+10,PQR-10,FR-101,"Una de las cajas de pastillas llegó abierta",media,,,Pendiente: correr con Gemini

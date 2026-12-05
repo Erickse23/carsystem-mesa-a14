@@ -429,6 +429,20 @@ function contar(el) {
   const paso = t => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(desde + (fin - desde) * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.plain !== undefined ? String(v) : v.toLocaleString('es-CO'); if (k < 1) requestAnimationFrame(paso); };
   requestAnimationFrame(paso);
 }
+// grano de película: se dibuja una sola vez como imagen pequeña (el filtro SVG se recalculaba en cada repintado)
+(function () {
+  try {
+    let url = sessionStorage.getItem('cs_grano');
+    if (!url) {
+      const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
+      for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.max(0, .55 * Math.random() - .12) * 255; }
+      ctx.putImageData(img, 0, 0); url = c.toDataURL('image/png');
+      sessionStorage.setItem('cs_grano', url);
+    }
+    document.documentElement.style.setProperty('--grano', `url(${url})`);
+  } catch (e) { /* si falla, queda el grano SVG de respaldo */ }
+})();
 // fotos de producto: aparecen con un fundido cuando terminan de cargar (o si fallan, para no dejar el hueco)
 const _fotoOk = e => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.ph')) t.classList.add('ok'); };
 document.addEventListener('load', _fotoOk, true); document.addEventListener('error', _fotoOk, true);

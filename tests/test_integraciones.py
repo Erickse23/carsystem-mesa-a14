@@ -98,6 +98,28 @@ class ModeloRetirado(unittest.TestCase):
         self.assertTrue(r[3].startswith("gemini-v"))
         self.assertTrue(pedidos[-1].endswith("gemini-9.0-flash:generateContent"), pedidos)
 
+    def test_modelo_lento_usa_el_rapido(self):
+        """Si el modelo principal se demora, se reintenta una vez con el modelo rápido y sin 'thinking'."""
+        from app import integraciones as ia
+        ia._MODELO["nombre"] = None
+        pedidos = []
+
+        def falso(req, timeout=None):
+            pedidos.append((req.full_url, json.loads(req.data)))
+            if "lite" not in req.full_url:
+                raise TimeoutError("The read operation timed out")
+            texto = json.dumps({"urgencia": "media", "motivo": "ok", "borrador": "Hola Ana, lo conseguimos en 3 días."})
+            return _Resp({"candidates": [{"content": {"parts": [{"text": texto}]}}]})
+
+        env = {k: v for k, v in os.environ.items() if k != "GEMINI_MODEL"}
+        env["GEMINI_API_KEY"] = "clave-de-prueba"
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen", side_effect=falso):
+            r = ia.gemini_borrador({"nombre": "Ana"})
+        self.assertIsNotNone(r)
+        self.assertIn("thinkingConfig", pedidos[0][1]["generationConfig"])
+        self.assertTrue(pedidos[-1][0].endswith("gemini-flash-lite-latest:generateContent"))
+        self.assertNotIn("thinkingConfig", pedidos[-1][1]["generationConfig"])
+
 
 if __name__ == "__main__":
     unittest.main()

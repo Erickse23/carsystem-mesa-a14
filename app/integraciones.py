@@ -49,12 +49,37 @@ _MODELO = {"nombre": None}
 _EXCLUIR = ("image", "tts", "audio", "live", "embedding", "vision", "lite", "robotics", "computer")
 
 
-def _generar(modelo, cuerpo, clave):
+_RAPIDO = "gemini-flash-lite-latest"  # respaldo si el modelo principal se demora
+
+
+def _generar(modelo, cuerpo, clave, timeout=40):
     req = urllib.request.Request(f"{_API}/{modelo}:generateContent", data=json.dumps(cuerpo).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": clave})
-    # corre en segundo plano (el cliente ya tiene su respuesta), así que se le da tiempo de sobra a Gemini
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
+
+
+def _es_demora(e):
+    return isinstance(e, TimeoutError) or (isinstance(e, urllib.error.URLError) and isinstance(getattr(e, "reason", None), TimeoutError))
+
+
+def _generar_seguro(modelo, cuerpo, clave):
+    """Llama a Gemini sin razonamiento extra (es lo que lo vuelve lento). Si el modelo no acepta esa opción,
+    reintenta sin ella; si se demora, prueba una vez con el modelo rápido."""
+    try:
+        try:
+            return _generar(modelo, cuerpo, clave)
+        except urllib.error.HTTPError as e:
+            if e.code != 400 or "thinking" not in json.dumps(cuerpo):
+                raise
+            sin = {**cuerpo, "generationConfig": {k: v for k, v in cuerpo["generationConfig"].items() if k != "thinkingConfig"}}
+            return _generar(modelo, sin, clave)
+    except (TimeoutError, urllib.error.URLError) as e:
+        if isinstance(e, urllib.error.HTTPError) or not _es_demora(e) or modelo == _RAPIDO:
+            raise
+        print(f"Gemini: {modelo} se demoró; se usa {_RAPIDO}", flush=True)
+        sin = {**cuerpo, "generationConfig": {k: v for k, v in cuerpo["generationConfig"].items() if k != "thinkingConfig"}}
+        return _generar(_RAPIDO, sin, clave, timeout=30)
 
 
 def _modelo_vigente(clave, descubrir=False):
@@ -95,13 +120,15 @@ def gemini_borrador(caso, con=None):
         "systemInstruction": {"parts": [{"text": INSTRUCCIONES_IA}]},
         "contents": [{"role": "user", "parts": [{"text": "DATOS DEL CASO (JSON):\n" + json.dumps(caso, ensure_ascii=False)}]}],
         # Margen amplio: en los modelos que "piensan", ese razonamiento también cuenta dentro del límite
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3, "maxOutputTokens": 2048},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3, "maxOutputTokens": 2048,
+                             # sin "pensar" de más: el borrador es corto y así responde en segundos, no en un minuto
+                             "thinkingConfig": {"thinkingBudget": 0}},
     }
     try:
         _llamadas["n"] += 1
         modelo = _modelo_vigente(clave)
         try:
-            data = _generar(modelo, cuerpo, clave)
+            data = _generar_seguro(modelo, cuerpo, clave)
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
@@ -111,7 +138,7 @@ def gemini_borrador(caso, con=None):
             if nuevo == modelo:
                 raise
             print(f"Gemini: el modelo {modelo} ya no existe; se usa {nuevo}", flush=True)
-            data = _generar(nuevo, cuerpo, clave)
+            data = _generar_seguro(nuevo, cuerpo, clave)
         texto = data["candidates"][0]["content"]["parts"][0]["text"]
         out = json.loads(texto)
         urg = str(out.get("urgencia", "media")).lower()

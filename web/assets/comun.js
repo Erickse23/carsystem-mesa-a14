@@ -439,21 +439,6 @@ function contar(el) {
   const paso = t => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(desde + (fin - desde) * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.plain !== undefined ? String(v) : v.toLocaleString('es-CO'); if (k < 1) requestAnimationFrame(paso); };
   requestAnimationFrame(paso);
 }
-// grano de película: se dibuja una sola vez como imagen pequeña (el filtro SVG se recalculaba en cada repintado)
-(function () {
-  try {
-    let url = sessionStorage.getItem('cs_grano2');
-    if (!url) {
-      const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
-      const ctx = c.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
-      // grano fino tipo película: grises alrededor del gris medio, que con "overlay" texturizan sin aclarar el fondo
-      for (let i = 0; i < d.length; i += 4) { const g = 128 + (Math.random() + Math.random() - 1) * 70; d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255; }
-      ctx.putImageData(img, 0, 0); url = c.toDataURL('image/png');
-      sessionStorage.setItem('cs_grano2', url);
-    }
-    document.documentElement.style.setProperty('--grano', `url(${url})`);
-  } catch (e) { /* si falla, queda el grano SVG de respaldo */ }
-})();
 // fotos de producto: aparecen con un fundido cuando terminan de cargar (o si fallan, para no dejar el hueco)
 const _fotoOk = e => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.ph')) t.classList.add('ok'); };
 document.addEventListener('load', _fotoOk, true); document.addEventListener('error', _fotoOk, true);
@@ -475,6 +460,7 @@ function revelar(root = document) {
   // fotos con cortina: categorías del inicio y bloques con foto de Nosotros
   $$('.cat .im, .qn, .foto-v', root).forEach((el, i) => { if (el.dataset.imrv) return; el.dataset.imrv = 1; el.classList.add('im-rv'); if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i % 4); });
   $$('.stagger', root).forEach(g => [...g.children].forEach((ch, i) => { ch.classList.add('rv'); ch.style.setProperty('--i', i); }));
+  $$('.rv:not(.in):not(.rv-g)', root).forEach(el => { const r = el.getBoundingClientRect(); if (r.width * r.height > 120000) el.classList.add('rv-g'); });
   $$('.rv:not(.in),[data-split]:not(.in),.im-rv:not(.in),[data-count]', root).forEach(el => _io ? _io.observe(el) : el.classList.add('in'));
 }
 function iniciar(op = {}) { encabezado(op); pie(); botonWA(); $$('.page-top h1, .foot-cta h2').forEach(h => h.setAttribute('data-split', '')); revelar(); pintarBadge(); }

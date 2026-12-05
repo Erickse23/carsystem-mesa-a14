@@ -305,7 +305,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarDrw(
 function login(msg = '') {
   let guardado = ''; try { guardado = localStorage.getItem('cs-usuario') || ''; } catch {}
   const logo = LOGO.abierto('dark').replace(/<text x="102"[\s\S]*?<\/text>/, '').replace('viewBox="0 0 400 120"', 'viewBox="0 4 400 92"').replace('y="64"', 'y="70"');
-  $('#root').innerHTML = `<div class="login"><img src="https://images.unsplash.com/photo-1727893294198-e85137574f5b?auto=format&fit=crop&w=1800&q=60" alt=""><div class="grano-l" aria-hidden="true"></div><div class="hz" aria-hidden="true"></div>
+  $('#root').innerHTML = `<div class="login"><img src="https://images.unsplash.com/photo-1727893294198-e85137574f5b?auto=format&fit=crop&w=1800&q=60" alt=""><div class="hz" aria-hidden="true"></div>
     <a href="/" class="lgw" aria-label="Carsystem, ir a la tienda">${logo}</a>
     <form id="lf" novalidate>
       <h1>Ingreso del equipo</h1><p class="sub">Panel de ventas y administración de Carsystem</p>

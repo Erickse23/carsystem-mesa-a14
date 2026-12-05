@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from . import db
 from .db import ahora, auditar, conectar, regla
 from .integraciones import alerta_pendiente, alerta_unica, avisar_make, gemini_borrador, registrar
-from .reglas import borrador_por_reglas, bajo_reorden, cotizar, precio_minimo, urgencia_por_reglas
+from .reglas import borrador_por_reglas, bajo_reorden, cotizar, precio_minimo, saludo, urgencia_por_reglas
 from .seguridad import COOKIE, HORAS_SESION, cerrar_sesion, iniciar_sesion, requiere, usuario_actual
 
 BASE = db.BASE
@@ -459,6 +459,15 @@ def bandeja(u=Depends(requiere("asesor", "gerencia"))):
     return {"pendientes": pend, "abiertas": abiertas, "cerradas": cerradas}
 
 
+def _datos_correo_cot(con, c, precio=None):
+    """Lo que el correo necesita para mostrar foto, total y el botón de pagar (enlace firmado: no pide el celular)."""
+    from .tienda import firma_cotizacion
+    precio = precio or {k: c[k] for k in ("precio_unitario", "total", "vigencia_hasta")}
+    return {"sku": c["sku"], "producto": c["producto"], "cantidad": c["cantidad"], "precio_unitario": precio["precio_unitario"],
+            "total": precio["total"], "vigencia_hasta": precio["vigencia_hasta"], "codigo": c["grupo"],
+            "pagar": f"/pagar?cotizacion={c['grupo']}&k={firma_cotizacion(con, c['grupo'])}" if c["grupo"] else ""}
+
+
 @app.post("/api/cotizaciones/{qid}/responder")
 def responder(qid: str, datos: Respuesta, u=Depends(requiere("asesor", "gerencia"))):
     if re.search(r"\$\s?\d", datos.mensaje):
@@ -481,7 +490,8 @@ def responder(qid: str, datos: Respuesta, u=Depends(requiere("asesor", "gerencia
                     (texto, respondida, horas_entre(c["fecha"], respondida), tipo, u["usuario"], precio["precio_unitario"],
                      precio["descuento_pct"], precio["total"], precio["regla"], precio["vigencia_hasta"], qid))
         auditar(con, u["usuario"], "responder_cotizacion", "cotizacion", qid, "Pendiente asesor", "Enviada")
-    avisar_make("respuesta_asesor", qid, "cliente", {"correo": c["correo"], "nombre": c["cliente"], "mensaje": texto})
+        datos_correo = _datos_correo_cot(con, c, precio)
+    avisar_make("respuesta_asesor", qid, "cliente", {"correo": c["correo"], "nombre": c["cliente"], "mensaje": datos.mensaje.strip(), **datos_correo})
     return {"ok": True, "mensaje": texto}
 
 
@@ -527,12 +537,13 @@ def enviar_recordatorio(con, c, usuario="sistema"):
     if not c["autoriza_seguimiento"] or (c["recordatorios_enviados"] or 0) >= maximo or c["estado"] != "Enviada":
         return False
     version = c["version_recordatorio"] or random.choice("AB")
-    texto = TEXTOS_AB[version].format(nombre=(c["cliente"] or "").split(" ")[0], qid=c["cotizacion_id"], producto=c["producto"].lower(),
+    texto = TEXTOS_AB[version].format(nombre=saludo(c["cliente"]).removeprefix("Hola").strip() or "cliente", qid=c["cotizacion_id"], producto=c["producto"].lower(),
                                       vig=(c["vigencia_hasta"] or "")[:16])
     con.execute("""UPDATE cotizaciones SET recordatorios_enviados = recordatorios_enviados + 1, ultimo_recordatorio = ?,
                    version_recordatorio = ? WHERE cotizacion_id = ?""", (ahora(), version, c["cotizacion_id"]))
     auditar(con, usuario, "recordatorio", "cotizacion", c["cotizacion_id"], None, f"versión {version}")
-    return {"version": version, "texto": texto, "correo": c["correo"], "baja": "Para no recibir más mensajes responde BAJA"}
+    return {"version": version, "texto": texto, "correo": c["correo"], "nombre": c["cliente"], **_datos_correo_cot(con, c),
+            "baja": "Puedes darte de baja con el enlace «No quiero más recordatorios» de tu cotización o respondiendo BAJA"}
 
 
 def ciclo_seguimiento():

@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 
 from .db import ahora, conectar
+from .reglas import saludo
 
 # Versión de las instrucciones. Historial y casos de prueba en docs/negocio/instrucciones_ia.md
 INSTRUCCIONES_VERSION = "v3"
@@ -213,6 +214,18 @@ def _foto(sku=None, url=None):
     return url and re.sub(r"([?&])w=\d+", r"\1w=160&h=160", url)
 
 
+def _bloque_cotizacion(d, sitio, qid):
+    """Foto, total destacado, datos y botón de pagar, compartidos por la respuesta del asesor y el recordatorio."""
+    return dict(
+        destacado=("Total de tu cotización", _pesos(d.get("total"))),
+        productos=[dict(foto=_foto(d.get("sku"), d.get("foto")), nombre=d.get("producto"),
+                        detalle=f"Cantidad: {d.get('cantidad')} · {_pesos(d.get('precio_unitario'))} c/u" if d.get("precio_unitario")
+                        else f"Cantidad: {d.get('cantidad')}", precio=_pesos(d.get("total")))] if d.get("producto") else [],
+        filas=[("Precio vigente hasta", str(d.get("vigencia_hasta") or "")[:16]), ("Código de seguimiento", d.get("codigo") or qid)],
+        boton=(f"Pagar {_pesos(d.get('total'))}".strip(), f"{sitio}{d.get('pagar')}") if d.get("pagar")
+        else ("Ver mi cotización", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"))
+
+
 def _medio(m):
     return {"CARD": "Tarjeta", "PSE": "PSE", "NEQUI": "Nequi", "BANCOLOMBIA_TRANSFER": "Transferencia Bancolombia",
             "SIMULADO": "Pago de prueba"}.get(str(m or "").upper(), m or "Wompi")
@@ -232,8 +245,7 @@ def correo_listo(evento, destino, d):
 
     Así el escenario de Make solo necesita un módulo de correo que use {{para}}, {{asunto}} y {{cuerpo}}.
     Clientes: su correo (si lo dejó). Asesor y gerencia: CORREO_ASESOR y CORREO_GERENCIA (variables de entorno)."""
-    nombre = (d.get("nombre") or "").split(" ")[0] or ""
-    hola = f"Hola {nombre}" if nombre else "Hola"
+    hola = saludo(d.get("nombre"))  # «El gordo Juan» → «Hola El gordo Juan», no «Hola El»
     sitio = _sitio()
     qid = d.get("cotizacion_id") or ""
     baja = d.get("baja") or ""
@@ -265,15 +277,15 @@ def correo_listo(evento, destino, d):
             boton=("Seguir mi solicitud", f"{sitio}/seguimiento?cotizacion={d.get('codigo') or ''}"),
             nota="Para ver el estado te pedimos este código y los últimos 4 dígitos de tu celular."),
         "respuesta_asesor": dict(
-            asunto=f"💬 Te respondimos sobre tu cotización {qid}",
-            etiqueta="Respuesta de tu asesor", titulo="Ya tenemos respuesta para ti",
-            texto=d.get("mensaje") or "", filas=[("Código", qid)], icono="💬",
-            boton=("Ver el estado", f"{sitio}/seguimiento"), nota="Si tienes dudas, responde este correo o escríbenos por WhatsApp."),
+            asunto=f"💬 Ya tenemos tu precio: {d.get('producto') or 'tu repuesto'} × {d.get('cantidad') or 1}",
+            etiqueta="Respuesta de tu asesor", titulo="Conseguimos tu repuesto", icono="💬",
+            texto=d.get("mensaje") or "", pasos=(["Recibida", "Asesor revisó", "Precio listo"], 2),
+            **_bloque_cotizacion(d, sitio, qid),
+            nota="Si tienes dudas, responde este correo o escríbenos por WhatsApp."),
         "recordatorio_seguimiento": dict(
-            asunto=f"⏰ Tu cotización {qid} sigue disponible",
-            etiqueta="Recordatorio", titulo="Tu repuesto te sigue esperando",
-            texto=d.get("texto") or "", filas=[("Código", qid)], icono="⏰",
-            boton=("Ver mi cotización", f"{sitio}/seguimiento"), nota=baja),
+            asunto=f"⏰ Tu precio sigue apartado: {d.get('producto') or 'tu repuesto'}",
+            etiqueta="Recordatorio", titulo="Tu repuesto te sigue esperando", icono="⏰",
+            texto=d.get("texto") or "", **_bloque_cotizacion(d, sitio, qid), nota=baja),
         "pedido_confirmado": dict(
             asunto=f"✅ Pago recibido · comprobante del pedido {qid}",
             etiqueta="Comprobante de pago", titulo="¡Pago recibido! Gracias por tu compra",
@@ -374,7 +386,7 @@ _VERDE, _ROJO = "#3FB37F", "#E5484D"
 
 
 def _texto(c):
-    filas = "\n".join(f"{k}: {v}" for k, v in c["filas"] if v)
+    filas = "\n".join(f"{k}: {v}" for k, v in ([c["destacado"]] if c.get("destacado") else []) + c["filas"] if v)
     boton = f"\n\n{c['boton'][0]}: {c['boton'][1]}" if c.get("boton") else ""
     nota = f"\n\n{c['nota']}" if c.get("nota") else ""
     return f"{c['titulo']}\n\n{c['texto']}\n\n{filas}{boton}{nota}\n\nCarsystem · Repuestos automotrices"

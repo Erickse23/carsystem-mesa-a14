@@ -491,6 +491,6 @@ body.has-sticky .wa-f{bottom:92px}
 .hx .hx-t em .w,.ref-t h2 em .w,.ns-h h1 em .w,.ay-h h1 em .w,.hero-c h2 em .w,.vis h2 em .w,.foot-cta h2 em .w,.ct-g h2 em .w,.hx .hx-t em .ri{
   background-image:linear-gradient(95deg,#FFC35C 0%,#F0A830 45%,#E8782A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .sec-h2 em,.cz-h h1 em,.sg-h h1 em,.sec-h2 em .w,.cz-h h1 em .w,.sg-h h1 em .w{
-  background-image:linear-gradient(95deg,#D39414 0%,#C2560F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  background-image:linear-gradient(95deg,#F4A62A 0%,#EC7A26 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 /* si la palabra se anima por partes, el degradado va en cada parte (evita un fantasma detrás) */
 em:has(.w),em:has(.ri){background-image:none!important;-webkit-text-fill-color:transparent}

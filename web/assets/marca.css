@@ -470,7 +470,7 @@ body.has-sticky .wa-f{bottom:92px}
 .sello{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;border:1.5px dashed currentColor;padding:2px 8px;border-radius:0;background:none!important;line-height:1.5}
 
 /* grano de película sobre fondos oscuros (SVG generado por código) */
-.grano-l{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;transform:translateZ(0);background-image:var(--grano,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"))}
+.grano-l{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:overlay;transform:translateZ(0);background-image:var(--grano,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"))}
 /* botón Cotizar del encabezado en amarillo, con esquinas cortadas */
 .cta-h{background:var(--azafran);border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);text-transform:uppercase;font-stretch:75%;font-weight:900;letter-spacing:.05em}
 .cta-h:hover{background:#F5B94E;box-shadow:none}

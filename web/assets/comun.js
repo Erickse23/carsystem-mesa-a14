@@ -433,13 +433,14 @@ function contar(el) {
 // grano de película: se dibuja una sola vez como imagen pequeña (el filtro SVG se recalculaba en cada repintado)
 (function () {
   try {
-    let url = sessionStorage.getItem('cs_grano');
+    let url = sessionStorage.getItem('cs_grano2');
     if (!url) {
       const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
       const ctx = c.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
-      for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.max(0, .55 * Math.random() - .12) * 255; }
+      // grano fino tipo película: grises alrededor del gris medio, que con "overlay" texturizan sin aclarar el fondo
+      for (let i = 0; i < d.length; i += 4) { const g = 128 + (Math.random() + Math.random() - 1) * 70; d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255; }
       ctx.putImageData(img, 0, 0); url = c.toDataURL('image/png');
-      sessionStorage.setItem('cs_grano', url);
+      sessionStorage.setItem('cs_grano2', url);
     }
     document.documentElement.style.setProperty('--grano', `url(${url})`);
   } catch (e) { /* si falla, queda el grano SVG de respaldo */ }

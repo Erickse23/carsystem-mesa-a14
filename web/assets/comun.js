@@ -1,8 +1,8 @@
 /* Carsystem · funciones compartidas del sitio público.
    Los datos salen de la API; el navegador nunca calcula el precio final ni guarda datos de pago. */
 const CS = {
-  whatsapp: '570000000000',   // [DATO REAL] número de WhatsApp de Carsystem con indicativo, sin +
-  telefono: '+57 300 000 0000',  // [DATO REAL]
+  whatsapp: '573057842964',   // WhatsApp del equipo durante la evaluación (Carsystem es un caso de estudio), con indicativo, sin +
+  telefono: '+57 305 784 2964',
   correo: 'eninos23@gmail.com',   // correo del equipo durante la evaluación (Carsystem es un caso de estudio)
   redes: { instagram: '', youtube: '', facebook: '', tiktok: '' },  // [DATO REAL] pega aquí los enlaces. Mientras estén vacíos, el ícono se ve y dice "muy pronto"
   direccion: 'Guayabal, Medellín',

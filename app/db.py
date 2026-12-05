@@ -247,10 +247,10 @@ REGLAS_V2 = [
     ("corte_manana", "10:00", "Hora de corte de la ruta de la mañana"),
     ("corte_tarde", "15:00", "Hora de corte de la ruta de la tarde"),
     ("recordatorio_carrito_minutos", "60", "Minutos sin pagar antes del primer recordatorio de compra (el segundo sale a las 24 h)"),
-    ("meta_recuperadas", "5", "Meta de cotizaciones recuperadas tras recordatorio (EJEMPLO: la fija E-Commerce)"),
-    ("meta_venta_cruzada", "15", "Meta de solicitudes con más de un repuesto, % (EJEMPLO: la fija E-Commerce)"),
-    ("meta_conversion_taller", "55", "Meta de conversión del segmento taller, % (EJEMPLO: la fija la mesa)"),
-    ("meta_conversion_particular", "40", "Meta de conversión del segmento particular, % (EJEMPLO: la fija la mesa)"),
+    ("meta_recuperadas", "5", "Meta de cotizaciones recuperadas tras recordatorio (E-Commerce: ~10 % de las 52 perdidas del trimestre base)"),
+    ("meta_venta_cruzada", "15", "Meta de solicitudes con más de un repuesto, % (E-Commerce; línea base 0 %)"),
+    ("meta_conversion_taller", "65", "Meta de conversión del segmento taller, % (E-Commerce: de 48,1 % a 65 %; con particular 55 % da el 60 % de cierre)"),
+    ("meta_conversion_particular", "55", "Meta de conversión del segmento particular, % (E-Commerce: de 42,9 % a 55 %)"),
     ("roas_minimo", "4", "ROAS meta por campaña (plan de Marketing: 4x en conversión y remarketing); por debajo, la API avisa a gerencia por Make"),
     ("meta_cierre", "60", "Meta de tasa de cierre, % (plan de Marketing y COT-01: de 45,8 % a 60 %)"),
 ]
@@ -274,6 +274,11 @@ def migrar(con):
         con.execute("UPDATE productos SET descripcion = ?, fotos = ? WHERE sku = ?", (desc, fotos, p["sku"]))
     for clave, valor, desc in REGLAS_V2:
         con.execute("INSERT OR IGNORE INTO reglas VALUES (?,?,?)", (clave, valor, desc))
+        con.execute("UPDATE reglas SET descripcion = ? WHERE clave = ?", (desc, clave))
+    # metas que fijó el equipo: reemplazan el valor de ejemplo anterior, solo si nadie lo cambió desde el panel
+    for clave, viejo in (("meta_conversion_taller", "55"), ("meta_conversion_particular", "40"), ("roas_minimo", "3")):
+        nuevo = next(v for c, v, _ in REGLAS_V2 if c == clave)
+        con.execute("UPDATE reglas SET valor = ? WHERE clave = ? AND valor = ?", (nuevo, clave, viejo))
     if not con.execute("SELECT 1 FROM faq LIMIT 1").fetchone():  # base de conocimiento (frente de Contenidos)
         for r in _leer(os.path.join("..", "docs", "negocio", "faq.csv")):
             if r.get("pregunta") and r.get("respuesta"):

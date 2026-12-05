@@ -28,9 +28,9 @@ Power BI **no toca la base**: lee un endpoint **de solo lectura** de la API (la 
 | Respuestas automáticas | 0 % | ≥ 60 % |
 | Tasa de cierre | 45,8 % (COT-01) | 60 % (`meta_cierre`) |
 | Cotizaciones con canal y origen | 76 % (COT-01; en contactos, 83 % según INT-01) | 100 % |
-| Recuperadas tras recordatorio | 0 (sin registro) | `meta_recuperadas` en reglas (EJEMPLO 5) |
-| Venta cruzada | 0 % (sin registro) | `meta_venta_cruzada` (EJEMPLO 15 %) |
-| Conversión por segmento | Taller 48,1 % · Particular 42,9 % | `meta_conversion_taller` / `_particular` (EJEMPLO 55 % / 40 %) |
+| Recuperadas tras recordatorio | 0 (sin registro) | 5 (`meta_recuperadas`) |
+| Venta cruzada | 0 % (sin registro) | 15 % (`meta_venta_cruzada`) |
+| Conversión por segmento | Taller 48,1 % · Particular 42,9 % | Taller 65 % · Particular 55 % (`meta_conversion_taller` / `_particular`) |
 | ROAS por campaña | por campaña, del expediente | `roas_minimo` = 4 (plan de Marketing; hoy 1,07x); por debajo, alerta a Make |
 | Conversión A/B del recordatorio | — | gana la que convierta mejor |
 

@@ -35,7 +35,7 @@ Lectura del 4 de diciembre (captura en `evidencias/powerbi-datos.jpg`), con las 
 - Segmentos: Taller recurrente a crédito · Taller de contado · Particular de una compra.
 - Oferta de inauguración: regla en `data/reglas.csv`, con vigencia, aplicada por la API y limitada por el margen mínimo del 20 %.
 - Punto de reorden (INV-01): stock ≤ mínimo → marcado en el panel y alerta `alerta_reorden` a gerencia por Make (una vez al día por referencia).
-- Metas en la tabla `reglas`: ROAS mínimo **4x** y tasa de cierre **60 %** salen del plan de Marketing. Recuperadas (5), venta cruzada (15 %) y conversión por segmento (taller 55 %, particular 40 %) siguen como EJEMPLO. [COMPLETAR: E-Commerce confirma o cambia estos valores]
+- Metas en la tabla `reglas`: ROAS mínimo **4x** y tasa de cierre **60 %** salen del plan de Marketing. E-Commerce fijó las demás con los datos del expediente: conversión **taller 65 %** (antes 48,1 %) y **particular 55 %** (antes 42,9 %), que juntas dan el 60 % de cierre; **5 cotizaciones recuperadas** con recordatorio (cerca del 10 % de las 52 perdidas del trimestre) y **15 %** de solicitudes con venta cruzada (antes 0 %).
 
 ## 5b. Alcance
 - La tienda con pago Wompi es del propio MVP, no un comercio en plataformas (Shopify, marketplaces). Sirve para medir la venta y la recuperación de carritos que piden los indicadores.
@@ -44,9 +44,9 @@ Lectura del 4 de diciembre (captura en `evidencias/powerbi-datos.jpg`), con las 
 ## 6. Recomendación firmada por disciplina
 | Disciplina | Recomendación | Firma |
 |---|---|---|
-| Marketing digital | | |
-| Contenidos digitales | | |
-| E-Commerce | | |
+| Marketing digital | Pausar CMP-01 (ROAS 0,09x) y pasar ese presupuesto a conversión y remarketing, donde la meta es 4x. Todo enlace de pauta lleva su código de campaña (`?c=IG-CAP02`) para que el ROAS se mida solo; si una campaña baja de 4x, revisarla esa misma semana con la alerta de Make. | Sofía Múnera Zapata (por confirmar) |
+| Contenidos digitales | Mantener las cuatro etapas de la campaña (expectativa, consideración, conversión y fidelización) con la identidad nueva, y revisar cada mes la FAQ y las instrucciones de Gemini con las preguntas reales que lleguen. El borrador de la IA siempre lo revisa el asesor antes de enviarlo. | Valeria Tangarife Alvarez (por confirmar) |
+| E-Commerce | Darle a los talleres recurrentes la cotización de varios repuestos en una sola solicitud, con un carro por repuesto, y recuperar las cotizaciones sin pagar con los recordatorios de 24 h y 48 h. Ninguna oferta baja del margen mínimo del 20 %. | Daniela Osorio Macías (por confirmar) |
 | Desarrollo | Mantener la cotización automática como canal principal: responde al instante sin que un asesor intervenga. Antes de usar el sistema con clientes reales, pasar la base a un servidor con disco permanente (hoy Render la recrea al reiniciar) y activar el plan de pago de Gemini (el gratuito se agota con unas pocas decenas de consultas al día). | Erick Sebastián Niño Sierra |
-| Datos y analítica | Medir cada semana el tiempo de respuesta, la tasa de cierre y el ROAS en el tablero. Con un mes de ventas reales, reemplazar las metas de ejemplo por metas propias y pausar las campañas que sigan por debajo de ROAS 1. | Erick Sebastián Niño Sierra |
+| Datos y analítica | Medir cada semana el tiempo de respuesta, la tasa de cierre y el ROAS en el tablero. Con un mes de ventas reales, revisar si las metas siguen siendo alcanzables y pausar las campañas que sigan por debajo de ROAS 1. | Erick Sebastián Niño Sierra |
 | Seguridad | Verificación en dos pasos en todas las cuentas (ya activa en GitHub, Render, Google y Make), claves solo en Render y nunca en el repositorio, y cambiar cualquier clave apenas se exponga. Al terminar el bootcamp, el 12 de diciembre, suspender Render y revocar las claves. | Erick Sebastián Niño Sierra |

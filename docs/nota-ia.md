@@ -9,7 +9,7 @@ La guía permite usar IA (incluido el código) si se declara y se documenta.
   - Javier Campuzano: armar el tablero de Power BI.
   - Daniela Osorio: diseñar el embudo de compra.
   - Carolina Osorio: estructurar las respuestas de las pruebas del asistente.
-  - Sofía Múnera: convertir el contenido del proyecto en una presentación HTML interactiva.
+  - Erick Niño: diseñar y construir la presentación interactiva en HTML (con apoyo de Sofía Múnera).
 - **ChatGPT (Sofía Múnera):** organizar las ideas y redactar el contenido de las piezas de marketing; también generó algunas imágenes de esas piezas.
 - **Canva (Sofía Múnera):** generar imágenes y armar las piezas gráficas con la identidad visual de Carsystem.
 - **Google Docs (Daniela Osorio):** revisar la información que montó Sofía.

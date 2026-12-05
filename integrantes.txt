@@ -19,11 +19,11 @@ Dónde está cada entregable
 Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |
 |---|---|---|---|
-| Erick Sebastián Niño Sierra | IA y automatización de procesos | Diseño web y usabilidad (interfaz, experiencia de compra y panel del asesor), API, base de datos, automatizaciones con Gemini y Make, seguridad y despliegue | app/, web/, docs/ |
+| Erick Sebastián Niño Sierra | IA y automatización de procesos | Diseño web y usabilidad (interfaz, experiencia de compra y panel del asesor), API, base de datos, automatizaciones con Gemini y Make, seguridad y despliegue; creación de la nueva identidad del logo; diseño y construcción de la presentación interactiva en HTML | app/, web/, docs/, presentación HTML |
 | Javier Campuzano Vega | IA y automatización de procesos | Tablero Power BI (9 indicadores con línea base y meta) y escenario de Make | docs/carsystem.pbix |
 | Carolina Osorio Idárraga | Marketing digital y gestión de comunidades | Revisión de la FAQ, pruebas de PQR con el asistente e intentos de engañar a la IA, con capturas | docs/negocio/faq.csv, casos_pqr_ia.csv, ataques_ia.md |
 | Daniela Osorio Macías | E-commerce | Revisión de la página web y diseño del embudo de compra; revisión de la información del proyecto | Revisión del sitio (con Valeria Tangarife) |
-| Sofía Múnera Zapata | IA y automatización de procesos | Piezas de marketing con la identidad de Carsystem y presentación interactiva del proyecto | Piezas gráficas y presentación HTML |
-| Valeria Tangarife Alvarez | Creación de contenidos digitales | Revisión de la página web (con Daniela) | Revisión del sitio (con Daniela Osorio) |
+| Sofía Múnera Zapata | IA y automatización de procesos | Piezas de marketing con la identidad de Carsystem y apoyo en la presentación interactiva | Piezas gráficas (docs/negocio/piezas/) |
+| Valeria Tangarife Alvarez | Creación de contenidos digitales | Revisión de la página web (con Daniela) y apoyo en las piezas de marketing | Revisión del sitio (con Daniela Osorio) y piezas (docs/negocio/piezas/) |
 
 Los usuarios de prueba se entregan en el formulario docente, no en este repositorio.

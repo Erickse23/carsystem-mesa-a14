@@ -565,6 +565,8 @@ def enviar_recordatorio(con, c, usuario="sistema"):
     maximo = regla(con, "recordatorios_maximos", int, 2)
     if not c["autoriza_seguimiento"] or (c["recordatorios_enviados"] or 0) >= maximo or c["estado"] != "Enviada":
         return False
+    if (c["vigencia_hasta"] or "") < ahora():  # vencida: no se le dice al cliente que "sigue vigente"
+        return False
     version = c["version_recordatorio"] or random.choice("AB")
     texto = TEXTOS_AB[version].format(nombre=saludo(c["cliente"]).removeprefix("Hola").strip() or "cliente", qid=c["cotizacion_id"], producto=c["producto"].lower(),
                                       vig=(c["vigencia_hasta"] or "")[:16])
@@ -677,13 +679,13 @@ def cambiar_producto(sku: str, datos: CambioProducto, u=Depends(requiere("gerenc
 @app.get("/api/reglas")
 def ver_reglas(u=Depends(requiere("asesor", "gerencia"))):
     with conectar() as con:
-        return [dict(r) for r in con.execute("SELECT * FROM reglas ORDER BY clave").fetchall()]
+        return [dict(r) for r in con.execute("SELECT * FROM reglas WHERE clave != 'app_secret' ORDER BY clave").fetchall()]
 
 
 @app.patch("/api/reglas/{clave}")
 def cambiar_regla(clave: str, datos: CambioRegla, u=Depends(requiere("gerencia"))):
     with conectar() as con:
-        r = con.execute("SELECT * FROM reglas WHERE clave = ?", (clave,)).fetchone()
+        r = con.execute("SELECT * FROM reglas WHERE clave = ? AND clave != 'app_secret'", (clave,)).fetchone()
         if not r:
             raise HTTPException(404, "Regla no encontrada")
         if clave in ("margen_minimo", "oferta_descuento", "descuento_taller"):
@@ -693,6 +695,16 @@ def cambiar_regla(clave: str, datos: CambioRegla, u=Depends(requiere("gerencia")
                 raise HTTPException(422, "Debe ser un número, por ejemplo 0.05")
             if not 0 <= v < 0.9:
                 raise HTTPException(422, "Valor fuera de rango (0 a 0.9)")
+            if clave == "margen_minimo" and v < 0.05:
+                raise HTTPException(422, "El margen mínimo no puede bajar del 5 %")
+        if clave in ("vigencia_horas", "recordatorios_maximos"):
+            if not datos.valor.strip().isdigit() or not 1 <= int(datos.valor) <= (720 if clave == "vigencia_horas" else 5):
+                raise HTTPException(422, "Debe ser un número entero" + (" de 1 a 720 horas" if clave == "vigencia_horas" else " de 1 a 5"))
+        if clave in ("oferta_desde", "oferta_hasta"):
+            try:
+                date.fromisoformat(datos.valor.strip())
+            except ValueError:
+                raise HTTPException(422, "Usa el formato de fecha AAAA-MM-DD, por ejemplo 2026-12-31")
         con.execute("UPDATE reglas SET valor = ? WHERE clave = ?", (datos.valor, clave))
         auditar(con, u["usuario"], "cambio_regla", "regla", clave, r["valor"], datos.valor)
     return {"ok": True}

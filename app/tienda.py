@@ -209,21 +209,28 @@ def config_pago():
 
 
 @router.post("/api/cotizacion-para-pago")
-def cotizacion_para_pago(ref: RefCotizacion):
+def cotizacion_para_pago(ref: RefCotizacion, request: Request):
     """Trae una cotización vigente para pagarla con el precio que se le dio al cliente."""
     with conectar() as con:
-        return _items_de_cotizacion(con, ref)
+        return _items_de_cotizacion(con, ref, request)
 
 
-def _items_de_cotizacion(con, ref):
+def _items_de_cotizacion(con, ref, request: Request = None):
+    objetivo = "sol:" + ref.codigo.upper()  # mismo límite que la consulta de /seguimiento con tel4
+    if request is not None:
+        revisar_consulta(request, objetivo)
     rows = con.execute("""SELECT c.*, p.producto, p.fotos, p.precio_cop, p.stock, cl.telefono, cl.nombre AS cliente, cl.correo, cl.segmento
                           FROM cotizaciones c JOIN productos p ON p.sku = c.sku JOIN clientes cl ON cl.cliente_id = c.cliente_id
                           WHERE c.grupo = ?""", (ref.codigo.upper(),)).fetchall()
     if not rows:
+        if request is not None:
+            fallo_consulta(request, objetivo)
         raise HTTPException(404, "No encontramos esa cotización")
     ok = (ref.tel4 and (rows[0]["telefono"] or "").endswith(ref.tel4)) or \
          (ref.k and hmac.compare_digest(ref.k, firma_cotizacion(con, ref.codigo.upper())))
     if not ok:
+        if request is not None:
+            fallo_consulta(request, objetivo)
         raise HTTPException(404, "No encontramos esa cotización")
     vigentes = [r for r in rows if r["estado"] == "Enviada" and r["precio_unitario"] and (r["vigencia_hasta"] or "") >= ahora()]
     if not vigentes:
@@ -248,7 +255,7 @@ def checkout(c: Checkout, request: Request):
         cid, segmento = obtener_cliente(con, c.nombre, c.telefono, c.correo, c.tipo_cliente, canal_c or c.canal, campana_id, c.acepta_recordatorio)
         lineas, grupo = [], None
         if c.cotizacion:
-            cot = _items_de_cotizacion(con, c.cotizacion)
+            cot = _items_de_cotizacion(con, c.cotizacion, request)
             grupo = cot["codigo"]
             for it in cot["items"]:
                 lineas.append((it["sku"], it["cantidad"], it["precio_lista"], it["precio_unitario"], "Precio de tu cotización " + it["cotizacion_id"]))

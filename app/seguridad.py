@@ -119,7 +119,7 @@ def iniciar_sesion(usuario, clave, ip="local"):
             anotar(clave_ip)
             return None, "Usuario o contraseña incorrectos"
         if u["bloqueado_hasta"] and u["bloqueado_hasta"] > ahora():
-            return None, "Demasiados intentos. Espera 10 minutos."
+            return None, "Cuenta bloqueada por muchos intentos fallidos. Espera 30 minutos."
         if not verificar_clave(clave, u["hash"], u["salt"]):
             anotar(clave_ip)
             intentos = u["intentos_fallidos"] + 1

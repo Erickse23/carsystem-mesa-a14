@@ -31,24 +31,29 @@ Si un cliente no dejó correo, `para` llega vacío y el filtro no envía nada: e
 | `recordatorio_compra` | cliente | Pago sin terminar (máximo 2, con autorización) | correo, enlace | Correo de recordatorio |
 | `contacto_web` | asesor | Formulario de contacto del inicio | nombre, tipo, vehículo, mensaje | Aviso al asesor |
 | `alerta_reorden` | gerencia | Existencias ≤ mínimo (INV-01), una vez al día por referencia | sku, producto, existencias, mínimo | Correo a gerencia |
+| `estado_pedido` | cliente | El asesor cambia el estado del pedido (alistado, despachado, entregado) | correo, nombre, estado, texto, seguimiento | Correo al cliente |
+| `pago_rechazado` | cliente | Wompi rechaza el pago | correo, nombre, total, enlace | Correo para reintentar |
+| `resumen_alertas` | gerencia | Al arrancar el servidor: un solo correo con las alertas pendientes | alertas | Correo a gerencia |
 | `alerta_roas` | gerencia | ROAS de una campaña bajo `roas_minimo`, una vez al día por campaña | campaña, roas, umbral, inversión | Correo a gerencia (reto de Marketing) |
 
 ## Ejemplo de cuerpo recibido
 ```json
 {
-  "evento": "cotizacion_automatica",
-  "cotizacion_id": "Q-0097",
+  "evento": "cotizacion_lista",
+  "cotizacion_id": "A1B2C3",
   "destino": "cliente",
   "fecha": "2026-12-03 10:15:02",
   "correo": "cliente@ejemplo.com",
   "nombre": "Ana Pérez",
-  "producto": "Filtro de aire",
-  "cantidad": 1,
+  "codigo": "A1B2C3",
   "total": 56100,
   "vigencia_hasta": "2026-12-05 10:15",
+  "con_precio": [{"sku": "FI-601", "producto": "Filtro de aire", "cantidad": 1, "precio_unitario": 56100, "total": 56100, "vehiculo": "Renault Logan 1.6"}],
+  "pendientes": [],
+  "pagar": "/pagar?cotizacion=A1B2C3&k=...",
   "para": "cliente@ejemplo.com",
-  "asunto": "Tu cotización Q-0097 · Filtro de aire",
-  "cuerpo": "Hola Ana, esta es tu cotización: ..."
+  "asunto": "...",
+  "cuerpo": "<p>Hola Ana, ...</p>"
 }
 ```
 

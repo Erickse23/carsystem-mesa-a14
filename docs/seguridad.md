@@ -17,14 +17,15 @@
 - Un pedido solo pasa a "Pagado" si Wompi lo confirma: consulta de la transacción (referencia y monto deben coincidir) o evento con **checksum verificado** (`WOMPI_EVENTS_SECRET`). Un evento repetido no descuenta existencias dos veces (prueba `tests/test_tienda.py`).
 - Sin llaves, el pago es **simulado** y la ruta de simulación se desactiva sola cuando se configuran las llaves.
 - Seguimiento sin cuenta: enlace con token aleatorio o número de pedido + últimos 4 dígitos del celular.
-- Límite de intentos (`app/seguridad.py`): las consultas con los últimos 4 dígitos del celular (seguimiento de pedido o de cotización, baja y fotos) se frenan tras 10 fallos por IP en 10 min o 10 fallos sobre el mismo pedido en 1 hora → **429**. Así no se pueden probar las 10.000 combinaciones para ver la dirección de un cliente. Los formularios públicos tienen tope por IP: 20 cotizaciones, 10 mensajes de contacto y 30 compras por hora (protege la cuota de Gemini y de Make).
+- Límite de intentos (`app/seguridad.py`): las consultas con los últimos 4 dígitos del celular (seguimiento de pedido o de cotización, pago de una cotización, baja y fotos) se frenan tras 10 fallos por IP en 10 min o 10 fallos sobre el mismo pedido en 1 hora → **429**. Así no se pueden probar las 10.000 combinaciones para ver la dirección de un cliente. Los formularios públicos tienen tope por IP: 20 cotizaciones, 10 mensajes de contacto y 30 compras por hora (protege la cuota de Gemini y de Make).
 - Fotos subidas: solo JPG/PNG/WEBP verificados por contenido, máximo 4 MB. Las fotos de clientes (cotizaciones) no son públicas: solo las ve el equipo con sesión.
 
 ## Al publicar
 - Solo HTTPS (Render lo da por defecto) y `COOKIE_SECURE=1`.
 - Cabeceras: `Content-Security-Policy`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`; `Cache-Control: no-store` en la API.
 - Usuarios de prueba **sin contraseña por defecto**: se definen en Render o se generan al azar.
+- Verificación en dos pasos en GitHub, Render, Google y Make: `docs/evidencias/2fa-*.png`.
 - Alerta de presupuesto de IA: `IA_MAX_LLAMADAS_DIA` (al llegar al límite se registra `alerta_presupuesto_ia` y se usan reglas).
-- Seguimiento: autorización separada (casilla opcional), **máximo 2 mensajes** y baja desde "Mi cotización".
+- Seguimiento: autorización separada (casilla opcional), **máximo 2 mensajes** y baja con el enlace "No quiero más recordatorios de esta cotización" en `/seguimiento`.
 - La cartera RFM solo la ve gerencia (`GET /api/rfm` → 403 para asesor).
 - **Tras la calificación:** retirar la publicación en Render y revocar las claves de Gemini y Make.

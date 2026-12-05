@@ -23,7 +23,8 @@
 3. En **Environment** del servicio (valores secretos, nunca en el repositorio):
    - `HOST=0.0.0.0`, `COOKIE_SECURE=1`, `SEGUIMIENTO_MINUTOS=2`
    - `CLAVE_ASESOR`, `CLAVE_GERENCIA` (mínimo 10 caracteres)
-   - `GEMINI_API_KEY`, `MAKE_WEBHOOK_URL`, `REPORTE_TOKEN`
+   - `GEMINI_API_KEY`, `MAKE_WEBHOOK_URL`, `REPORTE_TOKEN`, `APP_SECRET`
+   - `BASE_URL`, `CORREO_ASESOR`, `CORREO_GERENCIA`, `GEMINI_MODEL`, `TZ` (la lista completa está en `render.yaml`)
    - (Alternativa: **New → Blueprint** y Render lee `render.yaml`.)
 4. Render asigna la URL `https://carsystem-conecta.onrender.com`.
 
@@ -40,7 +41,7 @@
 - API: `https://carsystem-conecta.onrender.com/api/docs`
 
 ## Controles activados en la nube
-HTTPS, cookie segura, claves en variables de entorno de Render, cabeceras de seguridad, límite diario de IA. Ver `seguridad.md`.
+HTTPS, cookie segura, claves en variables de entorno de Render, cabeceras de seguridad, límite diario de IA (`IA_MAX_LLAMADAS_DIA`) y verificación en dos pasos en GitHub, Render, Google y Make (`docs/evidencias/2fa-*.png`). Ver `seguridad.md`.
 
 ## Después de la calificación
 Suspender el servicio en Render y revocar las claves de Gemini y Make.

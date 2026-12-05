@@ -7,6 +7,7 @@ Integrantes y aportes
 | Integrante | Disciplina | Aporte principal | Commits / archivos |
 |---|---|---|---|
 | Erick Sebastián Niño Sierra | IA y automatización de procesos | API, base de datos, web, seguridad, despliegue | app/, web/, docs/ |
+| Javier Campuzano | IA y automatización de procesos | Tablero Power BI (9 indicadores con línea base y meta) y escenario de Make | docs/carsystem.pbix |
 | [NOMBRE] | [DISCIPLINA] | [APORTE] | [ARCHIVOS] |
 
 Los usuarios de prueba se entregan en el formulario docente, no en este repositorio.

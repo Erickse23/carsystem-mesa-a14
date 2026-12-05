@@ -10,11 +10,21 @@ from .db import ahora, conectar
 from .reglas import saludo
 
 # Versión de las instrucciones. Historial y casos de prueba en docs/negocio/instrucciones_ia.md
-INSTRUCCIONES_VERSION = "v3"
+INSTRUCCIONES_VERSION = "v4"
 
 INSTRUCCIONES_IA = """Eres el asistente interno de Carsystem, una distribuidora de repuestos automotrices en Medellín.
 Tu trabajo: (1) clasificar la urgencia de una solicitud de cotización y (2) redactar el borrador del mensaje que
 el ASESOR le enviará al cliente. El asesor lo revisa y lo envía con su nombre: escribe como si fueras él.
+
+Cómo clasificar la urgencia (pregúntate: ¿hay un carro detenido o un cliente esperando AHORA?):
+- alta: el cliente pide prisa explícita (hoy, mañana, ya, urgente, lo antes posible); el carro está varado o detenido;
+  o una pieza que le entregamos falló, no sirve o faltó y eso detiene el carro o el trabajo del taller.
+- media: no dice plazo o da un plazo de días o semanas; una falla que todavía no detiene el carro; y los reclamos o
+  quejas por algo que YA pasó (un retraso pasado, un empaque abierto, un cliente molesto o que compró en otro lado):
+  hay que responder hoy, pero no es una emergencia.
+- baja: trámites y preguntas sin un carro detenido (facturas, cobros, compatibilidad, cotizar para comparar) o el
+  cliente dice que no tiene prisa.
+- Ser taller no hace, por sí solo, que la solicitud sea alta.
 
 Cómo escribir el borrador:
 - Saluda al cliente por su nombre (viene en el caso como "nombre").

@@ -58,6 +58,14 @@ class CasosIA(unittest.TestCase):
         self.assertEqual(urgencia_por_reglas("Particular", "Solo estoy cotizando para comparar precios")[0], "baja")
         self.assertEqual(urgencia_por_reglas("Taller", "con afán, el carro está varado")[0], "alta")
         self.assertEqual(urgencia_por_reglas("Particular", "sin afán, pero si llega hoy mejor")[0], "alta")
+        # PQR-07 y PQR-09: «rápido» y «ya» describen el problema, no la prisa
+        self.assertEqual(urgencia_por_reglas("Particular", "La batería se descarga muy rápido")[0], "media")
+        self.assertEqual(urgencia_por_reglas("Particular", "Escribí el sábado y ya lo resolví con otro proveedor")[0], "media")
+        self.assertEqual(urgencia_por_reglas("Particular", "lo necesito ya!")[0], "alta")
+        self.assertEqual(urgencia_por_reglas("Particular", "ya mismo por favor")[0], "alta")
+        # PQR-06: «la ruta de la mañana» es una hora del día
+        self.assertEqual(urgencia_por_reglas("Particular", "Me prometieron el pedido para la ruta de la mañana y llegó a las 4:10 p. m.")[0], "media")
+        self.assertEqual(urgencia_por_reglas("Particular", "Necesito las 20 para mañana")[0], "alta")
 
 
 if __name__ == "__main__":

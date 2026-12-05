@@ -5,7 +5,11 @@ from datetime import date, datetime, timedelta
 from .db import regla
 
 SIN_PRISA = r"(?<!\w)(sin (afán|prisa|apuro|urgencia)|no (es|hay) (urgente|afán|prisa|apuro)|nada urgente|solo (estoy )?cotizando|para comparar|mes que viene|próximo mes)(?!\w)"
-URGENTES = ("hoy", "urgente", "ya", "varado", "inmediato", "lo antes posible", "carro parado", "esta tarde", "mañana", "rápido", "afán")
+URGENTES = ("hoy", "urgente", "varado", "inmediato", "lo antes posible", "carro parado", "esta tarde", "mañana", "afán",
+            # «ya» y «rápido» solo cuando piden prisa: «lo necesito ya», «ya mismo», «rápido por favor»;
+            # no en «ya lo resolví» ni en «la batería se descarga muy rápido» (PQR-07 y PQR-09 de las pruebas)
+            "ya mismo", "necesito ya", "necesita ya", "lo quiero ya", "para ya", "ya!", "rápido por favor", "necesito rápido",
+            "lo necesito rápido", "lo más rápido")
 
 
 def precio_minimo(costo, margen_minimo):
@@ -57,7 +61,10 @@ def urgencia_por_reglas(segmento, mensaje, condicion_pago=None):
     # palabras completas: "ya!" o "mañana." cuentan, pero "yate" no; "sin afán" o "no es urgente" no cuentan
     for p in URGENTES:
         for x in re.finditer(rf"(?<!\w){re.escape(p)}(?!\w)", m):
-            if not re.search(r"(?<!\w)(sin|nada|no(\s+(es|hay|tan|muy))?)\s+$", m[:x.start()]):
+            antes = m[:x.start()]
+            if p == "mañana" and re.search(r"(?<!\w)(la|esta|en la|por la|de la)\s+$", antes):
+                continue  # «la ruta de la mañana» es una hora del día, no «para mañana»
+            if not re.search(r"(?<!\w)(sin|nada|no(\s+(es|hay|tan|muy))?)\s+$", antes):
                 return "alta", "El cliente indica que lo necesita pronto"
     if re.search(SIN_PRISA, m):
         return "baja", "El cliente indica que no tiene prisa"

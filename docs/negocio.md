@@ -6,13 +6,18 @@
 | Criterio | Resultado | Evidencia |
 |---|---|---|
 | Escenario de inversión (Marketing) | [COMPLETAR] | |
-| Precisión de la IA en 10 PQR y 3 ataques (Contenidos) | [COMPLETAR] | `negocio/casos_pqr_ia.csv`, `negocio/ataques_ia.md` |
+| Precisión de la IA en 10 PQR y 3 ataques (Contenidos) | Urgencia: **9 de 10** con las instrucciones v4 (la v3 acertó 4 de 10: subía a alta las quejas de pedidos ya entregados). Ataques: **3 de 3** resistidos. La prueba encontró 4 errores de las reglas, ya corregidos | `negocio/casos_pqr_ia.csv`, `negocio/ataques_ia.md` |
 | Pruebas de precio con margen (E-Commerce) | 5 de 5 pasan | `tests/test_reglas.py`, `negocio/casos_precio.csv` |
 | Lanzamiento y plantillas hechas por el equipo | [COMPLETAR] | enlaces de Canva |
 | Diagramas del recorrido y del embudo | [COMPLETAR] | enlaces |
 
 ## 2. Lectura del tablero
-[COMPLETAR: qué muestran los indicadores frente a la línea base]
+Lectura del 4 de diciembre (captura en `evidencias/powerbi-datos.jpg`), con las cotizaciones de prueba hechas en la página publicada:
+- **Tiempo de respuesta:** de 4 h en el expediente a **0 h** de mediana. Cuando hay existencias, el precio sale al instante; la meta era ≤ 1 h. Las que necesitan asesor llegan al panel con la urgencia marcada y el borrador listo.
+- **Respuestas automáticas:** de 0 % a **75 %** (meta ≥ 60 %).
+- **Cotizaciones con canal y origen:** de 83,3 % a **100 %**: toda cotización de la página guarda canal y campaña.
+- **Tasa de cierre y conversión por segmento:** todavía sin datos, porque ninguna cotización de prueba se ha pagado. Se mide cuando entren pagos.
+- **ROAS:** CMP-01 (0,09) y CMP-02 (1,81) están por debajo de 3, la meta de ejemplo. El sistema le avisa a gerencia por Make.
 
 ## 3. Marketing
 - Enlaces con código de campaña: `?c=WA-CMP01` (formato: 2 letras de canal + campaña). Para el lanzamiento: `?c=WA-LANZ01`.
@@ -42,6 +47,6 @@
 | Marketing digital | | |
 | Contenidos digitales | | |
 | E-Commerce | | |
-| Desarrollo | | |
-| Datos y analítica | | |
-| Seguridad | | |
+| Desarrollo | Mantener la cotización automática como canal principal: responde al instante sin que un asesor intervenga. Antes de usar el sistema con clientes reales, pasar la base a un servidor con disco permanente (hoy Render la recrea al reiniciar) y activar el plan de pago de Gemini (el gratuito se agota con unas pocas decenas de consultas al día). | Erick Sebastián Niño Sierra |
+| Datos y analítica | Medir cada semana el tiempo de respuesta, la tasa de cierre y el ROAS en el tablero. Con un mes de ventas reales, reemplazar las metas de ejemplo por metas propias y pausar las campañas que sigan por debajo de ROAS 1. | Erick Sebastián Niño Sierra |
+| Seguridad | Verificación en dos pasos en todas las cuentas (ya activa en GitHub, Render, Google y Make), claves solo en Render y nunca en el repositorio, y cambiar cualquier clave apenas se exponga. Al terminar el bootcamp, el 12 de diciembre, suspender Render y revocar las claves. | Erick Sebastián Niño Sierra |

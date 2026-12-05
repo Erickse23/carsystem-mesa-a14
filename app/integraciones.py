@@ -52,7 +52,8 @@ _EXCLUIR = ("image", "tts", "audio", "live", "embedding", "vision", "lite", "rob
 def _generar(modelo, cuerpo, clave):
     req = urllib.request.Request(f"{_API}/{modelo}:generateContent", data=json.dumps(cuerpo).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": clave})
-    with urllib.request.urlopen(req, timeout=20) as r:
+    # corre en segundo plano (el cliente ya tiene su respuesta), así que se le da tiempo de sobra a Gemini
+    with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
 

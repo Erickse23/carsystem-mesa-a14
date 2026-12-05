@@ -1,9 +1,10 @@
 """Reglas comerciales. Viven en la API: el navegador nunca calcula precios."""
+import re
 from datetime import date, datetime, timedelta
 
 from .db import regla
 
-URGENTES = ("hoy", "urgente", "ya ", "varado", "inmediato", "lo antes posible", "carro parado", "esta tarde", "mañana temprano")
+URGENTES = ("hoy", "urgente", "ya", "varado", "inmediato", "lo antes posible", "carro parado", "esta tarde", "mañana", "rápido", "afán")
 
 
 def precio_minimo(costo, margen_minimo):
@@ -51,20 +52,38 @@ def cotizar(con, producto, cantidad, segmento, hoy=None):
 
 def urgencia_por_reglas(segmento, mensaje, condicion_pago=None):
     """Respaldo si Gemini no está disponible: clasificación simple y explicable."""
-    m = f" {(mensaje or '').lower()} "
-    if any(p in m for p in URGENTES):
+    m = (mensaje or "").lower()
+    # palabras completas: "ya!" o "mañana." cuentan, pero "yate" no
+    if any(re.search(rf"(?<!\w){re.escape(p)}(?!\w)", m) for p in URGENTES):
         return "alta", "El cliente indica que lo necesita pronto"
     if segmento == "Taller":
         return "alta" if (condicion_pago or "").startswith("Crédito") else "media", "Cliente taller: suele tener un vehículo esperando"
     return "media", "Particular sin indicación de urgencia"
 
 
+_TRATO = {"el", "la", "los", "las", "don", "doña", "sr", "sr.", "sra", "sra.", "señor", "señora", "taller", "almacén", "el taller"}
+
+
+def saludo(nombre):
+    """Primer nombre para saludar; si empieza por artículo o 'Taller', se usa completo ('Hola Taller Zeta')."""
+    partes = (nombre or "").split()
+    if not partes:
+        return "Hola"
+    return f"Hola {nombre.strip() if partes[0].lower() in _TRATO else partes[0]}"
+
+
 def borrador_por_reglas(nombre, producto, cantidad):
     dias = producto["tiempo_reposicion_dias"] or "unos"
-    return (f"Hola {nombre.split()[0]}, gracias por escribir a Carsystem. "
-            f"En este momento no tenemos {producto['producto'].lower()} ({producto['sku']}) en bodega para {cantidad} unidad(es). "
-            f"Podemos conseguirlo con nuestro proveedor en aproximadamente {dias} días hábiles. "
-            "¿Quieres que lo separemos para ti y te avisemos apenas llegue?")
+    nom = producto["producto"].lower()
+    hay = max(0, int(producto["stock"] or 0))
+    if 0 < hay < cantidad:
+        return (f"{saludo(nombre)}, gracias por escribir a Carsystem. De {nom} ({producto['sku']}) tenemos {hay} en bodega "
+                f"y te las podemos separar ya; las otras {cantidad - hay} llegan con nuestro proveedor en aproximadamente {dias} días hábiles. "
+                f"¿Te separo las {hay} disponibles mientras llegan las demás?")
+    return (f"{saludo(nombre)}, gracias por escribir a Carsystem. "
+            f"En este momento no tenemos {nom} ({producto['sku']}) en bodega. "
+            f"Podemos conseguir las {cantidad} unidad(es) con nuestro proveedor en aproximadamente {dias} días hábiles. "
+            "¿Quieres que te las separemos y te avisemos apenas lleguen?")
 
 
 def bajo_reorden(producto):
